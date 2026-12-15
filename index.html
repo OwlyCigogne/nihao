@@ -896,7 +896,7 @@ const LES=[[1,"bā","La voix reste haute et droite, comme une note tenue."],[2,"
 function lesson(next){
   head(next===home);
   show(`<h2>En mandarin, la mélodie change le mot</h2><p>La même syllabe, dite sur quatre airs différents, donne quatre mots. Ces airs s’appellent les <b>tons</b>. L’accent au-dessus de la voyelle dessine le mouvement de la voix.</p>
-  ${LES.map(([t,s,x])=>`<div class="les">${curve(t,"cvv")}<div><b class="k${t}">Ton ${t} : ${s}</b><p>${x}</p></div><button class="hp sm" type="button" data-t="${t}" aria-label="Écouter le ton ${t}">${HP}</button></div>`).join("")}
+  ${LES.map(([t,s,x])=>`<div class="les">${curve(t,"cvv")}<div><b class="k${t}">Ton ${t} : ${s}</b><p><b style="display:inline;font-size:1em">${sensHTML("ba"+t)}</b></p><p>${x}</p></div><button class="hp sm" type="button" data-t="${t}" aria-label="Écouter le ton ${t}">${HP}</button></div>`).join("")}
   <p class="mute">Il existe aussi un ton léger, sans accent : la syllabe est courte et discrète, comme le second « ma » de māma.</p>
   <p class="warn" id="lw" hidden></p>
   <div class="foot"><button id="nx" type="button">${next===home?"Retour":"C’est parti"}</button></div>`,true);tower.draw(st.fl);
@@ -950,6 +950,28 @@ function armNext(){on("#nx",next);const b=$("#nx");b.focus({preventScroll:true})
 /* --- jeu des tons --- */
 const LV=[{n:"plat ou qui tombe",t:[1,4]},{n:"on ajoute celui qui monte",t:[1,2,4]},{n:"monter ou creuser",t:[2,3]},{n:"les quatre tons",t:[1,2,3,4]},{n:"les mots de deux syllabes",t:null}];
 const SY=["ba","yi","wu","mi","bi","di","xi","yu","bao","mao","bei","you","tang","fang","xiang","qing","ying","yan","wan","zhu"]; // syllabes dont les quatre enregistrements ont été contrôlés (courbe de hauteur)
+/* un mot courant pour chaque syllabe du jeu, tons 1 à 4 ; vide = pas de mot courant */
+const SENS={};`ba|八 huit|拔 arracher|把 tenir, saisir|爸 papa
+yi|一 un|姨 tante (côté maternel)|椅 chaise|亿 cent millions
+wu|屋 maison, pièce|无 sans|五 cinq|雾 brouillard
+mi|咪 minou (dans 猫咪)|迷 se perdre, être fan de|米 riz|蜜 miel
+bi|逼 forcer|鼻 nez|笔 stylo|闭 fermer
+di|低 bas|笛 flûte|底 le fond|弟 petit frère
+xi|西 ouest|习 s’exercer|洗 laver|细 fin, mince
+yu|淤 vase, boue|鱼 poisson|雨 pluie|玉 jade
+bao|包 sac|薄 mince|饱 rassasié|报 journal
+mao|猫 chat|毛 poil|铆 riveter (mot rare)|帽 chapeau
+bei|杯 tasse, verre||北 nord|被 couette
+you|优 excellent|油 huile|有 avoir|右 droite (le côté)
+tang|汤 soupe|糖 sucre, bonbon|躺 s’allonger|烫 brûlant
+fang|方 carré|房 maison|访 rendre visite|放 poser
+xiang|香 qui sent bon|详 détaillé|想 penser, avoir envie de|向 vers
+qing|轻 léger|晴 ensoleillé|请 s’il vous plaît, inviter|庆 fêter
+ying|鹰 aigle|赢 gagner|影 ombre|硬 dur
+yan|烟 fumée|盐 sel|眼 œil|燕 hirondelle
+wan|弯 courbé|玩 jouer, s’amuser|碗 bol|万 dix mille
+zhu|猪 cochon|竹 bambou|煮 cuire à l’eau|住 habiter`.split("\n").forEach(l=>{const [s,...t]=l.split("|");t.forEach((x,i)=>{if(x)SENS[s+(i+1)]=[x.slice(0,1),x.slice(2)]})});
+const sensHTML=f=>SENS[f]?`<span lang="zh-CN" style="font-size:1.35em">${SENS[f][0]}</span> ${SENS[f][1]}`:"";
 const NOPAIR=new Set(["学生","知道","这边","那边","那里","这里"]); // ton léger fréquent à l'oral
 const PAIRS=W.filter(w=>w.z.length===2&&w.num.length===2&&w.a[0]===w.z&&!/^[一不]/.test(w.z)&&!NOPAIR.has(w.z)&&w.num.every(s=>!/[5]$/.test(s))&&!(w.num[0].endsWith("3")&&w.num[1].endsWith("3")));
 function askTone(it){
@@ -990,11 +1012,11 @@ function toneResult(it,o,ok){
   bar();
   const left=!it.read&&st.lv<4&&!lvUp?`<p class="mute c">Encore ${8-st.pt} bonne${8-st.pt>1?"s":""} réponse${8-st.pt>1?"s":""} avant le niveau ${st.lv+2}.</p>`:"";
   const name=it.w?pyHTML(it.w):`<span class="py k${it.ok}" style="font-size:60px">${accent(it.f[0])}</span>`;
-  const expl=it.w?`${toneLine(it.w)}<p class="note"><span lang="zh-CN">${it.w.z}</span> : ${it.w.fr}</p>`:`<div>${curve(+it.ok,"tc")}</div><p><b>Ton ${it.ok}</b>, ${TN[it.ok]}</p>`;
+  const expl=it.w?`${toneLine(it.w)}<p class="note"><span lang="zh-CN">${it.w.z}</span> : ${it.w.fr}</p>`:`<div>${curve(+it.ok,"tc")}</div><p><b>Ton ${it.ok}</b>, ${TN[it.ok]}</p><p style="font-size:24px;font-weight:700">${sensHTML(it.f[0])||`<span style="font-size:17px;font-weight:400">Pas de mot courant avec ce ton : cette syllabe entraîne ton oreille.</span>`}</p>`;
   const cmp=it.read?"":it.w?`<button class="alt" type="button" data-f="${it.w.z}">Réécouter</button>`:ok?`<button class="alt" type="button" data-f="${it.f[0]}">Réécouter ${accent(it.f[0])}</button>`:`<button class="alt" type="button" data-f="${it.f[0]}">La réponse : ${accent(it.f[0])}</button><button class="alt" type="button" data-f="${it.s+o}">Ton choix : ${accent(it.s+o)}</button>`;
   show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bien entendu !","C’est ça !"]):"Pas tout à fait"}</p>
   <div class="sheet">${name}${expl}</div>
-  ${cmp?`<div class="cmp">${!ok&&!it.w?'<p class="c" style="width:100%">Compare les deux :</p>':""}${cmp}</div>`:""}${lvUp||left}${go()}`,true);
+  ${!ok&&!it.w&&SENS[it.s+o]?`<p class="c">Ton choix, ${accent(it.s+o)}, veut dire : ${sensHTML(it.s+o)}</p>`:""}${cmp?`<div class="cmp">${!ok&&!it.w?'<p class="c" style="width:100%">Compare les deux :</p>':""}${cmp}</div>`:""}${lvUp||left}${go()}`,true);
   app.querySelectorAll(".tc").forEach(x=>x.style.cssText="width:90px;height:60px;display:block;margin:auto");
   live(ok?"Juste":"Faux. C’était "+(it.w?it.w.py:"le ton "+it.ok));
   on(".cmp button",e=>say([e.dataset.f]));armNext();

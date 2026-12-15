@@ -122,6 +122,8 @@ textarea{width:100%;height:110px
 ;font:15px/1.4 ui-monospace,Consolas,monospace;border:3px solid var(--line);border-radius:14px;background:var(--deep);color:var(--ink);padding:10px}
 a{color:var(--go)}
 h3{font-size:21px}
+button.dif{width:100%;display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;background:none;border:0;border-bottom:2px solid rgba(255,255,255,.14);border-radius:0;box-shadow:none;color:var(--ink);padding:10px 4px;min-height:60px;font:400 17px/1.3 Rubik,"Noto Sans",system-ui,sans-serif}
+.dif .dt{font-size:22px;max-width:42vw}.dif .dt svg{background:var(--paper);border-radius:8px;padding:2px;margin-right:4px;width:44px;height:32px}.dif .dn{color:var(--go);font-size:15px;white-space:nowrap}
 .hub{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hub button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 14px;text-align:center;justify-content:flex-start}
 .hub b{font-weight:400;font-size:18px;line-height:1.15}.hub small{font:400 15px/1.25 Rubik,"Noto Sans",system-ui,sans-serif;color:var(--mute);letter-spacing:0}
 .hub .kz{width:50px;height:50px;display:grid;place-items:center;font:500 28px var(--zh);background:var(--paper);color:var(--pink);border:3px solid var(--line);border-radius:14px}
@@ -1206,7 +1208,7 @@ const sayPh=p=>zhVoice()?say([],phZ(p)):say(phFiles(p),phZ(p));
 /* ---------- mémoire ---------- */
 
 const KEY="mandarin-v1",GAP=[0,1,3,7,14,30,90];
-const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},no:{},pl:[],slow:false});
+const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},pl:[],slow:false});
 let canSave=true,st=blank(); // la progression est relue tout en bas, une fois tout défini
 function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false;return null}}
 function int(x,a,b){x=Math.floor(Number(x));return x>=a?Math.min(x,b):a}
@@ -1222,7 +1224,11 @@ function clean(o){ // ne garde que ce qui a la bonne forme
   s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&CO[i]);
   for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z)){const n=int(o.hz[z],0,6),d=(o.hd||{})[z];if(isDay(d)){s.hz[z]=Math.max(1,n);s.hd[z]=d}else{s.hz[z]=n>=3?2:1;s.hd[z]=day()}} // sans date : ancienne version, à revoir aujourd’hui
   for(const z in o.no||{})if(H[z]&&typeof o.no[z]==="string"&&o.no[z].trim())s.no[z]=o.no[z].slice(0,300);
-  s.pl=[...new Set(Array.isArray(o.pl)?o.pl:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<21);s.slow=!!o.slow;s.fl=retenus(s).size;return s;
+  s.pl=[...new Set(Array.isArray(o.pl)?o.pl:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<21);s.slow=!!o.slow;s.fl=retenus(s).size;
+  if(o.er)for(const k in o.er){if(dif(k))s.er[k]=int(o.er[k],1,4)}
+  else for(const z in s.w)if(s.w[z].p===1&&s.w[z].x)s.er["w"+z]=2; // ancienne version : les mots ratés récemment
+  return s;
+
 }
 function save(){st.fl=retenus(st).size;try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -1320,13 +1326,13 @@ function home(){
   <p class="mute c">${done?"La séance d’aujourd’hui est faite, bravo. ":"Environ 10 minutes : tons, sons, caractères"+(nw?`, ${nw} mot${nw>1?"s":""} nouveau${nw>1?"x":""}`:"")+(d||dh?`. À revoir : ${aFaire(d,dh)}`:"")+"."}</p>
   <p class="mute c">Un étage = un mot ou un caractère dont tu t’es souvenue un autre jour. ${markText()}</p>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Choisir mes mots ».</p>':""}
-  <div class="hub">${HOME.map(([k,t,d],i)=>`<button class="alt" type="button" data-h="${i}"><span class="kz" lang="zh-CN">${k}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>
+  <div class="hub">${HOME.map(([k,t,d],i)=>`<button class="alt" type="button" data-h="${i}"><span class="kz" lang="zh-CN">${k}</span><b>${t}</b><small>${typeof d==="function"?d():d}</small></button>`).join("")}</div>
   <div class="links"><button class="txt" id="vx" type="button">Voix ${st.slow?"lente":"normale"}</button><button class="txt" id="sv" type="button">Sauvegarde</button><button class="txt" id="ab" type="button">À propos</button></div>`);
   tower.draw(st.fl);
   
   on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-h]",e=>HOME[e.dataset.h][3]());on("#vx",e=>{st.slow=!st.slow;save();e.textContent="Voix "+(st.slow?"lente":"normale")});on("#sv",backup);on("#ab",about);
 }
-const HOME=[["声","Pinyin en 21 jours","tons, sons, dictée",()=>sonsHub()],["字","Cahier de hanzi","fiches, clés, tracé au doigt",()=>cars()],["拆","Déchiffrer les caractères","9 jeux avec les briques",()=>dechHub()],["读","Déchiffrer le chinois","12 textes et leurs questions",()=>textesHub()],["听","Écouter et répéter","à voix haute, phrase par phrase",()=>echoHub()],["句","Leçons et phrases","14 leçons de grammaire",()=>lessons()],["词","Les mots","choisir, réviser, écouter",()=>motsHub()],["四","Jeu des tons","10 questions à l’oreille",()=>start("tons")]];
+const HOME=[["声","Pinyin en 21 jours","tons, sons, dictée",()=>sonsHub()],["字","Cahier de hanzi","fiches, clés, tracé au doigt",()=>cars()],["拆","Déchiffrer les caractères","9 jeux avec les briques",()=>dechHub()],["读","Déchiffrer le chinois","12 textes et leurs questions",()=>textesHub()],["听","Écouter et répéter","à voix haute, phrase par phrase",()=>echoHub()],["句","Leçons et phrases","14 leçons de grammaire",()=>lessons()],["词","Les mots","choisir, réviser, écouter",()=>motsHub()],["难","Mes difficultés",()=>{const n=mesDif().length;return n?`${n} à retravailler`:"ce que tu rates arrive ici"},()=>difPage()]];
 
 const LES=[[1,"bā","La voix reste haute et droite, comme une note tenue."],[2,"bá","La voix monte, comme quand tu t’étonnes : « Quoi ? »"],[3,"bǎ","La voix descend dans le grave, puis remonte un peu."],[4,"bà","La voix tombe d’un coup, comme un « Non ! » sec."]];
 function lesson(next){
@@ -1446,7 +1452,7 @@ function askTone(it){
   keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(op[n-1]);if(e.key==="r"&&!it.read)play()};
 }
 function toneResult(it,o,ok){
-  S.tN++;let lvUp="";
+  S.tN++;let lvUp="";if(S.co){S.pN++;if(ok)S.pOk++}if(!it.read)rat((it.w?"p":"t")+it.ok,ok);
   if(ok){S.tOk++;S.run++;S.maxRun=Math.max(S.maxRun,S.run);
     if(!it.read&&it.lv===st.lv&&st.lv<4&&++st.pt>=8){st.lv++;st.pt=0;lvUp=`<p class="warn c"><b>Niveau ${st.lv+1} !</b> Maintenant : ${LV[st.lv].n}.</p>`}
     save()}
@@ -1521,7 +1527,7 @@ function askEar(it){
 }
 const PLUS="<b>Retenu : un étage de plus !</b><br>";
 function wordResult(it,z){
-  const w=it.w,ok=z===w.z,c=st.w[w.z],isNew=!c,f0=st.fl;let msg;S.mem=true;
+  const w=it.w,ok=z===w.z,c=st.w[w.z],isNew=!c,f0=st.fl;let msg;S.mem=true;if(!it.again){rat("w"+w.z,ok);if(S.co){S.pN++;if(ok)S.pOk++}}
   if(isNew)st.nd=[day(),(st.nd[0]===day()?st.nd[1]:0)+1];
   if(ok){
     if(isNew)st.w[w.z]={p:it.sure?3:1,d:day(GAP[it.sure?3:1]),x:0};
@@ -1597,11 +1603,11 @@ function finish(){
   if(s.mode==="jour"&&first){st.days.push(day());st.days.sort()}
   save();
   const passed=MARKS.filter(m=>m[0]>s.fl0&&m[0]<=st.fl).pop(),dm=mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day(1)).length,dh=aRevoir(1).length,ch=chantier();
-  const nl=s.mode==="jour"||s.co&&s.co.i>=0&&!s.co.t?CO.find(c=>!c.t&&!c.e&&!st.le.includes(c.i)):null,re=s.co&&s.co.re;
+  const nl=s.mode==="jour"||s.co&&s.co.i>=0&&!s.co.t?CO.find(c=>!c.t&&!c.e&&!st.le.includes(c.i)):null,re=s.co&&(s.co.fin&&!mesDif().length?null:s.co.re);
   S=null;head();
   show(`<h2 class="c">${s.co?s.co.i<0?"Série terminée !":s.co.t?"Texte terminé !":"Leçon terminée !":s.mode==="jour"?"Séance terminée !":"Entraînement terminé !"}</h2>
   <div class="stats" style="grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)">${s.mem?`<div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${ch}</b><span>en chantier</span></div>`:""}${s.co||s.tN||!s.mem?`<div><b>${s.co?s.pOk+"/"+s.pN:s.tOk+"/"+s.tN}</b><span>${s.co?"justes du premier coup":"tons justes"}</span></div>`:`<div><b>${s.rate.size}</b><span>à retravailler</span></div>`}</div>
-  ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${ch?`Si tu te souviens de ce qui est en chantier la prochaine fois, ce seront de nouveaux étages. `:""}${passed?"":markText()}</p>`:""}
+  ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${ch?`Si tu te souviens de ce qui est en chantier la prochaine fois, ce seront de nouveaux étages. `:""}${passed?"":markText()}</p>`:""}${s.co&&s.co.fin?`<p class="c"><b>${s.co.fin()}</b></p>`:""}
   ${s.rate.size?`<p class="c">À revoir demain : ${[...s.rate].map(z=>`<span lang="zh-CN" style="font-size:24px">${z}</span> (${BY[z].fr})`).join(", ")}</p>`:""}
   ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, à revoir : ${aFaire(dm,dh)}.</p>`:""}${saveWarn()}
   <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`);if(s.mem)tower.draw(st.fl,won>0);if(nl)on("#nl",()=>lessonPage(nl));
@@ -1721,7 +1727,7 @@ function askQ(it){
   keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(n-1);if(e.key==="r"&&it.auto)pl()};
 }
 function resQ(it,ok,mien){
-  if(!it.again){S.pN++;if(ok)S.pOk++}
+  if(!it.again){S.pN++;if(ok)S.pOk++;if(it.e)rat(it.e,ok)}
   const f0=st.fl;if(it.res){it.res(ok);S.mem=true}save();const plus=st.fl>f0;if(!ok){if(!it.again)S.q.splice(Math.min(4,S.q.length),0,{...it,again:true})}
   bar();
   show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"À retenir"}</p><div class="sheet">${it.ok}${it.snd?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:""}</div>
@@ -1731,6 +1737,8 @@ function resQ(it,ok,mien){
 
 /* ---------- les caractères ---------- */
 /* même rythme que les mots : 1, 3, 7, 14, 30 puis 90 jours ; s'entraîner en avance ne fait pas avancer */
+/* les difficultés : une erreur ajoute 2, une bonne réponse enlève 1 ; à zéro, elle sort de la liste */
+const rat=(k,ok)=>{const v=(st.er[k]||0)+(ok?-1:2);if(v>0)st.er[k]=Math.min(4,v);else delete st.er[k]};
 const pt=(z,ok)=>{const p=st.hz[z];if(!ok||!p)st.hz[z]=1;else if(st.hd[z]<=day())st.hz[z]=Math.min(6,p+1);else return;st.hd[z]=day(GAP[st.hz[z]])};
 const cle=x=>x.z||x.k+"!",aRevoir=(n=0)=>[...HL,...CL].filter(x=>st.hz[cle(x)]&&st.hd[cle(x)]<=day(n)).sort((a,b)=>st.hd[cle(a)]<st.hd[cle(b)]?-1:st.hd[cle(a)]>st.hd[cle(b)]?1:st.hz[cle(a)]-st.hz[cle(b)]);
 const qRev=(x,i)=>x.k?qCle(x,i%2):qCar(x,genre(x,i));
@@ -1742,7 +1750,7 @@ const faible=(l,n)=>mix(l).sort((a,b)=>rang(a)-rang(b)).slice(0,n);
 const mot1=x=>x.fr.replace(/^\(/,"").split(/[ ,(;]/)[0];
 const autres=(l,h,f,n=3)=>{const s=new Set([f(h)]),o=[];for(const x of mix(l)){if(o.length===n)break;if(!s.has(f(x))){s.add(f(x));o.push(x)}}return o};
 function qCar(h,t){
-  const b={k:"q",ok:ficheH(h),snd:sonDe(h.z,h.py),z:h.z,res:ok=>pt(h.z,ok)},grand=`<div class="hz" lang="zh-CN">${h.z}</div>`,eq=x=>x.pa.join(" + ");
+  const b={k:"q",e:"h"+h.z,ok:ficheH(h),snd:sonDe(h.z,h.py),z:h.z,res:ok=>pt(h.z,ok)},grand=`<div class="hz" lang="zh-CN">${h.z}</div>`,eq=x=>x.pa.join(" + ");
   if(t==="asm")return {...b,ask:"Quel caractère obtient-on ?",top:parts(h),g2:1,zh:1,op:[[h.z,1],...autres(AS.filter(x=>eq(x)!==eq(h)),h,x=>x.z).map(x=>[x.z])]};
   if(t==="dec")return {...b,ask:"De quelles briques est-il fait ?",top:grand,g2:1,zh:1,op:[[eq(h),1],...autres(AS,h,eq).map(x=>[eq(x)])]};
   if(t==="py"){const v=[1,2,3,4].map(k=>accent(toNum(h.py).slice(0,-1)+k)).filter(p=>p!==h.py),o=[...mix(v).slice(0,2),...autres(HL.filter(x=>!v.includes(x.py)),h,x=>x.py).map(x=>x.py)].slice(0,3);return {...b,ask:"Comment se prononce-t-il ?",top:grand,g2:1,op:[[zPy(h.py),1],...o.map(p=>[zPy(p)])]}}
@@ -1754,7 +1762,7 @@ const ficheK=c=>`<p class="hz" lang="zh-CN" style="font-size:84px">${c.k}</p><p 
 /* une clé peut se cacher deux fois dans un caractère : on ne propose jamais une autre clé visible */
 const AUSSI={"休":"木","喝":"日","姐":"日","桌":"日","椅":"口","晚":"口","腿":"辶","河":"口","花":"亻","草":"日","茶":"木","菜":"木","安":"女","说":"口","话":"口","语":"口","请":"月","怕":"日","情":"月","银":"日","钟":"口","绿":"氵","给":"口","跑":"口","跳":"口","路":"口","踢":"口日","热":"扌","点":"口","照":"日口","煮":"日","明":"月","国":"口","住":"亻"};
 function qCle(c,trouve){
-  const b={k:"q",res:ok=>pt(c.k+"!",ok)};
+  const b={k:"q",e:"h"+c.k+"!",res:ok=>pt(c.k+"!",ok)};
   if(trouve){const e=rnd(c.e);return {...b,ask:"Quelle clé vois-tu dans ce caractère ?",top:`<div class="hz" lang="zh-CN">${e.z}</div>`,g2:1,zh:1,snd:sonDe(e.z,e.py),z:e.z,ok:ficheK(c)+`<p>${zz(e.z,1.6)} ${zPy(e.py)} : ${e.fr}</p>`,op:[[c.k,1],...autres(CL.filter(x=>!(AUSSI[e.z]||"").includes(x.k)),c,x=>x.k).map(x=>[x.k])]}}
   return {...b,ask:"Que veut dire cette clé ?",top:`<div class="hz" lang="zh-CN">${c.k}</div>`,ok:ficheK(c),op:[[c.fr,1],...autres(CL,c,x=>x.fr).map(x=>[x.fr])]};
 }
@@ -1841,10 +1849,12 @@ function tracer(z,back){
 const DUO="爸 bà/怕 pà|弟 dì/替 tì|改 gǎi/凯 kǎi|知 zhī/鸡 jī|吃 chī/七 qī|诗 shī/西 xī|猪 zhū/居 jū|书 shū/需 xū|四 sì/是 shì|早 zǎo/找 zhǎo|三 sān/山 shān|词 cí/迟 chí|菜 cài/赛 sài|路 lù/绿 lǜ|努 nǔ/女 nǚ|肉 ròu/漏 lòu|饭 fàn/放 fàng|心 xīn/星 xīng|晚 wǎn/网 wǎng|船 chuán/床 chuáng".split("|").map(p=>p.split("/").map(x=>x.split(" ")));
 const MUT=[["你好","nǐ hǎo","ní hǎo|nǐ hǎo|nǐ hào","Deux tons 3 : le premier devient un ton 2."],["很好","hěn hǎo","hén hǎo|hěn hǎo|hèn hǎo","Deux tons 3 : le premier devient un ton 2."],["水果","shuǐ guǒ","shuí guǒ|shuǐ guǒ|shuǐ guó","Deux tons 3 : le premier devient un ton 2."],["可以","kě yǐ","ké yǐ|kě yǐ|kè yǐ","Deux tons 3 : le premier devient un ton 2."],["不是","bù shì","bú shì|bù shì|bǔ shì","不 devient bú devant un ton 4."],["不对","bù duì","bú duì|bù duì|bù duí","不 devient bú devant un ton 4."],["不要","bù yào","bú yào|bù yào|bù yáo","不 devient bú devant un ton 4."],["不好","bù hǎo","bù hǎo|bú hǎo|bū hǎo","Devant un ton 3, 不 ne change pas."],["不来","bù lái","bù lái|bú lái|bù lài","Devant un ton 2, 不 ne change pas."],["不喝","bù hē","bù hē|bú hē|bǔ hē","Devant un ton 1, 不 ne change pas."],["一个","yī gè","yí gè|yì gè|yī gè","一 devient yí devant un ton 4."],["一样","yī yàng","yí yàng|yì yàng|yī yàng","一 devient yí devant un ton 4."],["一天","yī tiān","yì tiān|yí tiān|yī tiān","一 devient yì devant un ton 1."],["一年","yī nián","yì nián|yí nián|yī nián","一 devient yì devant un ton 2."],["一起","yī qǐ","yì qǐ|yí qǐ|yī qǐ","一 devient yì devant un ton 3."],["第一","dì yī","dì yī|dì yí|dì yì","À la fin d’un mot, 一 reste yī."],["十一","shí yī","shí yī|shí yí|shí yì","Quand on compte, 一 reste yī."]];
 const DEUX=[["飞机 fēi jī","中国 zhōng guó","铅笔 qiān bǐ","音乐 yīn yuè"],["明天 míng tiān","学习 xué xí","苹果 píng guǒ","学校 xué xiào"],["北京 běi jīng","法国 fǎ guó","水果 shuí guǒ","米饭 mǐ fàn"],["汽车 qì chē","大学 dà xué","汉语 hàn yǔ","再见 zài jiàn"]];
-const qSon=p=>{const i=Math.floor(Math.random()*2),[z,py]=p[i];return {k:"q",auto:1,ask:"Quel son entends-tu ?",snd:[toNum(py)],z,g2:1,ord:1,op:p.map((x,j)=>[zPy(x[1]),j===i]),ok:`<p class="hz" lang="zh-CN" style="font-size:72px">${z}</p>${tPy(py)}<p class="note">À ne pas confondre avec ${zz(p[1-i][0])} ${zPy(p[1-i][1])}.</p>`}};
-const qMut=([z,ec,o,x])=>{const l=o.split("|");return {k:"q",ask:"Comment ça se prononce vraiment ?",top:`<div class="hz l2" lang="zh-CN">${z}</div><p class="c">On écrit ${zPy(ec)}</p>`,snd:l[0].split(" ").map(toNum),z,op:l.map((t,i)=>[zPy(t),!i]),ok:`<p class="hz l2" lang="zh-CN" style="font-size:64px">${z}</p>${tPy(l[0])}<p class="note">${x}</p>`}};
+const cleSon=p=>"s"+p[0][0]+p[1][0];
+const qSon=p=>{const i=Math.floor(Math.random()*2),[z,py]=p[i];return {k:"q",e:cleSon(p),auto:1,ask:"Quel son entends-tu ?",snd:[toNum(py)],z,g2:1,ord:1,op:p.map((x,j)=>[zPy(x[1]),j===i]),ok:`<p class="hz" lang="zh-CN" style="font-size:72px">${z}</p>${tPy(py)}<p class="note">À ne pas confondre avec ${zz(p[1-i][0])} ${zPy(p[1-i][1])}.</p>`}};
+const qMut=([z,ec,o,x])=>{const l=o.split("|");return {k:"q",e:"c"+z,ask:"Comment ça se prononce vraiment ?",top:`<div class="hz l2" lang="zh-CN">${z}</div><p class="c">On écrit ${zPy(ec)}</p>`,snd:l[0].split(" ").map(toNum),z,op:l.map((t,i)=>[zPy(t),!i]),ok:`<p class="hz l2" lang="zh-CN" style="font-size:64px">${z}</p>${tPy(l[0])}<p class="note">${x}</p>`}};
 const lisPy=s=>{let l="",t="";for(const c of s.toLowerCase().replace(/u:|v/g,"ü").normalize("NFC")){if(CHIFFRE[c]){l+=CHIFFRE[c][0]==="v"?"ü":CHIFFRE[c][0];t+=CHIFFRE[c][1]}else if(/[1-4]/.test(c))t+=c;else if(/[a-zü]/.test(c))l+=c}return {l,t}};
 const DIC=W.filter(w=>w.a.length&&w.num.length<3&&!/r5/.test(w.num.join())&&!w.fr.startsWith("("));
+const qDic=w=>({k:"dic",w,e:"d"+w.z});
 function askDic(it){
   const w=it.w;show(`<p class="ask">Écris ce que tu entends, en pinyin</p><button class="hp" type="button" aria-label="Réécouter">${HP}</button><p class="warn" id="lw" hidden></p>
   <form id="f"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Ta réponse en pinyin" placeholder="ni3 hao3"><p class="mute c" style="margin-top:8px">Un chiffre après chaque syllabe pour le ton : ni3 hao3. Rien pour le ton léger. Pour ü, écris v.</p></form>
@@ -1856,7 +1866,7 @@ function askDic(it){
   const ok=()=>{const v=$("#in").value.trim();if(v)fin(v);else $("#in").focus()};
   $("#f").onsubmit=e=>{e.preventDefault();ok()};on("#nx",ok);on("#dk",()=>fin(""));
 }
-const actSon={T:b=>lesson(b),D:b=>deuxPage(b),S:b=>sonsPage(b),t:()=>start("tons"),p:b=>train("Quel son ?",()=>mix(DUO).slice(0,10).map(qSon),b),d:b=>train("Dictée",()=>mix(DIC).slice(0,8).map(w=>({k:"dic",w})),b),s:b=>train("Les tons qui changent",()=>mix(MUT).slice(0,10).map(qMut),b),m:b=>repeter({n:"Des mots à lire",p:mix(DIC.filter(w=>w.z.length>1)).slice(0,20).map(w=>({t:[w.z],fr:w.fr}))},b)};
+const actSon={T:b=>lesson(b),D:b=>deuxPage(b),S:b=>sonsPage(b),t:()=>start("tons"),p:b=>train("Quel son ?",()=>mix(DUO).slice(0,10).map(qSon),b),d:b=>train("Dictée",()=>mix(DIC).slice(0,8).map(qDic),b),s:b=>train("Les tons qui changent",()=>mix(MUT).slice(0,10).map(qMut),b),m:b=>repeter({n:"Des mots à lire",p:mix(DIC.filter(w=>w.z.length>1)).slice(0,20).map(w=>({t:[w.z],fr:w.fr}))},b)};
 const actNom={T:"Les quatre tons",D:"Les tons par deux",S:"Les sons qui piègent",t:"Jeu des tons",p:"Quel son ?",d:"Dictée",s:"Les tons qui changent",m:"Mots à répéter"};
 const PLAN=lignes("plan").map(l=>{const [n,t,a]=l.split("|");return {n,t,a:a.split(" ")}});
 let jourOuvert=-1; // -1 : ouvrir la prochaine étape, -2 : tout fermer
@@ -1888,6 +1898,39 @@ function deuxPage(b){
   S=null;turn++;player.pause();head(true);backTo(typeof b==="function"?b:sonsHub);
   show(`<h2>Les tons par deux</h2><p>On entend rarement un ton seul. Touche chaque case et répète la mélodie.</p>${DEUX.map((r,i)=>`<h3>Ton ${i+1}, puis…</h3><div class="two">${r.map((x,j)=>{const z=x.slice(0,2),p=x.slice(3);return `<button class="alt" type="button" data-z="${z}" data-p="${p}" style="font-family:Rubik,'Noto Sans',sans-serif;font-size:17px;padding:8px"><span style="display:flex;justify-content:center;gap:4px;background:var(--paper);border-radius:8px;padding:2px;margin-bottom:4px">${[i+1,j+1].map(t=>curve(t,"mini")).join("")}</span>${zz(z,1.4)}<br>${zPy(p.replace("shuí","shuǐ"))}</button>`}).join("")}</div>`).join("")}<h3>Les tons qui changent</h3><div class="rg"><p><b>Deux tons 3 de suite</b> : le premier se dit comme un ton 2. 你好 se dit ní hǎo.</p><p><b>Un ton 3 devant un autre ton</b> reste grave et ne remonte pas : 北京, 你们.</p><p><b>不</b> devient bú devant un ton 4 : 不是. Sinon il reste bù : 不好.</p><p><b>一</b> devient yí devant un ton 4 (一个) et yì devant les autres (一天). Seul ou quand on compte, il reste yī.</p></div>`,true);
   on("[data-p]",e=>dire(e.dataset.z,e.dataset.p));
+}
+
+/* ---------- mes difficultés ----------
+   clés : w mot, h caractère ou clé (!), t ton, p deux tons, s sons proches, c ton qui change, d dictée */
+function dif(k){
+  const t=k[0],z=k.slice(1);
+  if(t==="w"){const w=BY[z];return w&&{g:0,t:zz(z),s:`${w.py}, ${w.fr}`,son:()=>play(w),q:()=>({k:"mot",w,free:!!st.w[z]&&st.w[z].d>day()})}}
+  if(t==="h"&&z.endsWith("!")){const c=CL.find(c=>c.k+"!"===z);return c&&{g:1,t:zz(c.k),s:`clé : ${c.fr}`,son:()=>dire(c.e[0].z,c.e[0].py),q:i=>qCle(c,i%2)}}
+  if(t==="h"){const h=H[z];return h&&{g:1,t:zz(z),s:`${h.py}, ${h.fr}`,son:()=>dire(z,h.py),q:i=>qCar(h,genre(h,i))}}
+  if(t==="t")return /^[1-4]$/.test(z)&&{g:2,a:1,t:curve(+z,"mini"),s:`Ton ${z}, ${TN[z]}`,son:()=>say(["ba"+z]),q:()=>{const s=rnd(SY),l=LV[st.lv].t;return {k:"ton",s,f:[s+z],ok:z,read:false,lv:l&&l.includes(+z)?st.lv:3}}};
+  if(t==="p"){const l=PAIRS.filter(w=>w.num.map(x=>x.slice(-1)).join("")===z);return l.length>0&&{g:2,a:1,t:[...z].map(x=>curve(+x,"mini")).join(""),s:`Tons ${z[0]} et ${z[1]}`,son:()=>play(l[0]),q:()=>{const w=rnd(l);return {k:"ton",w,f:w.a,ok:z,read:false,lv:4}}}}
+  if(t==="s"){const p=DUO.find(p=>cleSon(p)===k);return p&&{g:3,a:1,t:p.map(x=>zPy(x[1])).join(" / "),s:"Deux sons proches",son:async()=>{await say([toNum(p[0][1]),toNum(p[1][1])],z)},q:()=>qSon(p)}}
+  if(t==="c"){const m=MUT.find(m=>m[0]===z);return m&&{g:3,t:zz(z),s:m[3],son:()=>say(m[2].split("|")[0].split(" ").map(toNum),z),q:()=>qMut(m)}}
+  if(t==="d"){const w=DIC.find(w=>w.z===z);return w&&{g:3,a:1,t:zPy(w.py),s:`Dictée : ${w.fr}`,son:()=>play(w),q:()=>qDic(w)}}
+  return null;
+}
+/* les mots mis en pause par le choix des thèmes n'y figurent pas */
+const mesDif=()=>Object.keys(st.er).filter(k=>k[0]!=="w"||inPool(BY[k.slice(1)])).sort((a,b)=>st.er[b]-st.er[a]).map(k=>({...dif(k),k,n:st.er[k]}));
+function serieDif(){
+  let l=mesDif();if(st.quiet&&l.some(x=>!x.a))l=l.filter(x=>!x.a); // sans le son : ce qui se lit d'abord
+  if(!l.length)return difPage();
+  if(l.length>12)l=[...l.slice(0,5),...l.slice(-7)]; // les plus dures, et celles qui sont près de sortir
+  const avant=Object.keys(st.er);const i0=Math.floor(Math.random()*5),q=mix(l).map((x,i)=>x.q(i0+i));
+  if(l.length<6)q.push(...mix(l).map((x,i)=>x.q(i0+i+1)));
+  launch("lec",q,{n:"Mes difficultés",i:-1,back:difPage,re:serieDif,fin:()=>{const n=mesDif().length,m=avant.filter(k=>!st.er[k]).length,ou=m?`${m} de moins dans ta liste ! `:"";return n?`${ou}Il te reste ${n} difficulté${n>1?"s":""}.`:"Tu n’as plus aucune difficulté dans ta liste, bravo !"}});
+}
+function difPage(){
+  S=null;turn++;player.pause();head(true);const l=mesDif();
+  show(`<h2>Mes difficultés</h2>${l.length?`<p>Ce que tu rates arrive ici tout seul. Pour le faire sortir : deux bonnes réponses, un peu plus si tu l’as raté plusieurs fois.</p>
+  <button id="ex" type="button">Travailler mes difficultés</button><p class="warn" id="lw" hidden></p>
+  ${["Les mots","Les caractères et les clés","Les tons","Les sons"].map((n,g)=>{const m=l.filter(x=>x.g===g);return m.length?`<h3>${n}</h3><div>${m.map(x=>`<button class="dif" type="button" data-k="${x.k}"><span class="dt">${x.t}</span><span class="ds">${x.s}</span><span class="dn">encore ${x.n}</span></button>`).join("")}</div>`:""}).join("")}`
+  :`<p>Rien pour l’instant. Quand tu te trompes sur un mot, un caractère, un ton ou un son, il arrive ici tout seul, et tu peux le retravailler à part.</p><button class="alt" id="hm" type="button">Retour à l’accueil</button>`}`,true);
+  on("#ex",serieDif);on("#hm",home);on(".dif",async e=>{const r=await dif(e.dataset.k).son(),w=$("#lw");if(w){w.hidden=r!=="ko";w.textContent="Pas de son pour celui-ci sur cet appareil."}});
 }
 
 /* ---------- les mots ---------- */
@@ -1977,6 +2020,7 @@ function about(){
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>
+  <div><h3>Tes difficultés</h3><p>Une erreur ajoute deux bonnes réponses à donner, une bonne réponse en enlève une. Seul le premier essai compte.</p></div>
   <div><h3>Ta tour</h3><p>Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour. Ceux que tu viens de découvrir sont en chantier. Si tu en oublies un, son étage repasse en chantier jusqu’à ce que tu le retrouves.</p></div>
   <div><h3>Ta progression</h3><p>La page retient tout : les mots et les caractères vus, leur prochaine révision, ton niveau dans les tons et tes leçons. Tout est gardé dans ce navigateur, sans compte, et n’est envoyé à personne. La page est hébergée par GitHub et charge ses polices depuis Google.</p></div></div>`,true);
   

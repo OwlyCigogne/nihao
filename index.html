@@ -175,6 +175,8 @@ button.cours[aria-expanded]::after{transform:rotate(135deg)}button.cours[aria-ex
 input.ch{font-size:19px;text-align:left;min-height:54px;padding:6px 16px}
 dialog{border:4px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:22px 20px;width:min(92vw,400px);text-align:center}
 dialog::backdrop{background:rgba(8,32,40,.72)}dialog p{margin:8px 0 18px}dialog button{width:100%;margin-top:10px}
+.mn{display:flex;gap:6px;align-items:center}.mn span{flex:1.4;font-size:16px}.mn button{flex:1;min-width:0;min-height:48px;padding:4px 0 8px;font-size:18px}.mn button[aria-pressed=true]{background:var(--paper);color:var(--pink);box-shadow:inset 0 -5px 0 #e0c998}#tp{flex:none;font-weight:600}#tp:empty{display:none}
+.cons{min-height:3.1em}.tz .trt path{stroke:none;stroke-dasharray:none;fill:#e9e4da}.tz .trt .ici{fill:#ffe1a0}.tz .trt .fait{fill:#20303a}.tz .trt .fl{fill:none;stroke:#cf3426;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}.tz .trt .enc{fill:none;stroke:#20303a;stroke-width:220;stroke-linecap:butt;stroke-linejoin:round}.trt .dep{fill:#cf3426}.trt text{fill:#fff;font:700 48px Rubik,system-ui,sans-serif;text-anchor:middle}
 @media(max-height:640px) and (max-width:899px){.opts button.tn{min-height:92px}.hp:not(.sm){width:96px!important;height:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
@@ -1210,12 +1212,14 @@ const phZ=p=>p.t.join("");
 const phFiles=p=>{const L=analyse(p).filter(m=>!m.ponc);return L.some(m=>!m.a.length)?[]:L.flatMap(m=>m.a)};
 const phSound=p=>!!zhVoice()||phFiles(p).length>0;
 /* la voix de l'appareil dit la phrase d'un trait ; sinon on enchaîne les mots enregistrés */
-const sayPh=p=>zhVoice()?say([],phZ(p)):say(phFiles(p),phZ(p));
+const phTrous=p=>analyse(p).filter(m=>!m.ponc).flatMap(m=>m.a.map((_,i)=>i?0:.07)); // un petit souffle entre les mots, rien dans un mot
+const sayPh=p=>zhVoice()?say([],phZ(p)):say(phFiles(p),phZ(p),phTrous(p));
 
 /* ---------- mémoire ---------- */
 
 const KEY="mandarin-v1",GAP=[0,1,3,7,14,30,90];
-const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},ny:0,slow:false});
+const MN=[5,10,15,20,30];
+const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},ny:0,mn:10,slow:false});
 let canSave=true,st=blank(); // la progression est relue tout en bas, une fois tout défini
 function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false;return null}}
 function int(x,a,b){x=Math.floor(Number(x));return x>=a?Math.min(x,b):a}
@@ -1231,7 +1235,7 @@ function clean(o){ // ne garde que ce qui a la bonne forme
   s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&CO[i]);
   for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z)){const n=int(o.hz[z],0,6),d=(o.hd||{})[z];if(isDay(d)){s.hz[z]=Math.max(1,n);s.hd[z]=d}else{s.hz[z]=n>=3?2:1;s.hd[z]=day()}} // sans date : ancienne version, à revoir aujourd’hui
   for(const z in o.no||{})if(H[z]&&typeof o.no[z]==="string"&&o.no[z].trim())s.no[z]=o.no[z].slice(0,300);
-  s.ny=int(o.ny,0,5);s.slow=!!o.slow;s.fl=retenus(s).size;
+  s.ny=int(o.ny,0,5);s.mn=MN.includes(o.mn)?o.mn:10;s.slow=!!o.slow;s.fl=retenus(s).size;
   if(o.er)for(const k in o.er){if(dif(k))s.er[k]=int(o.er[k],1,4)}
   else for(const z in s.w)if(s.w[z].p===1&&s.w[z].x)s.er["w"+z]=2; // ancienne version : les mots ratés récemment
   return s;
@@ -1267,12 +1271,34 @@ addEventListener("click",unlock,true);
 const zhVoice=()=>window.speechSynthesis?speechSynthesis.getVoices().find(v=>/^(zh[-_]CN|cmn)/i.test(v.lang)):null;
 if(window.speechSynthesis)speechSynthesis.getVoices();
 function speak(z){const v=zhVoice();if(!v)return false;const u=new SpeechSynthesisUtterance(z);u.voice=v;u.lang=v.lang;u.rate=st.slow?.55:.8;speechSynthesis.cancel();speechSynthesis.speak(u);return true}
+/* Les mots absents des enregistrements sont montés à partir de plusieurs fichiers : on enlève le silence
+   autour de chaque morceau et on en fait un seul son. trous[i] = secondes avant le morceau i. */
+const colles=new Map();
+function colle(files,trous){
+  const k=files.join("+")+(trous||"");
+  if(!colles.has(k))colles.set(k,(async()=>{
+    const F=44100,cx=new OfflineAudioContext(1,1,F);
+    const l=await Promise.all(files.map(async f=>{
+      const b=await fetch(await load(f)).then(r=>r.arrayBuffer()),a=(await cx.decodeAudioData(b)).getChannelData(0);
+      let max=0;for(const x of a)max=Math.max(max,Math.abs(x));
+      const s=max*.05;let i=0,j=a.length-1;while(i<j&&Math.abs(a[i])<s)i++;while(j>i&&Math.abs(a[j])<s)j--;
+      return a.slice(Math.max(0,i-F*.015),Math.min(a.length,j+F*.02))}));
+    let n=0;const pos=l.map((a,i)=>{if(i)n+=Math.round(((trous?trous[i]:0)||-.025)*F);const p=Math.max(0,n);n=p+a.length;return p});
+    const o=new Float32Array(n+F*.05|0),fo=F*.025;
+    l.forEach((a,i)=>a.forEach((x,t)=>{o[pos[i]+t]+=x*Math.min(1,i?t/(F*.008):1,(a.length-t)/fo)}));
+    const v=new DataView(new ArrayBuffer(44+o.length*2)),w=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+    w(0,"RIFF");v.setUint32(4,36+o.length*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,F,true);v.setUint32(28,F*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,o.length*2,true);
+    o.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+    return [URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"}))];
+  })().catch(()=>{colles.delete(k);return Promise.all(files.map(load))})); // en cas de souci : les morceaux l'un après l'autre
+  return colles.get(k);
+}
 /* rend "ok", "touch" (il faut toucher le bouton) ou "ko" (son introuvable) */
-async function say(files,z){
+async function say(files,z,trous){
   const me=++turn;player.pause();
   if(!files.length)return z&&speak(z)?"ok":"ko";
   try{
-    const urls=await Promise.all(files.map(load));
+    const urls=files.length>1?await colle(files,trous):[await load(files[0])];
     for(const u of urls){
       if(me!==turn)return "ok";
       player.defaultPlaybackRate=st.slow?.75:1;player.src=u;await player.play();
@@ -1357,13 +1383,14 @@ function home(){
   const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length;
   show(`${saveWarn()}
   ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}${st.fl<10?'<p class="mute c">Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour.</p>':""}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
-  <button class="big" id="go" type="button">${done?"Réviser encore":st.days.length?"Réviser":"Commencer"}<small>${done&&!av&&!nw?"Tout est à jour ✓":["10 min",av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
+  <button class="big" id="go" type="button">${done?"Réviser encore":st.days.length?"Réviser":"Commencer"}<small>${done&&!av&&!nw?`${st.mn} min · tout est à jour ✓`:[`${st.mn} min`,av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
+  <div class="mn" role="group" aria-label="Durée de la révision, en minutes"><span>Minutes</span>${MN.map(n=>`<button type="button" class="alt" data-m="${n}" aria-pressed="${n===st.mn}">${n}</button>`).join("")}</div>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Les mots », puis « Choisir mes mots ».</p>':""}
   ${HOME.map(([g,l],i)=>`<div class="grp"><h3>${g}</h3><div class="hub">${l.map(([k,t],j)=>`<button class="alt" type="button" data-h="${i}${j}"><span class="kz" lang="zh-CN" aria-hidden="true">${k}</span><b>${t}</b>${k==="难"&&nd?`<span class="nb">${nd}</span>`:""}</button>`).join("")}</div></div>`).join("")}`);
   tower.draw(st.fl);
-  on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
+  on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-m]",e=>{st.mn=+e.dataset.m;save();home();$(`[data-m="${st.mn}"]`).focus({preventScroll:true})});on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
 }
-const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Leçons et phrases",()=>lessons()],["读","Déchiffrer le chinois",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]]];
+const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Leçons et phrases",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]]];
 function reglages(){
   const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
   hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],
@@ -1395,8 +1422,8 @@ function start(mode,back){
   if(mode!=="tons"){
     let dl=due();
     if(mode==="mots"&&dl.length<10)dl=dl.concat(mix(mine().filter(w=>st.w[w.z]&&!dl.includes(w))).sort((a,b)=>st.w[a.z].p-st.w[b.z].p).slice(0,10-dl.length).map(w=>w));
-    const rv=dl.slice(0,12).map(w=>({k:"mot",w,free:st.w[w.z].d>day()}));
-    const nw=mode==="jour"?mine().filter(w=>!st.w[w.z]).slice(0,nouveaux()):[];
+    const part=mode==="jour"?Math.max(.5,st.mn/10):1;const rv=dl.slice(0,Math.round(12*part)).map(w=>({k:"mot",w,free:st.w[w.z].d>day()}));
+    const nw=mode==="jour"?mine().filter(w=>!st.w[w.z]).slice(0,Math.ceil(nouveaux()*Math.min(1,part))):[];
     const a=[];
     nw.forEach((w,i)=>{a.push({k:"neuf",w});if(i)a.push({k:"mot",w:nw[i-1],first:true})});
     if(nw.length)a.push({k:"mot",w:nw[nw.length-1],first:true});
@@ -1406,26 +1433,45 @@ function start(mode,back){
     q.push(...a);
     if(mode==="jour"){
       const vus=W.filter(w=>st.w[w.z]||nw.includes(w)).map(w=>w.z).join(""),l=HL.filter(h=>vus.includes(h.z)&&!/^\(/.test(h.fr)),neuf=x=>x.filter(h=>!st.hz[h.z]);
-      const deja=new Set(rv.map(x=>x.w.z)),d0=aRevoir().filter(x=>!deja.has(x.z)),r=d0.slice(0,8),ajout=mix(neuf(l).length?neuf(l):neuf(ORDRE).slice(0,8)).slice(0,d0.length>8?0:2); // en retard : on révise avant d’ajouter du nouveau
+      const deja=new Set(rv.map(x=>x.w.z)),d0=aRevoir().filter(x=>!deja.has(x.z)),r=d0.slice(0,Math.round(8*part)),ajout=mix(neuf(l).length?neuf(l):neuf(ORDRE).slice(0,8)).slice(0,d0.length>8?0:2); // en retard : on révise avant d’ajouter du nouveau
       q.push(...mix([...r,...ajout]).map(qRev));
       if(!st.quiet)q.push(...mix(Array.from({length:Math.max(2,st.ny+1)},(_,i)=>i).slice(1)).slice(0,2).map(i=>rnd(NIV[i][2]())()));
     }
-    if(mode==="jour")q.push(...mix(CO.filter(c=>!c.t).flatMap(c=>c.p).filter(p=>p.t.length>3&&p.t.every(z=>!BY[z]||st.w[z]))).slice(0,3).map((p,i)=>({k:["sens","trou","phr"][i],p})));
+    if(mode==="jour")q.push(...mix(phConnues()).slice(0,3).map((p,i)=>({k:["sens","trou","phr"][i],p})));
   }
   launch(mode,q,null,back);
 }
 function launch(mode,q,co,back){
   S={mode,co,back:back||co&&(co.back||lessons)||home,pOk:0,pN:0,q,
-done:0,fl0:st.fl,tOk:0,tN:0,run:0,maxRun:0,neufs:0,rate:new Set(),noAudio:st.quiet,pct:0,old:[]};
+done:0,fl0:st.fl,tOk:0,tN:0,run:0,maxRun:0,neufs:0,rate:new Set(),noAudio:st.quiet,pct:0,old:[],duree:mode==="jour"?st.mn*6e4:0,t:0,t1:Date.now(),tour:0,vus:new Set()};
   next();
 }
 function bar(){
   accueil=false;
-  S.pct=Math.max(S.pct,S.done/(S.done+S.q.length));
-  if(!document.getElementById("pb")){topEl.innerHTML=`<div class="bar" role="progressbar" aria-label="Avancement de la séance" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div><button class="alt" id="qt" type="button">Arrêter</button>`;document.getElementById("qt").onclick=()=>S&&S.done>2?dq.showModal():quitter()}
-  document.getElementById("pb").style.width=Math.round(S.pct*100)+"%";topEl.querySelector(".bar").setAttribute("aria-valuenow",Math.round(S.pct*100));
+  S.pct=Math.max(S.pct,S.duree?S.t/S.duree:S.done/(S.done+S.q.length));
+  if(!document.getElementById("pb")){topEl.innerHTML=`<div class="bar" role="progressbar" aria-label="Avancement de la séance" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div><span id="tp"></span><button class="alt" id="qt" type="button">Arrêter</button>`;document.getElementById("qt").onclick=()=>S&&S.done>2?dq.showModal():quitter()}
+  document.getElementById("pb").style.width=Math.round(S.pct*100)+"%";topEl.querySelector(".bar").setAttribute("aria-valuenow",Math.round(S.pct*100));document.getElementById("tp").textContent=S.duree?reste()?`${Math.ceil(reste()/6e4)} min`:"fini":"";
+}
+/* Révision minutée : tant qu'il reste du temps, on ajoute des questions de toutes sortes. */
+function remplir(){
+  const pret=l=>l.filter(x=>!st.quiet||!x.a),sources=[
+    ()=>pret(mesDif()).slice(0,5).map((x,i)=>x.q(S.tour+i)),
+    ()=>Array.from({length:4},(_,i)=>rnd(NIV[i<2?st.ny:Math.floor(Math.random()*(st.ny+1))][2]())()),
+    ()=>mix(mine().filter(w=>st.w[w.z])).sort((a,b)=>st.w[a.z].p-st.w[b.z].p).slice(0,20).sort(()=>Math.random()-.5).slice(0,6).map(w=>({k:"mot",w,free:st.w[w.z].d>day()})),
+    ()=>faible([...HL,...CL].filter(x=>st.hz[cle(x)]),5).map(qRev),
+    ()=>mix(phConnues()).slice(0,3).map((p,i)=>({k:["sens","trou","phr"][(i+S.tour)%3],p}))];
+  for(let i=0;i<5;i++){const q=sources[S.tour++%5]();if(q.length)return mix(q)}
+  return [];
+}
+const phConnues=()=>CO.filter(c=>!c.t).flatMap(c=>c.p).filter(p=>p.t.length>3&&p.t.every(z=>!BY[z]||st.w[z]));
+const reste=()=>Math.max(0,S.duree-S.t);
+function horloge(){ // une question compte pour une minute au plus : poser le téléphone n'use pas le temps
+  const t=Date.now();S.t+=Math.min(6e4,t-S.t1);S.t1=t;
+  if(reste())return S.q.length||S.q.push(...remplir());
+  S.q=S.q.filter(x=>x.again||x.first&&S.vus.has(x.w)).slice(0,3); // c'est l'heure : on finit juste ce qui vient d'être raté ou découvert
 }
 function next(){
+  if(S.duree)horloge();
   bar();
   if(!S.q.length)return finish();
   const it=S.q.shift();S.done++;
@@ -1517,7 +1563,7 @@ const sheet=(w,full)=>`<div class="sheet">${hz(w)}${pyHTML(w)}${toneLine(w)}<p c
 const play=w=>say(w.a,w.z);
 function newWord
 (it){
-  const w=it.w;S.neufs++;
+  const w=it.w;S.neufs++;S.vus.add(w);
   show(`<p class="ask">Un mot nouveau</p>${sheet(w,true)}<p class="mute c">Écoute-le et répète-le à voix haute.</p><div class="foot"><button id="nx" type="button">J’ai compris</button><button class="txt" id="kn" type="button">Je le connais déjà</button></div>`,true);
   on(".hp",()=>play(w));if(!S.noAudio)play(w);
   on("#kn",()=>{S.q.forEach(q=>{if(q.w===w&&q.first)q.sure=true});next()});armNext();
@@ -1861,27 +1907,71 @@ function dechHub(){
   ["词","Mots","火 feu + 车 voiture : devine !",g("Mots",()=>mix(COMPO).slice(0,10).map(qCompo))],
   ["水","Les clés","Repérer la clé qui donne le sens",()=>train("Les clés",serieCle,dechHub)],
   ["写","De mémoire","Dessiner un caractère sans modèle",()=>{modele=false;tracer(rnd(HL).z,dechHub)}]])}
-/* --- tracer au doigt --- */
+/* --- tracer au doigt, un trait après l'autre ---
+   traits/ : contours et lignes médianes de Make Me a Hanzi ; repère de 1024, axe des y vers le haut, d'où 900-y */
 let modele=true;
+const TRAITS={};
+const traitsDe=async z=>TRAITS[z]||(TRAITS[z]=await fetch("traits/"+z.codePointAt(0).toString(16)+".json").then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(t=>({s:t.strokes,m:t.medians.map(l=>l.map(([x,y])=>[x,900-y]))})));
+const ecart=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),longueur=l=>l.slice(1).reduce((s,p,i)=>s+ecart(p,l[i]),0);
+function points(l,n=16){ // n points à distance égale le long du trait
+  const pas=longueur(l)/(n-1),o=[l[0]];if(!pas)return Array(n).fill(l[0]);let d=0;
+  for(let i=1;i<l.length;i++){const e=ecart(l[i-1],l[i]);if(!e)continue;while(o.length<n&&d+e>=pas*o.length-1e-6){const t=(pas*o.length-d)/e;o.push([0,1].map(k=>l[i-1][k]+(l[i][k]-l[i-1][k])*t))}d+=e}
+  while(o.length<n)o.push(l[l.length-1]);return o}
+const loin=(a,b)=>points(a).reduce((s,p,i,A)=>s+ecart(p,b[i])/A.length,0);
+function juge(u,m,k){ // "ok", "sens" (à l'envers), "ordre" (un trait suivant) ou "non"
+  const P=m.map(l=>points(l)),d=loin(u,P[k]),r=loin([...u].reverse(),P[k]),lim=modele?130:170,court=longueur(u)<Math.min(.45*longueur(m[k]),260);
+  let pres=k;for(let j=k+1;j<m.length;j++)if(Math.min(loin(u,P[j]),loin([...u].reverse(),P[j]))<Math.min(d,r)*.6)pres=j;
+  if(pres!==k&&Math.min(loin(u,P[pres]),loin([...u].reverse(),P[pres]))<lim)return "ordre";
+  if(r<lim&&r<d*.8)return "sens";
+  return d<lim&&!court?"ok":"non"}
+function chemin(m){ // le sens du trait, en mots
+  const a=m[0],b=m[m.length-1],x=b[0]-a[0],y=b[1]-a[1],X=Math.abs(x),Y=Math.abs(y);
+  if(longueur(m)>1.22*ecart(a,b))return "il tourne : ne lève pas le doigt";
+  if(Y<X*.35)return x>0?"de gauche à droite":"de droite à gauche";
+  if(X<Y*.35)return y>0?"de haut en bas":"de bas en haut";
+  return `${y>0?"de haut en bas":"de bas en haut"}, vers la ${x>0?"droite":"gauche"}`}
+const ligne=l=>"M"+l.map(p=>p.map(Math.round).join(" ")).join("L");
 function tracer(z,back){
   turn++;player.pause();head(true);backTo(back);
-  const h=H[z],i=HL.indexOf(h);
+  const h=H[z],i=HL.indexOf(h),me=turn;let T=null,k=0,rate=0,film=0;
   show(`<p class="c"><span class="fr" style="display:block">${h.fr}</span><span style="font:500 24px 'Noto Sans',sans-serif;color:var(--go)">${h.py}</span></p>
-  <div class="tz pad" id="pad">${GR}<span lang="zh-CN" id="md" style="opacity:${modele?.2:0}">${h.z}</span><canvas aria-label="Zone pour dessiner ${h.z}"></canvas></div>
-  <div class="two"><button class="alt" id="ef" type="button">Effacer</button><button class="alt" id="mo" type="button">${modele?"Cacher le modèle":"Voir le modèle"}</button></div>
+  <p class="c cons" id="cs" role="status">…</p>
+  <div class="tz pad" id="pad">${GR}<svg class="trt" id="dz" viewBox="0 0 1024 1024" aria-hidden="true"></svg><canvas aria-label="Zone pour dessiner ${h.z}"></canvas></div>
+  <div class="two"><button class="alt" id="ex" type="button">Montre-moi</button><button class="alt" id="ef" type="button">Recommencer</button></div>
   <div class="two"><button class="alt" id="pv" type="button">Précédent</button><button id="sv2" type="button">Suivant</button></div>
-  <div class="links"><button class="txt" id="ec" type="button">Écouter</button></div>
-  <div class="rg"><p><b>Dans quel ordre ?</b></p><p>De haut en bas : 三. De gauche à droite : 林.</p><p>Le trait couché avant le trait debout : 十. Celui qui penche à gauche avant celui de droite : 人.</p><p>Le tour d’abord, puis l’intérieur, et on ferme : 国. Le centre avant les côtés : 小.</p></div>`,true);
-  
-  const cv=$("canvas"),cx=cv.getContext("2d");let d=null;
+  <div class="links"><button class="txt" id="mo" type="button"></button><button class="txt" id="ec" type="button">Écouter</button></div>
+  <div class="rg"><p><b>Les règles, pour deviner l’ordre</b></p><p>De haut en bas : 三. De gauche à droite : 林.</p><p>Le trait couché avant le trait debout : 十. Celui qui penche à gauche avant celui de droite : 人.</p><p>Le tour d’abord, puis l’intérieur, et on ferme : 国. Le centre avant les côtés : 小.</p></div>`,true);
+  const dz=$("#dz"),cs=$("#cs"),cv=$("canvas"),cx=cv.getContext("2d");let d=null,u=[];
   const r0=cv.getBoundingClientRect(),dp=devicePixelRatio||1;cv.width=r0.width*dp;cv.height=r0.height*dp;cx.scale(dp,dp);cx.lineCap=cx.lineJoin="round";cx.strokeStyle=cx.fillStyle="#20303a";
+  const net=()=>cx.clearRect(0,0,r0.width,r0.height),forme=(s,c)=>`<path class="${c}" transform="translate(0 900) scale(1 -1)" d="${s}"/>`;
+  const fleche=m=>{const l=points(m,24),a=l[0],b=l[23],c=l[20],g=Math.atan2(b[1]-c[1],b[0]-c[0]),q=t=>[b[0]-62*Math.cos(g+t),b[1]-62*Math.sin(g+t)];
+    return `<path class="fl" d="${ligne(l)}"/><path class="fl" d="${ligne([q(.6),b,q(-.6)])}"/><circle class="dep" cx="${a[0]}" cy="${a[1]}" r="36"/><text x="${a[0]}" y="${a[1]+17}">${k+1}</text>`};
+  const dessin=(aide=modele||rate>1)=>{dz.innerHTML=T.s.map((s,j)=>j<k?forme(s,"fait"):modele?forme(s,j===k?"ici":"vide"):"").join("")+(k<T.s.length&&aide?fleche(T.m[k]):"")};
+  const dis=x=>{cs.innerHTML=x},consigne=()=>dis(k>=T.s.length?"<b>Bravo, tout est dans le bon ordre !</b>":`<b>Trait ${k+1} sur ${T.s.length}</b>${modele||rate>1?`<br>${chemin(T.m[k])}`:"<br>de mémoire"}`);
+  const debut=()=>{film++;k=0;rate=0;net();if(T){dessin();consigne()}};
+  const exemple=async()=>{if(!T)return;const f=++film;net();k=T.s.length;
+    for(let j=0;j<T.s.length;j++){
+      dis(`<b>Trait ${j+1} sur ${T.s.length}</b><br>${chemin(T.m[j])}`);
+      dz.innerHTML=T.s.map((s,n)=>forme(s,n<j?"fait":"vide")).join("")+`<clipPath id="cl">${forme(T.s[j],"")}</clipPath><g clip-path="url(#cl)"><path class="enc" d="${ligne(T.m[j])}"/></g><circle class="dep" r="34"/>`;
+      const e=dz.querySelector(".enc"),c=dz.querySelector(".dep"),L=e.getTotalLength(),D=Math.max(450,L*1.3);e.style.strokeDasharray=L+" "+(L+400);
+      const t0=performance.now();
+      await new Promise(fin=>{const pas=()=>{if(me!==turn||f!==film)return fin();const t=Math.min(1,(performance.now()-t0)/D),p=e.getPointAtLength(L*t);e.style.strokeDashoffset=L*(1-t);c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);t<1?setTimeout(pas,16):setTimeout(fin,280)};pas()});
+      if(me!==turn||f!==film)return}
+    dessin();dis("<b>À toi !</b>" );await new Promise(r=>setTimeout(r,900));if(me===turn&&f===film)debut()};
   const ps=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*r0.width/r.width,(e.clientY-r.top)*r0.height/r.height]},ep=r0.width/24;
-  cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}d=ps(e);cx.beginPath();cx.arc(d[0],d[1],ep/2,0,7);cx.fill()};
-  cv.onpointermove=e=>{if(!d)return;const p=ps(e);cx.lineWidth=ep;cx.beginPath();cx.moveTo(...d);cx.lineTo(...p);cx.stroke();d=p};
-  cv.onpointerup=cv.onpointercancel=()=>{d=null};
-  on("#ef",()=>cx.clearRect(0,0,r0.width,r0.height));on("#ec",()=>dire(h.z,h.py));
-  on("#mo",e=>{modele=!modele;$("#md").style.opacity=modele?.2:0;e.textContent=modele?"Cacher le modèle":"Voir le modèle"});
+  cv.onpointerdown=e=>{if(T&&k>=T.s.length)return;try{cv.setPointerCapture(e.pointerId)}catch(x){}d=ps(e);u=[d];if(T)net();cx.beginPath();cx.arc(d[0],d[1],ep/2,0,7);cx.fill()};
+  cv.onpointermove=e=>{if(!d)return;const p=ps(e);u.push(p);cx.lineWidth=ep;cx.beginPath();cx.moveTo(...d);cx.lineTo(...p);cx.stroke();d=p};
+  cv.onpointercancel=()=>{d=null;if(T)net()};
+  cv.onpointerup=()=>{if(!d)return;d=null;if(!T)return;
+    const v=juge(u.map(p=>p.map(c=>c*1024/r0.width)),T.m,k);net();
+    if(v==="ok"){k++;rate=0;dessin();consigne();return}
+    rate++;dessin(true);
+    dis(v==="sens"?`<b>Bon trait, mais à l’envers.</b><br>Pars du point ${k+1}.`:v==="ordre"?`<b>Ce trait vient plus tard.</b><br>Commence par celui du point ${k+1}.`:`<b>Presque.</b><br>Pars du point ${k+1} et suis la flèche.`)};
+  const nom=()=>{$("#mo").textContent=modele?"Essayer de mémoire":"Remettre le guide"};nom();
+  on("#ef",debut);on("#ex",exemple);on("#ec",()=>dire(h.z,h.py));on("#mo",()=>{modele=!modele;nom();debut()});
   on("#pv",()=>tracer(HL[(i+HL.length-1)%HL.length].z,back));on("#sv2",()=>tracer(HL[(i+1)%HL.length].z,back));
+  traitsDe(z).then(t=>{if(me!==turn)return;T=t;debut()}).catch(()=>{if(me!==turn)return;
+    cs.textContent="Le guide ne se charge pas. Vérifie ta connexion internet. Tu peux quand même dessiner.";$("#ex").disabled=true;dz.insertAdjacentHTML("afterend",`<span lang="zh-CN" style="opacity:.2">${h.z}</span>`)});
 }
 
 /* ---------- les sons ---------- */
@@ -1962,7 +2052,7 @@ function dif(k){
   if(t==="h"){const h=H[z];return h&&{g:1,t:zz(z),s:`${h.py}, ${h.fr}`,son:()=>dire(z,h.py),q:i=>qCar(h,genre(h,i))}}
   if(t==="t")return /^[1-4]$/.test(z)&&{g:2,a:1,t:curve(+z,"mini"),s:`Ton ${z}, ${TN[z]}`,son:()=>say(["ba"+z]),q:()=>{const s=rnd(SY),l=LV[st.lv].t;return {k:"ton",s,f:[s+z],ok:z,read:false,lv:l&&l.includes(+z)?st.lv:3}}};
   if(t==="p"){const l=PAIRS.filter(w=>w.num.map(x=>x.slice(-1)).join("")===z);return l.length>0&&{g:2,a:1,t:[...z].map(x=>curve(+x,"mini")).join(""),s:`Tons ${z[0]} et ${z[1]}`,son:()=>play(l[0]),q:()=>{const w=rnd(l);return {k:"ton",w,f:w.a,ok:z,read:false,lv:4}}}}
-  if(t==="s"){const p=DUO.find(p=>cleSon(p)===k);return p&&{g:3,a:1,t:p.map(x=>zPy(x[1])).join(" / "),s:"Deux sons proches",son:async()=>{await say([toNum(p[0][1]),toNum(p[1][1])],z)},q:()=>qSon(p)}}
+  if(t==="s"){const p=DUO.find(p=>cleSon(p)===k);return p&&{g:3,a:1,t:p.map(x=>zPy(x[1])).join(" / "),s:"Deux sons proches",son:async()=>{await say([toNum(p[0][1]),toNum(p[1][1])],z,[0,.6])},q:()=>qSon(p)}}
   if(t==="c"){const m=MUT.find(m=>m[0]===z);return m&&{g:3,t:zz(z),s:m[3],son:()=>say(m[2].split("|")[0].split(" ").map(toNum),z),q:()=>qMut(m)}}
   if(t==="d"){const w=DIC.find(w=>w.z===z);return w&&{g:3,a:1,t:zPy(w.py),s:`Dictée : ${w.fr}`,son:()=>play(w),q:()=>qDic(w)}}
   return null;
@@ -1993,7 +2083,7 @@ function motsHub(){const n=known();hub("Les mots",`${n} mot${n>1?"s":""} appris 
   ["词","Voir tous les mots","Avec le son et ce que tu as retenu",list]])}
 
 /* ---------- lire, écouter, répéter ---------- */
-function textesHub(){hub("Déchiffrer le chinois","Lis sans aide, touche les mots que tu ne connais pas, puis réponds aux questions. Le but : toucher le moins de mots possible.",
+function textesHub(){hub("Textes à lire","Lis sans aide, touche les mots que tu ne connais pas, puis réponds aux questions. Le but : toucher le moins de mots possible.",
   ["Je m’appelle Li Yue","Mon amie","En classe","Au téléphone","Quel est votre nom ?","La famille","Au magasin","Rendez-vous","Où es-tu ?","Quel temps fait-il ?","Hier après-midi","L’histoire d’Anna"].map(n=>CO.find(c=>c.t&&c.n===n)).map(c=>[c.k,c.n,`${c.p.length} phrases, ${c.q.length} questions${st.le.includes(c.i)?", fait ✓":""}`,()=>readText(c)]))}
 function echoHub(){
   const l=CO.filter(c=>c.e),b=(t,a)=>`<div class="cmp" style="justify-content:flex-start">${a.map(([n,i])=>`<button class="alt" type="button" data-${t}="${i}">${n}</button>`).join("")}</div>`;
@@ -2008,7 +2098,7 @@ async function direTout(p){
   if(zhVoice()){const u=new SpeechSynthesisUtterance(phZ(p));u.voice=zhVoice();u.lang=u.voice.lang;u.rate=st.slow?.6:.85;speechSynthesis.cancel();
     await new Promise(r=>{u.onend=u.onerror=r;setTimeout(r,2500+phZ(p).length*700);speechSynthesis.speak(u)});return Date.now()-t0}
   const f=phFiles(p);if(!f.length)return -1;
-  const r=await say(f,"");if(r!=="ok")return -1;
+  const r=await say(f,"",phTrous(p));if(r!=="ok")return -1;
   if(f.length===1)await new Promise(r=>{player.onended=r;setTimeout(r,2500)});
   return Date.now()-t0;
 }
@@ -2074,6 +2164,7 @@ function about(){
   <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin vient de ce document. Les traductions et les remarques en français ont été écrites pour cette page. Les thèmes « En plus du HSK 1 » ne font pas partie du programme officiel.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
+  <div><h3>Le sens des traits</h3><p><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a>, par Hanzi Writer, d’après des polices d’Arphic Technology (<a href="traits/ARPHICPL.TXT" target="_blank" rel="noopener">licence publique Arphic</a>).</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>
   <div><h3>Tes difficultés</h3><p>Une erreur ajoute deux bonnes réponses à donner, une bonne réponse en enlève une. Seul le premier essai compte.</p></div>
   <div><h3>Ta tour</h3><p>Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour. Ceux que tu viens de découvrir sont en chantier. Si tu en oublies un, son étage repasse en chantier jusqu’à ce que tu le retrouves.</p></div>

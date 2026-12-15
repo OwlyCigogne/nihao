@@ -3,10 +3,11 @@
 Une aide pour réviser le mandarin, en français, pour grands débutants : les tons à l'oreille et les 300 mots du HSK 1.
 
 - **Le pinyin** : les tons, les sons qui piègent les francophones et la dictée, en six niveaux de plus en plus difficiles.
-- **Cahier de hanzi** : 179 caractères expliqués par leurs briques, 18 clés, tracé au doigt.
+- **Cahier de hanzi** : 179 caractères expliqués par leurs briques, 18 clés, tracé au doigt guidé, trait par trait.
 - **Déchiffrer les caractères** : neuf jeux (sens, assembler, décomposer, écoute…).
-- **Déchiffrer le chinois** : douze petits textes aux mots cliquables, avec des questions.
+- **Textes à lire** : douze petits textes aux mots cliquables, avec des questions.
 - **Écouter et répéter** : chaque phrase est lue, puis la page laisse le temps de la redire.
+- **Révision minutée** : on choisit 5, 10, 15, 20 ou 30 minutes, la page propose des questions jusqu’à la fin.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.
 - **Leçons, mots et jeu des tons** : quatorze leçons, des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
 
@@ -20,3 +21,4 @@ Aux 300 mots officiels s’ajoutent 23 mots utiles, rangés à part.
 
 - Vocabulaire et pinyin : programme officiel du nouveau HSK (HSK 3.0), niveau 1 (300 mots), Center for Language Education and Cooperation, pages 77 à 84 ([PDF](https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf)).
 - Sons du dossier `sons/` : [Audio-CMN](https://github.com/hugolpz/audio-cmn/), 2015, Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Fichiers renommés, contenu inchangé.
+- Ordre et sens des traits (dossier `traits/`) : [Make Me a Hanzi](https://github.com/skishore/makemeahanzi), repris sans changement du paquet `hanzi-writer-data` 2.0.1, seuls les noms de fichiers diffèrent ; licence publique Arphic, voir `traits/ARPHICPL.TXT`.

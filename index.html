@@ -1442,6 +1442,7 @@ done:0,fl0:st.fl,tOk:0,tN:0,run:0,maxRun:0,neufs:0,rate:new Set(),noAudio:st.qui
   next();
 }
 function bar(){
+  accueil=false;
   S.pct=Math.max(S.pct,S.done/(S.done+S.q.length));
   if(!document.getElementById("pb")){topEl.innerHTML=`<div class="bar" role="progressbar" aria-label="Avancement de la séance" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div><button class="alt" id="qt" type="button">Arrêter</button>`;document.getElementById("qt").onclick=()=>S&&S.done>2?dq.showModal():quitter()}
   document.getElementById("pb").style.width=Math.round(S.pct*100)+"%";topEl.querySelector(".bar").setAttribute("aria-valuenow",Math.round(S.pct*100));

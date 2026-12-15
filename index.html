@@ -51,10 +51,6 @@ main{flex:1;width:100%;max-width:1080px;margin:0 auto;display:grid;grid-template
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .stats b{display:block;font-family:var(--fun);font-weight:400;font-size:34px;line-height:1.1;color:var(--go)}
 .stats span{font-size:15px;line-height:1.25;display:block;color:var(--mute)}
-.week{display:flex;justify-content:space-between;gap:6px}
-.week div{flex:1;text-align:center;font-size:15px;color:var(--mute)}
-.week i{display:grid;place-items:center;height:36px;margin-top:2px;border:3px solid var(--line);border-radius:11px;background:var(--deep);font-style:normal;color:var(--pink);font-weight:700}
-.week .on i{background:var(--go)}.week .now{color:var(--ink);font-weight:700}.week .now i{border-color:var(--ink)}
 .big{font-size:26px;min-height:68px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
@@ -802,7 +798,6 @@ function clean(o){ // ne garde que ce qui a la bonne forme
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const day=(n=0,from=new Date())=>iso(new Date(from.getFullYear(),from.getMonth(),from.getDate()+n,12));
-function streak(){let n=0,k=st.days.includes(day())?0:-1;while(st.days.includes(day(k))){n++;k--}return n}
 const inPool=w=>!st.pool||st.pool.includes(w.z),mine=()=>W.filter(inPool);
 const due=()=>mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day()).sort((a,b)=>st.w[a.z].d<st.w[b.z].d?-1:st.w[a.z].d>st.w[b.z].d?1:st.w[a.z].p-st.w[b.z].p);
 const known=()=>mine().filter(w=>st.w[w.z]).length;
@@ -883,16 +878,13 @@ const saveWarn=()=>canSave?"":`<p class="warn">Ce navigateur refuse de garder ta
 
 function home(){
   S=null;turn++;player.pause();head();
-  const d=due().length,tot=mine().length,nw=Math.min(newLeft(),tot-known()),done=st.days.includes(day()),s=streak();
-  const t=new Date(),mon=-((t.getDay()+6)%7);
-  const wk=["L","M","M","J","V","S","D"].map((l,i)=>{const k=day(mon+i),o=st.days.includes(k);return `<div class="${o?"on ":""}${mon+i===0?"now":""}">${l}<i>${o?"✓":""}</i></div>`}).join("");
+  const d=due().length,tot=mine().length,nw=Math.min(newLeft(),tot-known()),done=st.days.includes(day());
   show(`${saveWarn()}
-  <div class="stats"><div><b>${s}</b><span>${s>1?"jours":"jour"} de suite</span></div><div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${known()}</b><span>mots sur ${tot}</span></div></div>
-  <div class="week" role="img" aria-label="Séances faites cette semaine : ${[0,1,2,3,4,5,6].filter(i=>st.days.includes(day(mon+i))).length}">${wk}</div>
+  <div class="stats"><div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${known()}</b><span>mots sur ${tot}</span></div><div><b>${st.lv+1}/5</b><span>niveau des tons</span></div></div>
   <button class="big" id="go" type="button">${done?"Encore une séance":st.days.length?"La séance du jour":"Commencer"}</button>
   <p class="mute c">${done?"La séance d’aujourd’hui est faite, bravo. ":"Environ 5 minutes : 10 tons"+(nw?`, ${nw} mot${nw>1?"s":""} nouveau${nw>1?"x":""}`:"")+(d?`, ${Math.min(d,12)} à revoir`:"")+". "}${markText()}</p>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Choisir mes mots ».</p>':""}
-  ${st.days.length||known()?`<p class="c">Tons : niveau ${st.lv+1} sur 5. Mots bien retenus : ${mine().filter(w=>st.w[w.z]&&st.w[w.z].p>=4).length}.</p>`:""}
+  ${st.days.length||known()?`<p class="c">Mots bien retenus : ${mine().filter(w=>st.w[w.z]&&st.w[w.z].p>=4).length}.</p>`:""}
   <div class="two"><button class="alt" id="gt"
  type="button">Juste les tons</button><button class="alt" id="gw" type="button" ${known()?"":"hidden"}>Juste les mots</button><button class="alt" id="ls" type="button" ${known()?"hidden":""}>Les mots</button><button class="alt" id="gl" type="button">Leçons et phrases</button><button class="alt" id="gc" type="button">Choisir mes mots</button></div>
   <div class="links"><button class="txt" id="lt" type="button">Les tons expliqués</button>${known()?'<button class="txt" id="ls2" type="button">Tous les mots</button>':""}<button class="txt" id="sv" type="button">Sauvegarde</button><button class="txt" id="ab" type="button">À propos</button></div>`);
@@ -1094,11 +1086,11 @@ function finish(){
   const s=S,won=st.fl-s.fl0,first=!st.days.includes(day());
   if(s.co&&!st.le.includes(s.co.i))st.le.push(s.co.i);
   if(s.mode==="jour"&&first){st.days.push(day());st.days.sort()}
-  const k=streak();st.best=Math.max(st.best,k);save();
+  save();
   const passed=MARKS.filter(m=>m[0]>s.fl0&&m[0]<=st.fl).pop(),dm=mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day(1)).length;
   S=null;head();
   show(`<h2 class="c">${s.co?"Leçon terminée !":s.mode==="jour"?"Séance terminée !":"Entraînement terminé !"}</h2>
-  <div class="stats"><div><b>+${won}</b><span>étage${won>1?"s":""}</span></div><div><b>${s.co?s.pOk+"/"+s.pN:s.tN?s.tOk+"/"+s.tN:s.rate.size}</b><span>${s.co?"phrases justes du premier coup":s.tN?"tons justes":"mots à retravailler"}</span></div><div><b>${s.mode==="jour"?k:st.fl}</b><span>${s.mode==="jour"?(k>1?"jours":"jour")+" de suite":"étages en tout"}</span></div></div>
+  <div class="stats"><div><b>+${won}</b><span>étage${won>1?"s":""}</span></div><div><b>${s.co?s.pOk+"/"+s.pN:s.tN?s.tOk+"/"+s.tN:s.rate.size}</b><span>${s.co?"phrases justes du premier coup":s.tN?"tons justes":"mots à retravailler"}</span></div><div><b>${known()}</b><span>mot${known()>1?"s":""} appris</span></div></div>
   ${passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:`<p class="c">Ta tour compte ${st.fl} étage${st.fl>1?"s":""}. ${markText()}</p>`}
   ${s.rate.size?`<p class="c">À revoir demain : ${[...s.rate].map(z=>`<span lang="zh-CN" style="font-size:24px">${z}</span> (${BY[z].fr})`).join(", ")}</p>`:""}
   ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, ${dm} mot${dm>1?"s":""} à revoir.</p>`:""}${saveWarn()}
@@ -1195,7 +1187,7 @@ function about(){
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. Un mot raté revient pendant la séance, puis le lendemain.</p></div>
-  <div><h3>Ta progression</h3><p>La page retient tout : les mots vus, leur prochaine révision, ton niveau dans les tons, tes leçons et ta série de jours. Tout est gardé dans ce navigateur, sans compte, et n’est envoyé à personne. La page est hébergée par GitHub et charge ses polices depuis Google.</p></div></div>`,true);
+  <div><h3>Ta progression</h3><p>La page retient tout : les mots vus, leur prochaine révision, ton niveau dans les tons et tes leçons. Tout est gardé dans ce navigateur, sans compte, et n’est envoyé à personne. La page est hébergée par GitHub et charge ses polices depuis Google.</p></div></div>`,true);
   tower.draw(st.fl);
 }
 st=clean(read());home();

@@ -8,6 +8,7 @@ Une aide pour réviser le mandarin, en français, pour grands débutants : les t
 - **Textes à lire** : douze petits textes aux mots cliquables, avec des questions.
 - **Écouter et répéter** : chaque phrase est lue, puis la page laisse le temps de la redire.
 - **Révision minutée** : on choisit 5, 10, 15, 20 ou 30 minutes, la page propose des questions jusqu’à la fin.
+- **Fiches à écrire** (dossier `fiches/`) : une fiche PDF A4 par leçon et un cahier complet, avec ordre des traits, cases, exercices et corrigé, refaites par `outils/fiches.sh`.
 - **Examen blanc du HSK 1** : 40 questions tirées au hasard, minutées et notées sur 200 comme le vrai, ou partie par partie avec correction.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.
 - **Leçons, mots et jeu des tons** : seize leçons guidées (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.

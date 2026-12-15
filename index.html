@@ -178,6 +178,7 @@ dialog::backdrop{background:rgba(8,32,40,.72)}dialog p{margin:8px 0 18px}dialog 
 .mn{display:flex;gap:6px;align-items:center}.mn span{flex:1.4;font-size:16px}.mn button{flex:1;min-width:0;min-height:48px;padding:4px 0 8px;font-size:18px}.mn button[aria-pressed=true]{background:var(--paper);color:var(--pink);box-shadow:inset 0 -5px 0 #e0c998}#tp{flex:none;font-weight:600}#tp:empty{display:none}
 .hub button:only-child{grid-column:1/-1}.im{font-size:64px;line-height:1.15;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-style:normal}.sheet .fr .im,.c>.im{font-size:30px}.xq{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.xq>.im{font-size:104px;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:12px 26px}.lz{display:flex;flex-direction:column;align-items:center;gap:2px}.opts.g3{grid-template-columns:repeat(3,1fr)}.opts.ims .im{font-size:52px}.opts.ims button{padding:8px 0 12px}.oz{font:500 24px/1.2 var(--zh)}.mi .ppy{text-transform:lowercase}.opts:has(.oz){gap:8px}.opts:has(.oz) button{min-height:0;padding:6px 8px 11px}.opts .ppy{font-size:17px}.opts button[aria-pressed=true]{background:var(--go);box-shadow:inset 0 -5px 0 var(--go2)}.tr{display:inline-block;width:1.6em;border-bottom:4px solid var(--go)}.hp:disabled{opacity:1}.lim{position:relative}.lim::after{content:"";position:absolute;left:60%;top:-2px;bottom:-2px;width:4px;background:var(--ink)}.mon{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #app>.opts+.foot{margin-top:0}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:var(--paper);color:var(--pink);font-weight:500;text-align:center;text-decoration:none}
 .trc{display:flex;flex-wrap:wrap;gap:8px}.trc button{font:500 28px/1 var(--zh);min-width:56px;padding:10px}
 .dec{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.dec button{min-height:0;padding:6px 8px 8px;background:#fff;color:var(--pink);border:2px solid #e8bdb4;border-radius:12px;box-shadow:none;display:flex;flex-direction:column;align-items:center;letter-spacing:0}.dec b{font:500 30px/1.2 var(--zh)}.dec em{font:500 17px/1.3 "Noto Sans",system-ui,sans-serif;color:var(--t1)}.dec small{font:400 15px/1.25 Rubik,"Noto Sans",system-ui,sans-serif;color:var(--t3)}
 .fo{background:#fff;border:3px solid var(--t3);border-radius:12px;padding:8px 12px;display:grid;gap:4px;color:#173f80;font-weight:500;text-align:center;width:100%}.zi{font-family:var(--zh);font-size:1.12em}.non{color:#a32a1a}.oui{color:#17673a}.sheet .non,.sheet .oui{font-size:26px;line-height:1.3}
@@ -2209,7 +2210,7 @@ function choose(then){
 function lessons(){
   S=null;turn++;player.pause();head(true);
   const li=c=>`<button class="cours ${st.le.includes(c.i)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${c.n}</b><small>${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${st.le.includes(c.i)?", faite ✓":""}</small></span></button>`;
-  show(`<h2>Toutes les leçons</h2><p>Chaque leçon explique quelques règles, pas à pas, avec des exemples et les erreurs à éviter. À suivre dans l’ordre ou à piocher.</p><div>${PARC.map(li).join("")}</div>`,true);
+  show(`<h2>Toutes les leçons</h2><p>Chaque leçon explique quelques règles, pas à pas, avec des exemples et les erreurs à éviter. À suivre dans l’ordre ou à piocher.</p><a class="btn" href="fiches/nihao-cahier-complet.pdf" download>Télécharger toutes les fiches (PDF)</a><div>${PARC.map(li).join("")}</div>`,true);
   on(".cours",e=>{const c=CO[e.dataset.i];c.t?readText(c):lessonPage(c)});
 }
 function backTo(fn){document.getElementById("bk").onclick=()=>{revient=true;fn()}}
@@ -2675,6 +2676,8 @@ const zi=s=>s.replace(/ ([:;?!»%])/g,"\u00a0$1").replace(/« /g,"«\u00a0").rep
 const formule=f=>`<div class="fo">${f.split("   ").map(x=>`<p>${zi(x)}</p>`).join("")}</div>`;
 const hpPh=p=>phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:"";
 /* les caractères de la leçon qui ont un modèle de tracé */
+/* les fiches PDF sont fabriquées par outils/fiches.sh */
+const pdfDe=c=>`<a class="btn" href="fiches/nihao-lecon-${String(PARC.indexOf(c)+1).padStart(2,"0")}.pdf" download>Télécharger la fiche à écrire (PDF)</a>`;
 const aTracer=c=>{const l=[...new Set(c.m.join(""))].filter(z=>HL.some(h=>h.z===z));return l.length?`<h3>À tracer</h3><div class="trc">${l.map(z=>`<button class="alt" type="button" data-t="${z}" lang="zh-CN" aria-label="Tracer ${z}">${z}</button>`).join("")}</div>`:""};
 const ligneMot=z=>{const w=BY[z];return `<button class="w" type="button" data-z="${z}"><span class="z" lang="zh-CN">${z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span aria-hidden="true" style="width:26px">${HP}</span></button>`};
 /* --- les écrans de la leçon --- */
@@ -2721,7 +2724,7 @@ function apprendre(c){
 function fiche(c){
   S=null;turn++;player.pause();head(true);backTo(()=>lessonPage(c));const l=[];
   const ex=p=>{l.push(p);return `<div class="fx"><div>${deco(p)}<p>${p.fr}</p></div>${phSound(p)?`<button class="hp mini" type="button" data-p="${l.length-1}" aria-label="Écouter">${HP}</button>`:""}</div>`};
-  show(`<h2>Fiche : ${c.n}</h2>${c.pt.map((p,i)=>`<section class="fi"><h3>${i+1}. ${zi(p.n)}</h3><p>${zi(p.id)}</p>${formule(p.f)}${p.ex.map(ex).join("")}${p.pq.length?`<h4>Pourquoi ?</h4><ul>${p.pq.map(t=>`<li>${zi(t)}</li>`).join("")}</ul>`:""}${p.er.length?`<h4>Les erreurs à éviter</h4>${p.er.map(e=>`<div><p class="er" lang="zh-CN"><span class="non">✗ <s>${phZ(e.non)}</s></span><span class="oui">✓ ${phZ(e.oui)}</span></p><p class="ra">${zi(e.r)}</p></div>`).join("")}`:""}</section>`).join("")}
+  show(`<h2>Fiche : ${c.n}</h2>${pdfDe(c)}${c.pt.map((p,i)=>`<section class="fi"><h3>${i+1}. ${zi(p.n)}</h3><p>${zi(p.id)}</p>${formule(p.f)}${p.ex.map(ex).join("")}${p.pq.length?`<h4>Pourquoi ?</h4><ul>${p.pq.map(t=>`<li>${zi(t)}</li>`).join("")}</ul>`:""}${p.er.length?`<h4>Les erreurs à éviter</h4>${p.er.map(e=>`<div><p class="er" lang="zh-CN"><span class="non">✗ <s>${phZ(e.non)}</s></span><span class="oui">✓ ${phZ(e.oui)}</span></p><p class="ra">${zi(e.r)}</p></div>`).join("")}`:""}</section>`).join("")}
   <h3>Les mots</h3><div>${c.m.map(ligneMot).join("")}</div>${aTracer(c)}`,true);on("[data-t]",e=>tracer(e.dataset.t,()=>fiche(c)));
   on("[data-p]",e=>sayPh(l[e.dataset.p]));armDeco();on(".w",e=>play(BY[e.dataset.z]));
 }
@@ -2729,7 +2732,7 @@ function lessonPage(c){
   S=null;turn++;player.pause();head(true);backTo(lessons);
   const n=c.pt.length,ok=st.le.includes(c.i),d=ok?0:st.lp[c.i]||0;
   show(`<h2>${c.n}</h2><div class="rg"><p><b>Tu vas apprendre :</b></p>${c.pt.map((p,i)=>`<p class="et ${ok||i<d?"ok":""}"><i>${ok||i<d?"✓":i+1}</i><span>${zi(p.n)}</span></p>`).join("")}</div>
-  <div class="two"><button class="alt" id="fi" type="button">Lire la fiche</button><button class="alt" id="xo" type="button">Juste m’exercer</button></div>
+  <div class="two"><button class="alt" id="fi" type="button">Lire la fiche</button><button class="alt" id="xo" type="button">Juste m’exercer</button></div>${pdfDe(c)}
   <p class="warn" id="lw" hidden></p><h3>Les ${c.m.length} mots</h3><div>${c.m.map(ligneMot).join("")}</div>${aTracer(c)}
   <div class="foot"><button id="nx" type="button">${ok?"Refaire la leçon":d?d<n?`Continuer : partie ${d+1} sur ${n}`:"Terminer la leçon":"Commencer la leçon"}</button></div>`,true);
   on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w){w.hidden=r==="ok";w.textContent="Le son ne se charge pas. Vérifie ta connexion internet."}});

@@ -1,14 +1,14 @@
 # Nihao
 
-Cinq minutes de mandarin par jour, en français, pour grands débutants : les tons à l'oreille et les 300 mots du HSK 1.
+Une aide pour réviser le mandarin, en français, pour grands débutants : les tons à l'oreille et les 300 mots du HSK 1.
 
-- **Pinyin en 21 jours** : les tons, les sons qui piègent les francophones, la dictée, un programme par étapes.
+- **Le pinyin** : les tons, les sons qui piègent les francophones et la dictée, en six niveaux de plus en plus difficiles.
 - **Cahier de hanzi** : 179 caractères expliqués par leurs briques, 18 clés, tracé au doigt.
 - **Déchiffrer les caractères** : neuf jeux (sens, assembler, décomposer, écoute…).
 - **Déchiffrer le chinois** : douze petits textes aux mots cliquables, avec des questions.
 - **Écouter et répéter** : chaque phrase est lue, puis la page laisse le temps de la redire.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.
-- **Leçons, mots et jeu des tons** : quatorze leçons, des mots à choisir par thème, une séance quotidienne.
+- **Leçons, mots et jeu des tons** : quatorze leçons, des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
 
 Les mots et les caractères reviennent après 1, 3, 7, 14, 30 puis 90 jours ; chaque étage de la tour est un mot ou un caractère dont on s’est souvenu un autre jour.
 

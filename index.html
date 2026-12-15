@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123c4a">
 <title>Nihao</title>
-<meta name="description" content="Cinq minutes de mandarin par jour : les tons et le vocabulaire du HSK 1, en français.">
+<meta name="description" content="Réviser le mandarin en français : le pinyin, les caractères et les 300 mots du HSK 1.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff7a59' stroke='%23082028' stroke-width='5' stroke-linejoin='round' d='M4 34q12-3 18-18h20q6 15 18 18v8H4z'/%3E%3Cpath fill='%23fff3d9' stroke='%23082028' stroke-width='5' d='M16 42h32v18H16z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,7 +171,7 @@ button.cours[aria-expanded]::after{transform:rotate(135deg)}button.cours[aria-ex
 .quiz #app>.ask+*:not(.opts),.quiz #app>.hp:not(.sm),.quiz #app>.opts,.quiz #app>.tiles{margin-top:auto}
 .quiz #app>.ask+.hp:not(.sm){margin-top:auto}
 .res.ok::before{content:"✓ "}
-.seg.d{grid-template-columns:1fr 1fr}
+.seg.d{grid-template-columns:1fr 1fr}.seg.six{grid-template-columns:repeat(6,1fr)}.seg.six button{padding-left:0;padding-right:0}
 input.ch{font-size:19px;text-align:left;min-height:54px;padding:6px 16px}
 dialog{border:4px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:22px 20px;width:min(92vw,400px);text-align:center}
 dialog::backdrop{background:rgba(8,32,40,.72)}dialog p{margin:8px 0 18px}dialog button{width:100%;margin-top:10px}
@@ -1136,29 +1136,6 @@ e|Ni « é » ni « è »|Un « eu » au fond de la gorge. Mais dans ei il devie
 ian · iu · ui · un|Ce qu’on n’écrit pas|ian se dit « iène », iu « iou », ui « ouei » et un « ouen ».|天 tiān ciel;六 liù six;水 shuǐ eau;春 chūn printemps
 er|La langue s’enroule|Un « eu » pendant que la langue se recourbe vers l’arrière.|二 èr deux;儿 ér enfant;耳 ěr oreille
 </script>
-<script id="plan" type="text/plain">
-Les quatre tons|Suis chaque courbe du doigt en écoutant, puis répète en la dessinant avec la main.|T t
-Monter ou creuser ?|Le ton 2 monte comme « Hein ? ». Le ton 3 reste grave et traîne. Dis-les en alternance.|T t
-Les voyelles et le ton léger|u se dit « ou », ü se dit « u ». Dans 妈妈, le second « ma » est court et léger.|S t
-Souffle ou pas souffle|b et p, d et t, g et k : fais le test de la feuille de papier devant ta bouche.|S p
-Finir en -n ou en -ng|Répète 饭 et 放, puis 心 et 星.|S p
-Premier bilan des tons|Deux séries. Vise 8 bonnes réponses sur 10.|t
-Révision libre|Écoute les mélodies par deux, puis fais une série de sons.|D p
-j, q, x|La langue en bas, un grand sourire. Entraîne-toi devant un miroir.|S p
-zh, ch, sh, r|La langue relevée. Oppose 知 et 鸡, puis 诗 et 西.|S p
-z, c, s|Le c se dit « ts ». Oppose 三 et 山, puis 早 et 找.|S p
-Le ü caché|Dans ju, qu, xu et yu, le u se dit comme dans « tu ». Répète 女, 鱼, 去.|S d
-Le e et le -i qui bourdonne|Tiens chaque -i deux secondes sans bouger la langue : 四, 是, 日.|S d
-Ce que le pinyin n’écrit pas|ian se dit « iène », ui se dit « ouei ». Écoute 天, 六, 水, 春.|S d
-Bilan des sons|Deux séries de sons, puis une dictée. Vise 8 sur 10.|p d
-Les tons par deux|Les 16 mélodies, ligne par ligne.|D d
-Deux tons 3 de suite|你好 se dit ní hǎo. Lis à voix haute 很好, 水果, 可以.|D s
-Le ton de 不|不是 se dit bú shì, mais 不好 reste bù hǎo.|D s
-Le ton de 一|一个 se dit yí gè, 一天 se dit yì tiān. Compte de 1 à 10.|D s
-Le ton léger dans les mots|妈妈, 谢谢, 朋友, 东西 : la deuxième syllabe est toute légère.|t m
-Lire des mots entiers|Lis chaque mot à voix haute avant de l’écouter, puis compare.|m d
-Grand bilan|Une série de chaque. Sous 7 sur 10, refais les jours qui correspondent.|t p s d
-</script>
 <script>
 "use strict";
 /* Les données : caractères | pinyin officiel | pinyin numéroté | son | sens | remarque.
@@ -1238,7 +1215,7 @@ const sayPh=p=>zhVoice()?say([],phZ(p)):say(phFiles(p),phZ(p));
 /* ---------- mémoire ---------- */
 
 const KEY="mandarin-v1",GAP=[0,1,3,7,14,30,90];
-const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},pl:[],slow:false});
+const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},ny:0,slow:false});
 let canSave=true,st=blank(); // la progression est relue tout en bas, une fois tout défini
 function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false;return null}}
 function int(x,a,b){x=Math.floor(Number(x));return x>=a?Math.min(x,b):a}
@@ -1254,7 +1231,7 @@ function clean(o){ // ne garde que ce qui a la bonne forme
   s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&CO[i]);
   for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z)){const n=int(o.hz[z],0,6),d=(o.hd||{})[z];if(isDay(d)){s.hz[z]=Math.max(1,n);s.hd[z]=d}else{s.hz[z]=n>=3?2:1;s.hd[z]=day()}} // sans date : ancienne version, à revoir aujourd’hui
   for(const z in o.no||{})if(H[z]&&typeof o.no[z]==="string"&&o.no[z].trim())s.no[z]=o.no[z].slice(0,300);
-  s.pl=[...new Set(Array.isArray(o.pl)?o.pl:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<21);s.slow=!!o.slow;s.fl=retenus(s).size;
+  s.ny=int(o.ny,0,5);s.slow=!!o.slow;s.fl=retenus(s).size;
   if(o.er)for(const k in o.er){if(dif(k))s.er[k]=int(o.er[k],1,4)}
   else for(const z in s.w)if(s.w[z].p===1&&s.w[z].x)s.er["w"+z]=2; // ancienne version : les mots ratés récemment
   return s;
@@ -1380,13 +1357,13 @@ function home(){
   const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length;
   show(`${saveWarn()}
   ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}${st.fl<10?'<p class="mute c">Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour.</p>':""}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
-  <button class="big" id="go" type="button">${done?"Encore une séance":st.days.length?"La séance du jour":"Commencer"}<small>${done?"Celle d’aujourd’hui est faite ✓":["10 min",av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
+  <button class="big" id="go" type="button">${done?"Réviser encore":st.days.length?"Réviser":"Commencer"}<small>${done&&!av&&!nw?"Tout est à jour ✓":["10 min",av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Les mots », puis « Choisir mes mots ».</p>':""}
   ${HOME.map(([g,l],i)=>`<div class="grp"><h3>${g}</h3><div class="hub">${l.map(([k,t],j)=>`<button class="alt" type="button" data-h="${i}${j}"><span class="kz" lang="zh-CN" aria-hidden="true">${k}</span><b>${t}</b>${k==="难"&&nd?`<span class="nb">${nd}</span>`:""}</button>`).join("")}</div></div>`).join("")}`);
   tower.draw(st.fl);
   on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
 }
-const HOME=[["Les sons",[["声","Pinyin en 21 jours",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Leçons et phrases",()=>lessons()],["读","Déchiffrer le chinois",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]]];
+const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Leçons et phrases",()=>lessons()],["读","Déchiffrer le chinois",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]]];
 function reglages(){
   const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
   hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],
@@ -1397,7 +1374,7 @@ function reglages(){
 
 const LES=[[1,"bā","La voix reste haute et droite, comme une note tenue."],[2,"bá","La voix monte, comme quand tu t’étonnes : « Quoi ? »"],[3,"bǎ","La voix descend dans le grave, puis remonte un peu."],[4,"bà","La voix tombe d’un coup, comme un « Non ! » sec."]];
 function lesson(next){
-  const libre=next===home||next===sonsHub||next===planPage;S=null;head(libre);if(libre)backTo(next);
+  const libre=next===home||next===sonsHub;S=null;head(libre);if(libre)backTo(next);
   show(`<h2>En mandarin, la mélodie change le mot</h2><p>La même syllabe, dite sur quatre airs différents, donne quatre mots. Ces airs s’appellent les <b>tons</b>. L’accent au-dessus de la voyelle dessine le mouvement de la voix.</p>
   ${LES.map(([t,s,x])=>`<div class="les">${curve(t,"cvv")}<div><b class="k${t}">Ton ${t} : ${s}</b><p><b style="display:inline;font-size:1em">${sensHTML("ba"+t)}</b></p><p>${x}</p></div><button class="hp sm" type="button" data-t="${t}" aria-label="Écouter le ton ${t}">${HP}</button></div>`).join("")}
   <p class="mute">Il existe aussi un ton léger, sans accent : la syllabe est courte et discrète, comme le second « ma » de māma.</p>
@@ -1431,7 +1408,7 @@ function start(mode,back){
       const vus=W.filter(w=>st.w[w.z]||nw.includes(w)).map(w=>w.z).join(""),l=HL.filter(h=>vus.includes(h.z)&&!/^\(/.test(h.fr)),neuf=x=>x.filter(h=>!st.hz[h.z]);
       const deja=new Set(rv.map(x=>x.w.z)),d0=aRevoir().filter(x=>!deja.has(x.z)),r=d0.slice(0,8),ajout=mix(neuf(l).length?neuf(l):neuf(ORDRE).slice(0,8)).slice(0,d0.length>8?0:2); // en retard : on révise avant d’ajouter du nouveau
       q.push(...mix([...r,...ajout]).map(qRev));
-      if(!st.quiet)q.push(...mix(DUO).slice(0,2).map(qSon));
+      if(!st.quiet)q.push(...mix(Array.from({length:Math.max(2,st.ny+1)},(_,i)=>i).slice(1)).slice(0,2).map(i=>rnd(NIV[i][2]())()));
     }
     if(mode==="jour")q.push(...mix(CO.filter(c=>!c.t).flatMap(c=>c.p).filter(p=>p.t.length>3&&p.t.every(z=>!BY[z]||st.w[z]))).slice(0,3).map((p,i)=>({k:["sens","trou","phr"][i],p})));
   }
@@ -1500,7 +1477,7 @@ function askTone(it){
   if(pair){const all=["1","2","3","4"].flatMap(a=>["1","2","3","4"].map(b=>a+b)).filter(x=>x!=="33"&&x!==it.ok);const near=mix(all.filter(x=>x[0]===it.ok[0]||x[1]===it.ok[1]));op=mix([it.ok,...near.slice(0,3)])}
   else op=LV[it.lv].t.map(String);
   const ttl=it.read?"Que dit l’accent ?":pair?"Quels sont les deux tons ?":"Quel ton entends-tu ?";
-  show(`<p class="mute c">${it.read?"Les tons, version sans son":`Les tons, niveau ${it.lv+1} sur 5 : ${LV[it.lv].n}`}${S.run>1?` · ${S.run} de suite`:""}</p>
+  show(`<p class="mute c">${it.read?"Les tons, version sans son":`Les tons : ${LV[it.lv].n}`}${S.run>1?` · ${S.run} de suite`:""}</p>
   ${it.read?`<p class="c"><span class="py" style="font-size:84px;color:var(--ink)">${accent(it.f[0])}</span></p>`:`<button class="hp" type="button" aria-label="Réécouter">${HP}</button>`}
   <p class="ask">${ttl}</p><p class="warn" id="lw" hidden></p>
   <div class="opts g2">${op.map(o=>`<button type="button" class="tn ${pair?"pr":""}" data-o="${o}"><span>${[...o].map(t=>curve(+t)).join("")}</span>${pair?`Tons ${o[0]} et ${o[1]}`:`Ton ${o}<small>${TN[o]}</small>`}</button>`).join("")}</div>`,true);
@@ -1516,11 +1493,11 @@ function askTone(it){
 function toneResult(it,o,ok){
   S.tN++;let lvUp="";if(S.co){S.pN++;if(ok)S.pOk++}if(!it.read)rat((it.w?"p":"t")+it.ok,ok);
   if(ok){S.tOk++;S.run++;S.maxRun=Math.max(S.maxRun,S.run);
-    if(!it.read&&it.lv===st.lv&&st.lv<4&&++st.pt>=8){st.lv++;st.pt=0;lvUp=`<p class="warn c"><b>Niveau ${st.lv+1} !</b> Maintenant : ${LV[st.lv].n}.</p>`}
+    if(!it.read&&it.lv===st.lv&&st.lv<4&&++st.pt>=8){st.lv++;st.pt=0;lvUp=`<p class="warn c"><b>Un peu plus difficile !</b> Maintenant : ${LV[st.lv].n}.</p>`}
     save()}
   else{S.run=0;if(!it.read&&it.lv===st.lv)st.pt=Math.max(0,st.pt-1);save()}
   bar();
-  const left=!it.read&&st.lv<4&&!lvUp?`<p class="mute c">Encore ${8-st.pt} bonne${8-st.pt>1?"s":""} réponse${8-st.pt>1?"s":""} avant le niveau ${st.lv+2}.</p>`:"";
+  const left=!it.read&&it.lv===st.lv&&st.lv<4&&!lvUp?`<p class="mute c">Encore ${8-st.pt} bonne${8-st.pt>1?"s":""} réponse${8-st.pt>1?"s":""} avant que ça se corse.</p>`:"";
   const name=it.w?pyHTML(it.w):`<span class="py k${it.ok}" style="font-size:60px">${accent(it.f[0])}</span>`;
   const expl=it.w?`${toneLine(it.w)}<p class="note"><span lang="zh-CN">${it.w.z}</span> : ${it.w.fr}</p>`:`<div>${curve(+it.ok,"tc")}</div><p><b>Ton ${it.ok}</b>, ${TN[it.ok]}</p><p style="font-size:24px;font-weight:700">${sensHTML(it.f[0])||`<span style="font-size:17px;font-weight:400">Pas de mot courant avec ce ton : cette syllabe entraîne ton oreille.</span>`}</p>`;
   const cmp=it.read?"":it.w?`<button class="alt" type="button" data-f="${it.w.z}">Réécouter</button>`:ok?`<button class="alt" type="button" data-f="${it.f[0]}">Réécouter ${accent(it.f[0])}</button>`:`<button class="alt" type="button" data-f="${it.f[0]}">La réponse : ${accent(it.f[0])}</button><button class="alt" type="button" data-f="${it.s+o}">Ton choix : ${accent(it.s+o)}</button>`;
@@ -1665,11 +1642,11 @@ function finish(){
   if(s.mode==="jour"&&first){st.days.push(day());st.days.sort()}
   save();
   const passed=MARKS.filter(m=>m[0]>s.fl0&&m[0]<=st.fl).pop(),dm=mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day(1)).length,dh=aRevoir(1).length,ch=chantier();
-  const nl=s.mode==="jour"||s.co&&s.co.i>=0&&!s.co.t?CO.find(c=>!c.t&&!c.e&&!st.le.includes(c.i)):null,re=s.co&&(s.co.fin&&!mesDif().length?null:s.co.re);
-  S=null;head();
-  show(`<h2 class="c">${s.co?s.co.i<0?"Série terminée !":s.co.t?"Texte terminé !":"Leçon terminée !":s.mode==="jour"?"Séance terminée !":"Entraînement terminé !"}</h2>
+  const nl=s.mode==="jour"||s.co&&s.co.i>=0&&!s.co.t?CO.find(c=>!c.t&&!c.e&&!st.le.includes(c.i)):null,re=s.co&&(s.co.re===serieDif&&!mesDif().length?null:s.co.re);
+  const fin=s.co&&s.co.fin?s.co.fin(s):"";S=null;head();
+  show(`<h2 class="c">${s.co?s.co.i<0?"Série terminée !":s.co.t?"Texte terminé !":"Leçon terminée !":s.mode==="jour"?"Révision terminée !":"Entraînement terminé !"}</h2>
   <div class="stats" style="grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)">${s.mem?`<div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${ch}</b><span>en chantier</span></div>`:""}${s.co||s.tN||!s.mem?`<div><b>${s.co?s.pOk+"/"+s.pN:s.tOk+"/"+s.tN}</b><span>${s.co?"justes du premier coup":"tons justes"}</span></div>`:`<div><b>${s.rate.size}</b><span>à retravailler</span></div>`}</div>
-  ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${won<=0&&ch?"Ce qui est en chantier deviendra un étage si tu t’en souviens un autre jour.":""}</p>${jalon()}`:""}${s.co&&s.co.fin?`<p class="c"><b>${s.co.fin()}</b></p>`:""}
+  ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${won<=0&&ch?"Ce qui est en chantier deviendra un étage si tu t’en souviens un autre jour.":""}</p>${jalon()}`:""}${fin?`<p class="c"><b>${fin}</b></p>`:""}
   ${s.rate.size?`<p class="c">À revoir demain : ${[...s.rate].map(z=>`<span lang="zh-CN" style="font-size:24px">${z}</span> (${BY[z].fr})`).join(", ")}</p>`:""}
   ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, à revoir : ${aFaire(dm,dh)}.</p>`:""}${saveWarn()}
   <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`,true);if(s.mem)tower.draw(st.fl,won>0);if(nl)on("#nl",()=>lessonPage(nl));
@@ -1928,28 +1905,42 @@ function askDic(it){
   const ok=()=>{const v=$("#in").value.trim();if(v)fin(v);else $("#in").focus()};
   $("#f").onsubmit=e=>{e.preventDefault();ok()};on("#nx",ok);on("#dk",()=>fin(""));
 }
-const actSon={T:b=>lesson(b),D:b=>deuxPage(b),S:b=>sonsPage(b),t:b=>start("tons",b),p:b=>train("Quel son ?",()=>mix(DUO).slice(0,10).map(qSon),b),d:b=>train("Dictée",()=>mix(DIC).slice(0,8).map(qDic),b),s:b=>train("Les tons qui changent",()=>mix(MUT).slice(0,10).map(qMut),b),m:b=>repeter({n:"Des mots à lire",p:mix(DIC.filter(w=>w.z.length>1)).slice(0,20).map(w=>({t:[w.z],fr:w.fr}))},b)};
-const actNom={T:"Les quatre tons",D:"Les tons par deux",S:"Les sons qui piègent",t:"Jeu des tons",p:"Quel son ?",d:"Dictée",s:"Les tons qui changent",m:"Mots à répéter"};
-const PLAN=lignes("plan").map(l=>{const [n,t,a]=l.split("|");return {n,t,a:a.split(" ")}});
-let jourOuvert=-1; // -1 : ouvrir la prochaine étape, -2 : tout fermer
-function planPage(){
-  S=null;turn++;player.pause();head(true);backTo(sonsHub);
-  const pr=PLAN.findIndex((x,i)=>!st.pl.includes(i));if(jourOuvert===-1)jourOuvert=Math.max(0,pr);
-  show(`<h2>Le programme en 21 jours</h2><p>Une étape à la fois, à ton rythme : rien ne se perd si tu sautes un jour.</p><div class="bar" style="flex:none"><i style="width:${st.pl.length/21*100}%"></i></div><p class="mute c">${st.pl.length} sur 21</p>
-  ${PLAN.map((x,i)=>`${i%7?"":`<h3>${["Semaine 1 : les tons et les sons simples","Semaine 2 : les sons qui piègent","Semaine 3 : lire des mots entiers"][i/7]}</h3>`}<button class="cours ${st.pl.includes(i)?"ok":""}" type="button" data-i="${i}" aria-expanded="${i===jourOuvert}"><span class="kz" style="font-family:var(--fun);font-weight:400">${i+1}</span><span><b>${x.n}</b><small>${st.pl.includes(i)?"Fait ✓":i===pr?"À faire maintenant":""}</small></span></button>${i===jourOuvert?`<div class="rg" id="jo"><p>${x.t}</p><div class="cmp" style="justify-content:flex-start">${x.a.map(a=>`<button type="button" data-a="${a}">${actNom[a]}</button>`).join("")}</div><button class="alt" type="button" id="jf">${st.pl.includes(i)?"Remettre à faire":"J’ai fini cette étape"}</button></div>`:""}`).join("")}`,true);
-  const b=$("#jo");if(b&&jourOuvert>1)b.previousElementSibling.scrollIntoView();
-  on(".cours",e=>{const i=+e.dataset.i;jourOuvert=i===jourOuvert?-2:i;planPage()});on("[data-a]",e=>actSon[e.dataset.a](planPage));
-  on("#jf",()=>{const i=jourOuvert;if(st.pl.includes(i))st.pl=st.pl.filter(x=>x!==i);else{st.pl.push(i);save();jourOuvert=-1}save();planPage()});
+const actSon={p:b=>train("Quel son ?",()=>mix(DUO).slice(0,10).map(qSon),b),d:b=>train("Dictée",()=>mix(DIC).slice(0,8).map(qDic),b),s:b=>train("Les tons qui changent",()=>mix(MUT).slice(0,10).map(qMut),b)};
+/* Le pinyin : six niveaux. Chaque série mélange le niveau en cours, les anciens et ce qui a été raté ;
+   8 bonnes réponses sur 10 du premier coup font passer au suivant. */
+const qPaire=()=>{if(st.quiet)return {k:"ton"};const w=rnd(PAIRS);return {k:"ton",w,f:w.a,ok:w.num.map(s=>s.slice(-1)).join(""),read:false,lv:4}};
+const duo=(...l)=>()=>l.map(i=>()=>qSon(DUO[i])),dico=n=>()=>mix(DIC.filter(w=>w.num.length===n)).slice(0,6).map(w=>()=>qDic(w));
+const NIV=[
+  ["Les quatre tons","Dessine la courbe avec la main en écoutant : le geste aide à retenir.",()=>Array(10).fill(()=>({k:"ton"}))],
+  ["Le souffle, et les fins en -n ou -ng","Pour p, t et k, une feuille de papier devant ta bouche doit bouger. Pour b, d et g, non.",duo(0,1,2,16,17,18,19)],
+  ["La place de la langue","j, q, x : langue en bas, grand sourire. zh, ch, sh : langue relevée. z, c, s : langue derrière les dents.",duo(3,4,5,6,7,8,9,10,11,12)],
+  ["Le ü, et les premières dictées","ü se dit comme le « u » de « tu ». Dans ju, qu, xu et yu, c’est lui aussi, même sans les points.",()=>[...duo(13,14,15)(),...dico(1)().slice(0,4)]],
+  ["Les tons qui changent","你好 s’écrit nǐ hǎo mais se dit ní hǎo. 不 et 一 changent aussi selon le ton qui suit.",()=>[...mix(MUT).slice(0,6).map(m=>()=>qMut(m)),qPaire,qPaire]],
+  ["Des mots entiers","Écoute le mot en entier avant d’écrire, puis relis-le à voix haute.",()=>[...dico(2)(),qPaire,qPaire]]];
+function seriePy(){
+  if(!st.seen&&!st.quiet)return lesson(seriePy);
+  const n=st.ny,tire=(i,k)=>mix(NIV[i][2]()).slice(0,k);
+  const rates=st.quiet?[]:mix(mesDif().filter(x=>x.g>1)).slice(0,2).map(x=>x.q(0));
+  const vieux=n?Array.from({length:4-rates.length},()=>tire(Math.floor(Math.random()*n),1)[0]()):[];
+  const q=[...tire(n,10-rates.length-vieux.length).map(f=>f()),...rates,...vieux];
+  while(q.length<10)q.push(tire(n,1)[0]());
+  launch("lec",mix(q),{n:"Pinyin",i:-1,back:sonsHub,re:seriePy,fin:s=>{
+    if(st.ny!==n||s.pOk<8)return n<5?"À 8 bonnes réponses sur 10, tu passes au niveau suivant.":"";
+    if(n===5)return "Tu tiens le dernier niveau du pinyin, bravo !";
+    st.ny++;save();return `Niveau ${st.ny+1} ! Maintenant : ${NIV[st.ny][0].replace(/^L/,"l").replace(/^D/,"d")}.`}});
 }
-function sonsHub(){hub("Pinyin en 21 jours","Les quatre tons, puis les sons qui piègent les francophones. Suis le programme ou pioche.",[
-  ["廿","Le programme, jour par jour",st.pl.length?`${st.pl.length} sur 21`:"21 étapes d’environ 20 minutes",planPage],
-  ["声","Reconnaître les tons",`10 questions à l’oreille, niveau ${st.lv+1} sur 5`,()=>start("tons",sonsHub)],
+function sonsHub(){
+  const n=st.ny;
+  hub("Pinyin",`<b>Niveau ${n+1} sur 6 : ${NIV[n][0].replace(/^L/,"l").replace(/^D/,"d")}</b><br>${NIV[n][1]}</p><button class="big" id="rv" type="button">Réviser le pinyin<small>10 questions, de plus en plus difficiles</small></button><p class="mute">Ou choisis ce que tu veux travailler :`,[
+  ["声","Reconnaître les tons","10 questions à l’oreille",()=>start("tons",sonsHub)],
   ["四","Les quatre tons expliqués","Avec la courbe de la voix",()=>lesson(sonsHub)],
   ["口","Les sons qui piègent les Français",`${SONS.length} familles de sons à écouter`,sonsPage],
   ["耳","Quel son ?","Deux sons proches : lequel entends-tu ?",()=>actSon.p(sonsHub)],
   ["写","Dictée","Écoute un mot et écris son pinyin",()=>actSon.d(sonsHub)],
   ["变","Les tons qui changent","Deux tons 3, 不 et 一",()=>actSon.s(sonsHub)],
-  ["二","Les tons par deux","Les 16 mélodies à écouter",deuxPage]])}
+  ["二","Les tons par deux","Les 16 mélodies à écouter",deuxPage]],`<h3>Ton niveau</h3><div class="seg six">${NIV.map((x,i)=>`<button type="button" data-n="${i}" aria-label="Niveau ${i+1} : ${x[0]}" aria-pressed="${i===n}">${i+1}</button>`).join("")}</div><p class="mute">Il monte tout seul quand tu réussis. Tu peux aussi le changer ici.</p>`);
+  on("#rv",seriePy);on("[data-n]",e=>{st.ny=+e.dataset.n;save();sonsHub();scrollTo(0,0)});
+}
 const exBtn=e=>`<button class="alt" type="button" data-z="${e.z}" data-p="${e.py}">${zz(e.z)} ${zPy(e.py)}${e.fr?` <small>${e.fr}</small>`:""}</button>`;
 function sonsPage(b){
   S=null;turn++;player.pause();head(true);backTo(typeof b==="function"?b:sonsHub);

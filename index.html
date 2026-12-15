@@ -34,7 +34,7 @@ header button{flex:none;min-height:48px;font-size:17px;padding:6px 14px}
 .bar{flex:1;height:20px;border:3px solid var(--line);border-radius:11px;background:var(--deep);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--go);transition:width .35s}
 main{flex:1;width:100%;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0}
-.scene{height:clamp(150px,25svh,330px);position:relative}
+.scene{height:clamp(140px,22svh,330px);position:relative}
 body:not(.vt) .scene{display:none}
 body:not(.vt) main{grid-template-rows:1fr;padding-top:8px}
 .scene svg{width:100%;height:100%;display:block;overflow:hidden}
@@ -146,6 +146,34 @@ div.ln{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;cursor:aut
 .wd{all:unset;cursor:pointer;border-radius:6px;padding:2px 3px;border-bottom:2px dotted rgba(255,255,255,.45)}.wd:focus-visible{outline:3px solid #fff}.wd.v{background:var(--go);color:var(--pink)}
 .bul{display:flex;align-items:center;gap:14px;background:var(--paper);color:var(--pink);border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-size:18px;line-height:1.3}
 .abt{display:flex;flex-direction:column;gap:12px}.abt h3{font-size:21px;margin-bottom:2px}.abt p{font-size:17px}
+html{scroll-padding-top:80px}
+header{position:sticky;top:0;z-index:5;background:var(--sky1);padding-bottom:6px}
+body.vt header{position:static;background:none}
+header .rt{display:flex;align-items:center;gap:6px;padding-left:10px}header .rt svg{width:20px;height:20px}
+header .rt~h1{text-align:right;font-size:24px}
+header .ic{width:52px;padding:0;display:grid;place-items:center}header .ic svg{width:28px;height:28px}
+button:disabled{opacity:1;background:#2a6272;color:#a9c6ca;box-shadow:none}
+#app>h3{margin-top:10px}
+.tot{font-size:18px;text-align:center}.tot b{font:400 34px/1 var(--fun);color:var(--go);margin-right:7px}.tot span{color:var(--mute);margin-left:8px;white-space:nowrap}
+.jal{display:grid;gap:6px}.jal .bar{height:16px}.jal p{text-align:center;font-size:16px;color:var(--mute);line-height:1.3}
+.big small{display:block;font:500 16px/1.3 Rubik,"Noto Sans",system-ui,sans-serif;letter-spacing:0;margin-top:3px}
+#app .big{padding:12px 14px 16px}
+.grp{display:grid;gap:8px}.grp h3{font:500 16px/1.2 Rubik,"Noto Sans",system-ui,sans-serif;color:var(--mute)}
+.hub button{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 8px 12px;min-height:72px;text-align:left}
+.hub b{font-size:17px;flex:1}.hub .kz{width:46px;height:46px;font-size:26px;flex:none}
+.hub button{position:relative}.hub .nb{position:absolute;top:-10px;right:-6px;border:3px solid var(--line);box-sizing:content-box;min-width:26px!important;height:26px;padding:0 4px;border-radius:17px;background:var(--go);color:var(--pink);font:400 16px/26px var(--fun);text-align:center}
+#app button.cours{border-top:2px solid rgba(255,255,255,.14);padding:9px 2px;min-height:74px}
+button.cours::after,.hub.x::after{content:"";flex:none;width:10px;height:10px;border:solid var(--mute);border-width:3px 3px 0 0;transform:rotate(45deg);margin-right:6px}
+button.cours[aria-expanded]::after{transform:rotate(135deg)}button.cours[aria-expanded=true]::after{transform:rotate(-45deg)}
+@media(hover:hover){button.cours:hover b,.w:hover .f,.dif:hover .ds{text-decoration:underline;text-underline-offset:4px}button:not(.txt):not(:disabled):hover{filter:brightness(1.06)}}
+/* questions : la consigne en haut, les réponses en bas, sous le pouce */
+.quiz #app>.ask+*:not(.opts),.quiz #app>.hp:not(.sm),.quiz #app>.opts,.quiz #app>.tiles{margin-top:auto}
+.quiz #app>.ask+.hp:not(.sm){margin-top:auto}
+.res.ok::before{content:"✓ "}
+.seg.d{grid-template-columns:1fr 1fr}
+input.ch{font-size:19px;text-align:left;min-height:54px;padding:6px 16px}
+dialog{border:4px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:22px 20px;width:min(92vw,400px);text-align:center}
+dialog::backdrop{background:rgba(8,32,40,.72)}dialog p{margin:8px 0 18px}dialog button{width:100%;margin-top:10px}
 @media(max-height:640px) and (max-width:899px){.opts button.tn{min-height:92px}.hp:not(.sm){width:96px!important;height:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
@@ -159,6 +187,7 @@ div.ln{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;cursor:aut
 </svg>
 <header id="top"></header>
 <main><div class="scene" id="scene"></div><section id="app" aria-live="off"></section></main>
+<dialog id="dq" aria-labelledby="dqt"><h2 id="dqt">Arrêter la série ?</h2><p>Tes réponses sont déjà gardées.</p><button type="button" id="dqn">Continuer</button><button type="button" class="alt" id="dqo">Arrêter</button></dialog>
 <div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <script id="data" type="text/plain">
 # Saluer et remercier
@@ -1296,7 +1325,7 @@ const tower={n:-1,draw(n,anim){
 addEventListener("resize",()=>tower.n>=0&&document.body.classList.contains("vt")&&tower.draw(st.fl));
 /* 1 étage = 3 mètres */
 const MARKS=[[3,"un mur de la Grande Muraille (environ 8 m)"],[12,"la porte Tian’anmen (35 m)"],[22,"la grande pagode de l’Oie sauvage (64 m)"],[32,"la statue de la Liberté (93 m)"],[47,"la pyramide de Khéops (139 m)"],[110,"la tour Eiffel (330 m)"],[157,"la Perle de l’Orient à Shanghai (468 m)"],[211,"la tour de Shanghai (632 m)"]];
-function markText(){const nx=MARKS.find(m=>m[0]>st.fl);return nx?`Encore ${nx[0]-st.fl} étage${nx[0]-st.fl>1?"s":""} pour dépasser ${nx[1]}.`:"Ta tour a dépassé la plus haute de Chine !"}
+function markText(){const nx=MARKS.find(m=>m[0]>st.fl);return nx?`Encore ${nx[0]-st.fl} étage${nx[0]-st.fl>1?"s":""} pour dépasser ${nx[1]}`:"Ta tour a dépassé la plus haute de Chine !"}
 /* Un étage = un mot ou un caractère dont on s'est souvenu au moins un jour plus tard (palier 2).
    Vu mais pas encore confirmé (palier 1) : en chantier. 好 mot et 好 caractère ne font qu'un étage. */
 const paliers=(s,f)=>new Set([...Object.keys(s.w).filter(z=>f(s.w[z].p)),...Object.keys(s.hz).filter(z=>H[z]&&f(s.hz[z]))]);
@@ -1307,32 +1336,63 @@ const chantier=()=>{const r=retenus(st);return [...paliers(st,p=>p<2)].filter(z=
 const app=document.getElementById("app"),topEl=document.getElementById("top"),$=s=>app.querySelector(s);
 const HP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
 let keys=null;
-function show(html,play){document.body.classList.toggle("play",!!play);document.body.classList.remove("vt");app.innerHTML=html;keys=null;scrollTo(0,0)}
+/* retour : on retrouve la page là où on l'avait laissée ; le bouton retour du téléphone suit le même chemin */
+const pos={};let revient=false,accueil=false,saut=0,tShow=0;
+try{history.scrollRestoration="manual"}catch(e){}
+const pousse=()=>{try{if(!(history.state&&history.state.n))history.pushState({n:1},"")}catch(e){}};
+function show(html,play){
+  const b=document.body.classList,a=$("h2");if(a)pos[a.textContent]=scrollY;
+  b.toggle("play",!!play);b.toggle("quiz",/class="(opts|tiles)/.test(html));b.remove("vt");app.innerHTML=html;keys=null;tShow=performance.now();
+  const t=$("h2");scrollTo(0,revient&&t?pos[t.textContent]||0:0);revient=false;
+  if(!accueil)pousse();else try{if(history.state&&history.state.n){saut++;history.back()}}catch(e){}
+}
+const dq=document.getElementById("dq");
+addEventListener("popstate",()=>{
+  if(saut){saut--;if(!accueil)pousse();return}
+  if(accueil)return;
+  if(dq.open){dq.close();return pousse()}
+  const b=document.getElementById("qt")||document.getElementById("bk")||$("#hm");b?b.click():home();if(dq.open)pousse();
+});
+document.getElementById("dqn").onclick=()=>dq.close();
+document.getElementById("dqo").onclick=()=>{dq.close();quitter()};
+function quitter(){const f=S?S.back:home;S=null;turn++;player.pause();f()}
+/* un double toucher ne doit pas répondre à la question suivante */
+app.addEventListener("click",e=>{if(S&&e.isTrusted&&performance.now()-tShow<300){e.stopPropagation();e.preventDefault()}},true);
+
 function on(sel,fn){app.querySelectorAll(sel).forEach((e,i)=>e.addEventListener("click",()=>fn(e,i)))}
 function live(t){document.getElementById("live").textContent=t}
 function head(back){
-  topEl.innerHTML=`<h1>Ni<b>hao</b></h1>`+(back?`<button class="alt" id="bk" type="button">Retour</button>`:`<button class="alt" id="sn" type="button" aria-pressed="${!st.quiet}">${st.quiet?"Sans son":"Avec son"}</button>`);
-  const b=document.getElementById("bk"),s=document.getElementById("sn");
-  if(b)b.onclick=home;if(s)s.onclick=()=>{st.quiet=!st.quiet;save();home()};
+  accueil=false;
+  topEl.innerHTML=back?`<button class="alt rt" id="bk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>Retour</button><h1>Ni<b>hao</b></h1>`
+  :`<h1>Ni<b>hao</b></h1><button class="alt ic" id="sn" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg></button>`;
+  if(back)backTo(home);else document.getElementById("sn").onclick=reglages;
 }
 const saveWarn=()=>canSave?"":`<p class="warn">Ce navigateur refuse de garder ta progression. Elle sera perdue en fermant la page (souvent à cause de la navigation privée).</p>`;
 
-function home(){
-  S=null;turn++;player.pause();head();
-  const d=Math.min(due().length,12),dh=Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day());
-  show(`${saveWarn()}
-  <div class="stats"><div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${chantier()}</b><span>en chantier</span></div><div><b>${st.lv+1}/5</b><span>niveau des tons</span></div></div>
-  <button class="big" id="go" type="button">${done?"Encore une séance":st.days.length?"La séance du jour":"Commencer"}</button>
-  <p class="mute c">${done?"La séance d’aujourd’hui est faite, bravo. ":"Environ 10 minutes : tons, sons, caractères"+(nw?`, ${nw} mot${nw>1?"s":""} nouveau${nw>1?"x":""}`:"")+(d||dh?`. À revoir : ${aFaire(d,dh)}`:"")+"."}</p>
-  <p class="mute c">Un étage = un mot ou un caractère dont tu t’es souvenue un autre jour. ${markText()}</p>
-  ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Choisir mes mots ».</p>':""}
-  <div class="hub">${HOME.map(([k,t,d],i)=>`<button class="alt" type="button" data-h="${i}"><span class="kz" lang="zh-CN">${k}</span><b>${t}</b><small>${typeof d==="function"?d():d}</small></button>`).join("")}</div>
-  <div class="links"><button class="txt" id="vx" type="button">Voix ${st.slow?"lente":"normale"}</button><button class="txt" id="sv" type="button">Sauvegarde</button><button class="txt" id="ab" type="button">À propos</button></div>`);
-  tower.draw(st.fl);
-  
-  on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-h]",e=>HOME[e.dataset.h][3]());on("#vx",e=>{st.slow=!st.slow;save();e.textContent="Voix "+(st.slow?"lente":"normale")});on("#sv",backup);on("#ab",about);
+/* où en est la tour : une barre jusqu'au prochain monument */
+function jalon(){
+  const i=MARKS.findIndex(m=>m[0]>st.fl);if(i<0)return `<p class="mute c">${markText()}</p>`;
+  const a=i?MARKS[i-1][0]:0;return `<div class="jal"><div class="bar"><i style="width:${Math.max(4,(st.fl-a)/(MARKS[i][0]-a)*100)}%"></i></div><p>${markText()}</p></div>`;
 }
-const HOME=[["声","Pinyin en 21 jours","tons, sons, dictée",()=>sonsHub()],["字","Cahier de hanzi","fiches, clés, tracé au doigt",()=>cars()],["拆","Déchiffrer les caractères","9 jeux avec les briques",()=>dechHub()],["读","Déchiffrer le chinois","12 textes et leurs questions",()=>textesHub()],["听","Écouter et répéter","à voix haute, phrase par phrase",()=>echoHub()],["句","Leçons et phrases","14 leçons de grammaire",()=>lessons()],["词","Les mots","choisir, réviser, écouter",()=>motsHub()],["难","Mes difficultés",()=>{const n=mesDif().length;return n?`${n} à retravailler`:"ce que tu rates arrive ici"},()=>difPage()]];
+function home(){
+  S=null;turn++;player.pause();head();accueil=true;
+  const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length;
+  show(`${saveWarn()}
+  ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}${st.fl<10?'<p class="mute c">Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour.</p>':""}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
+  <button class="big" id="go" type="button">${done?"Encore une séance":st.days.length?"La séance du jour":"Commencer"}<small>${done?"Celle d’aujourd’hui est faite ✓":["10 min",av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
+  ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Les mots », puis « Choisir mes mots ».</p>':""}
+  ${HOME.map(([g,l],i)=>`<div class="grp"><h3>${g}</h3><div class="hub">${l.map(([k,t],j)=>`<button class="alt" type="button" data-h="${i}${j}"><span class="kz" lang="zh-CN" aria-hidden="true">${k}</span><b>${t}</b>${k==="难"&&nd?`<span class="nb">${nd}</span>`:""}</button>`).join("")}</div></div>`).join("")}`);
+  tower.draw(st.fl);
+  on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
+}
+const HOME=[["Les sons",[["声","Pinyin en 21 jours",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Leçons et phrases",()=>lessons()],["读","Déchiffrer le chinois",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]]];
+function reglages(){
+  const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
+  hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],
+  `<h3>Le son</h3>${seg("quiet",[["false","Avec"],["true","Sans"]],st.quiet,"d")}<p class="mute">Sans le son, les mots ne sont plus lus tout seuls.</p><h3>La voix</h3>${seg("slow",[["false","Normale"],["true","Lente"]],st.slow,"d")}<h3>Mots nouveaux par jour</h3>${seg("nj",[[3,3],[5,5],[10,10]],st.nj)}`);
+  const c=[...app.children],p=c.find(x=>x.querySelector(".cours"));app.append(p);
+  on("[data-r]",e=>{const k=e.dataset.r;st[k]=k==="nj"?+e.dataset.v:e.dataset.v==="true";save();app.querySelectorAll(`[data-r="${k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===e))});
+}
 
 const LES=[[1,"bā","La voix reste haute et droite, comme une note tenue."],[2,"bá","La voix monte, comme quand tu t’étonnes : « Quoi ? »"],[3,"bǎ","La voix descend dans le grave, puis remonte un peu."],[4,"bà","La voix tombe d’un coup, comme un « Non ! » sec."]];
 function lesson(next){
@@ -1350,8 +1410,8 @@ function lesson(next){
 let S=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function start(mode){
-  if(!st.seen&&mode!=="mots"&&!st.quiet)return lesson(()=>start(mode));
+function start(mode,back){
+  if(!st.seen&&mode!=="mots"&&!st.quiet)return lesson(()=>start(mode,back));
   const q=[];
   if(mode!=="mots")for(let i=0;i<(mode==="tons"?10:3);i++)q.push({k:"ton"});
   if(mode!=="tons"){
@@ -1374,16 +1434,16 @@ function start(mode){
     }
     if(mode==="jour")q.push(...mix(CO.filter(c=>!c.t).flatMap(c=>c.p).filter(p=>p.t.length>3&&p.t.every(z=>!BY[z]||st.w[z]))).slice(0,3).map((p,i)=>({k:["sens","trou","phr"][i],p})));
   }
-  launch(mode,q);
+  launch(mode,q,null,back);
 }
-function launch(mode,q,co){
-  S={mode,co,pOk:0,pN:0,q,
+function launch(mode,q,co,back){
+  S={mode,co,back:back||co&&(co.back||lessons)||home,pOk:0,pN:0,q,
 done:0,fl0:st.fl,tOk:0,tN:0,run:0,maxRun:0,neufs:0,rate:new Set(),noAudio:st.quiet,pct:0,old:[]};
   next();
 }
 function bar(){
   S.pct=Math.max(S.pct,S.done/(S.done+S.q.length));
-  if(!document.getElementById("pb")){topEl.innerHTML=`<div class="bar" role="progressbar" aria-label="Avancement de la séance" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div><button class="alt" id="qt" type="button">Arrêter</button>`;document.getElementById("qt").onclick=home}
+  if(!document.getElementById("pb")){topEl.innerHTML=`<div class="bar" role="progressbar" aria-label="Avancement de la séance" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div><button class="alt" id="qt" type="button">Arrêter</button>`;document.getElementById("qt").onclick=()=>S&&S.done>2?dq.showModal():quitter()}
   document.getElementById("pb").style.width=Math.round(S.pct*100)+"%";topEl.querySelector(".bar").setAttribute("aria-valuenow",Math.round(S.pct*100));
 }
 function next(){
@@ -1607,18 +1667,18 @@ function finish(){
   S=null;head();
   show(`<h2 class="c">${s.co?s.co.i<0?"Série terminée !":s.co.t?"Texte terminé !":"Leçon terminée !":s.mode==="jour"?"Séance terminée !":"Entraînement terminé !"}</h2>
   <div class="stats" style="grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)">${s.mem?`<div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${ch}</b><span>en chantier</span></div>`:""}${s.co||s.tN||!s.mem?`<div><b>${s.co?s.pOk+"/"+s.pN:s.tOk+"/"+s.tN}</b><span>${s.co?"justes du premier coup":"tons justes"}</span></div>`:`<div><b>${s.rate.size}</b><span>à retravailler</span></div>`}</div>
-  ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${ch?`Si tu te souviens de ce qui est en chantier la prochaine fois, ce seront de nouveaux étages. `:""}${passed?"":markText()}</p>`:""}${s.co&&s.co.fin?`<p class="c"><b>${s.co.fin()}</b></p>`:""}
+  ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${won<=0&&ch?"Ce qui est en chantier deviendra un étage si tu t’en souviens un autre jour.":""}</p>${jalon()}`:""}${s.co&&s.co.fin?`<p class="c"><b>${s.co.fin()}</b></p>`:""}
   ${s.rate.size?`<p class="c">À revoir demain : ${[...s.rate].map(z=>`<span lang="zh-CN" style="font-size:24px">${z}</span> (${BY[z].fr})`).join(", ")}</p>`:""}
   ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, à revoir : ${aFaire(dm,dh)}.</p>`:""}${saveWarn()}
-  <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`);if(s.mem)tower.draw(st.fl,won>0);if(nl)on("#nl",()=>lessonPage(nl));
-  on("#hm",s.co?s.co.back||lessons:home);if(re)on("#re",re);
+  <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`,true);if(s.mem)tower.draw(st.fl,won>0);if(nl)on("#nl",()=>lessonPage(nl));
+  on("#hm",s.back);if(re)on("#re",re);
 }
-addEventListener("keydown",e=>{if(keys&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/TEXTAREA|INPUT/.test(e.target.tagName))keys(e)});
+addEventListener("keydown",e=>{if(keys&&!dq.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/TEXTAREA|INPUT/.test(e.target.tagName))keys(e)});
 
 /* ---------- choisir ses mots ---------- */
 function choose(then){
   const set=new Set(st.pool||W.map(w=>w.z));let open=-1,nj=st.nj;
-  head(true);
+  head(true);if(!then)backTo(motsHub);
   const draw=()=>{
     const y=scrollY,n=set.size;
     show(`<h2>Quels mots travailler ?</h2><p>Coche les thèmes qui t’intéressent. Tu pourras changer d’avis quand tu veux : un mot décoché est mis en pause, ses progrès sont gardés.</p>
@@ -1632,7 +1692,7 @@ function choose(then){
     on("[data-o]",e=>{open=open===+e.dataset.o?-1:+e.dataset.o;draw();$(`[data-o="${e.dataset.o}"]`).focus({preventScroll:true})});
     on("[data-n]",e=>{nj=+e.dataset.n;draw()});
     on("#all",()=>{W.forEach(w=>set.add(w.z));draw()});on("#non",()=>{set.clear();draw()});
-    on("#nx",()=>{st.pool=set.size===W.length?null:[...set];st.nj=nj;st.pk=true;save();scrollTo(0,0);(then||home)()});
+    on("#nx",()=>{st.pool=set.size===W.length?null:[...set];st.nj=nj;st.pk=true;save();scrollTo(0,0);(then||motsHub)()});
   };
   draw();scrollTo(0,0);
 }
@@ -1645,7 +1705,7 @@ function lessons(){
   on(".cours",e=>{const c=CO[e.dataset.i];c.t?readText(c):lessonPage(c)});
 }
 const zTag=s=>s.replace(/<b class="z">/g,'<b lang="zh-CN" style="font-size:1.2em">');
-function backTo(fn){document.getElementById("bk").onclick=fn}
+function backTo(fn){document.getElementById("bk").onclick=()=>{revient=true;fn()}}
 function lessonPage(c){
   turn++;player.pause();head(true);backTo(lessons);
   const all=c.m.every(z=>inPool(BY[z]));
@@ -1866,7 +1926,7 @@ function askDic(it){
   const ok=()=>{const v=$("#in").value.trim();if(v)fin(v);else $("#in").focus()};
   $("#f").onsubmit=e=>{e.preventDefault();ok()};on("#nx",ok);on("#dk",()=>fin(""));
 }
-const actSon={T:b=>lesson(b),D:b=>deuxPage(b),S:b=>sonsPage(b),t:()=>start("tons"),p:b=>train("Quel son ?",()=>mix(DUO).slice(0,10).map(qSon),b),d:b=>train("Dictée",()=>mix(DIC).slice(0,8).map(qDic),b),s:b=>train("Les tons qui changent",()=>mix(MUT).slice(0,10).map(qMut),b),m:b=>repeter({n:"Des mots à lire",p:mix(DIC.filter(w=>w.z.length>1)).slice(0,20).map(w=>({t:[w.z],fr:w.fr}))},b)};
+const actSon={T:b=>lesson(b),D:b=>deuxPage(b),S:b=>sonsPage(b),t:b=>start("tons",b),p:b=>train("Quel son ?",()=>mix(DUO).slice(0,10).map(qSon),b),d:b=>train("Dictée",()=>mix(DIC).slice(0,8).map(qDic),b),s:b=>train("Les tons qui changent",()=>mix(MUT).slice(0,10).map(qMut),b),m:b=>repeter({n:"Des mots à lire",p:mix(DIC.filter(w=>w.z.length>1)).slice(0,20).map(w=>({t:[w.z],fr:w.fr}))},b)};
 const actNom={T:"Les quatre tons",D:"Les tons par deux",S:"Les sons qui piègent",t:"Jeu des tons",p:"Quel son ?",d:"Dictée",s:"Les tons qui changent",m:"Mots à répéter"};
 const PLAN=lignes("plan").map(l=>{const [n,t,a]=l.split("|");return {n,t,a:a.split(" ")}});
 let jourOuvert=-1; // -1 : ouvrir la prochaine étape, -2 : tout fermer
@@ -1881,7 +1941,7 @@ function planPage(){
 }
 function sonsHub(){hub("Pinyin en 21 jours","Les quatre tons, puis les sons qui piègent les francophones. Suis le programme ou pioche.",[
   ["廿","Le programme, jour par jour",st.pl.length?`${st.pl.length} sur 21`:"21 étapes d’environ 20 minutes",planPage],
-  ["声","Reconnaître les tons",`10 questions à l’oreille, niveau ${st.lv+1} sur 5`,()=>start("tons")],
+  ["声","Reconnaître les tons",`10 questions à l’oreille, niveau ${st.lv+1} sur 5`,()=>start("tons",sonsHub)],
   ["四","Les quatre tons expliqués","Avec la courbe de la voix",()=>lesson(sonsHub)],
   ["口","Les sons qui piègent les Français",`${SONS.length} familles de sons à écouter`,sonsPage],
   ["耳","Quel son ?","Deux sons proches : lequel entends-tu ?",()=>actSon.p(sonsHub)],
@@ -1935,7 +1995,7 @@ function difPage(){
 
 /* ---------- les mots ---------- */
 function motsHub(){const n=known();hub("Les mots",`${n} mot${n>1?"s":""} appris sur ${mine().length}.`,[
-  ...(n?[["复","Réviser mes mots","Lire, écouter, retrouver le caractère et les tons",()=>start("mots")]]:[]),
+  ...(n?[["复","Réviser mes mots","Lire, écouter, retrouver le caractère et les tons",()=>start("mots",motsHub)]]:[]),
   ["选","Choisir mes mots",st.pool?`Ta liste : ${st.pool.length} mots`:"Pour l’instant : tous les mots",()=>choose()],
   ["词","Voir tous les mots","Avec le son et ce que tu as retenu",list]])}
 
@@ -1992,14 +2052,16 @@ function repeter(c0,back){
 /* ---------- autres pages ---------- */
 
 function list(){
-  head(true);
-  show(`<h2>Tous les mots</h2><p>Les 300 mots du HSK 1, plus ${W.length-300} mots utiles. Touche un mot pour l’entendre. Les six barres se remplissent à mesure que tu le retiens.</p><p class="warn" id="lw" hidden></p>
-  <div class="th">${THEMES.map(t=>`<h3>${t.n}</h3>${t.w.map(w=>{const p=st.w[w.z]?st.w[w.z].p:0;return `<button class="w" type="button" data-z="${w.z}"><span class="z" lang="zh-CN">${w.z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span class="pl" role="img" aria-label="${p} sur 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?"on":""}"></i>`).join("")}</span></button>`}).join("")}`).join("")}</div>`,true);
-  
+  head(true);backTo(motsHub);
+  show(`<h2>Tous les mots</h2><p>Les 300 mots du HSK 1, plus ${W.length-300} mots utiles. Touche un mot pour l’entendre ; ses barres se remplissent quand tu le retiens.</p><input class="ch" id="ch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chercher un mot" placeholder="Chercher : ami, hao, 好…"><p class="c" id="rien" hidden>Aucun mot trouvé.</p><p class="warn" id="lw" hidden></p>
+  <div class="th">${THEMES.map(t=>`<section><h3>${t.n}</h3>${t.w.map(w=>{const p=st.w[w.z]?st.w[w.z].p:0;return `<button class="w" type="button" data-z="${w.z}"><span class="z" lang="zh-CN">${w.z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span class="pl" role="img" aria-label="${p} sur 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?"on":""}"></i>`).join("")}</span></button>`}).join("")}</section>`).join("")}</div>`,true);
+  const nu=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g," ");
+  $("#ch").oninput=e=>{const q=nu(e.target.value.trim()),c=q.replace(/ /g,"");let n=0;
+    app.querySelectorAll(".th section").forEach(x=>{let k=0;x.querySelectorAll(".w").forEach(b=>{const w=BY[b.dataset.z],ok=!q||w.z.includes(q)||nu(w.py).replace(/ /g,"").startsWith(c)||(" "+nu(w.fr).replace(/[(),]/g," ")).includes(" "+q);b.hidden=!ok;k+=ok});x.hidden=!k;n+=k});$("#rien").hidden=n>0};
   on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w&&r!=="ok"){w.hidden=false;w.textContent="Pas de son disponible pour ce mot sur cet appareil.";w.scrollIntoView({block:"center"})}});
 }
 function backup(){
-  head(true);
+  head(true);backTo(reglages);
   const code=btoa(unescape(encodeURIComponent(JSON.stringify(st))));
   show(`<h2>Garder ou déplacer ta progression</h2><p>Ta progression reste dans ce navigateur. Pour la retrouver sur un autre appareil, copie ce code ici et colle-le là-bas.</p>
   <textarea id="cd" readonly aria-label="Code de ta progression">${code}</textarea><button id="cp" type="button">Copier le code</button>
@@ -2014,7 +2076,7 @@ function backup(){
     st=clean(o);save();home()});
 }
 function about(){
-  head(true);
+  head(true);backTo(reglages);
   show(`<div class="abt"><h2>À propos</h2>
   <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin vient de ce document. Les traductions et les remarques en français ont été écrites pour cette page. Les thèmes « En plus du HSK 1 » ne font pas partie du programme officiel.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>

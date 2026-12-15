@@ -178,6 +178,11 @@ dialog::backdrop{background:rgba(8,32,40,.72)}dialog p{margin:8px 0 18px}dialog 
 .mn{display:flex;gap:6px;align-items:center}.mn span{flex:1.4;font-size:16px}.mn button{flex:1;min-width:0;min-height:48px;padding:4px 0 8px;font-size:18px}.mn button[aria-pressed=true]{background:var(--paper);color:var(--pink);box-shadow:inset 0 -5px 0 #e0c998}#tp{flex:none;font-weight:600}#tp:empty{display:none}
 .hub button:only-child{grid-column:1/-1}.im{font-size:64px;line-height:1.15;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-style:normal}.sheet .fr .im,.c>.im{font-size:30px}.xq{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.xq>.im{font-size:104px;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:12px 26px}.lz{display:flex;flex-direction:column;align-items:center;gap:2px}.opts.g3{grid-template-columns:repeat(3,1fr)}.opts.ims .im{font-size:52px}.opts.ims button{padding:8px 0 12px}.oz{font:500 24px/1.2 var(--zh)}.mi .ppy{text-transform:lowercase}.opts:has(.oz){gap:8px}.opts:has(.oz) button{min-height:0;padding:6px 8px 11px}.opts .ppy{font-size:17px}.opts button[aria-pressed=true]{background:var(--go);box-shadow:inset 0 -5px 0 var(--go2)}.tr{display:inline-block;width:1.6em;border-bottom:4px solid var(--go)}.hp:disabled{opacity:1}.lim{position:relative}.lim::after{content:"";position:absolute;left:60%;top:-2px;bottom:-2px;width:4px;background:var(--ink)}.mon{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #app>.opts+.foot{margin-top:0}
+.trc{display:flex;flex-wrap:wrap;gap:8px}.trc button{font:500 28px/1 var(--zh);min-width:56px;padding:10px}
+.dec{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.dec button{min-height:0;padding:6px 8px 8px;background:#fff;color:var(--pink);border:2px solid #e8bdb4;border-radius:12px;box-shadow:none;display:flex;flex-direction:column;align-items:center;letter-spacing:0}.dec b{font:500 30px/1.2 var(--zh)}.dec em{font:500 17px/1.3 "Noto Sans",system-ui,sans-serif;color:var(--t1)}.dec small{font:400 15px/1.25 Rubik,"Noto Sans",system-ui,sans-serif;color:var(--t3)}
+.fo{background:#fff;border:3px solid var(--t3);border-radius:12px;padding:8px 12px;display:grid;gap:4px;color:#173f80;font-weight:500;text-align:center;width:100%}.zi{font-family:var(--zh);font-size:1.12em}.non{color:#a32a1a}.oui{color:#17673a}.sheet .non,.sheet .oui{font-size:26px;line-height:1.3}
+.et{display:flex;align-items:center;gap:12px}.et i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--pink);color:var(--paper);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:17px}.et.ok i{background:var(--go);color:var(--pink)}
+.fi{background:var(--paper);color:var(--pink);border:4px solid var(--line);border-radius:22px;padding:16px 14px;display:grid;gap:12px}.fi h3{font-size:22px;background:linear-gradient(transparent 55%,#ffdf86 55%);justify-self:start}.fi h4{margin:6px 0 0;font:700 17px/1.2 Rubik,"Noto Sans",system-ui,sans-serif;color:#a32a1a}.fi ul{margin:0;padding-left:20px;display:grid;gap:8px}.fx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:2px dashed #d9c08c;padding-top:12px}.fx .dec{justify-content:flex-start;margin-bottom:4px}.er{font-size:22px;display:flex;flex-wrap:wrap;gap:2px 16px}.ra{font-size:16px}.opts .ppy{font-size:17px}.big.alt small{color:var(--mute)}
 .cons{min-height:3.1em}.tz .trt path{stroke:none;stroke-dasharray:none;fill:#e9e4da}.tz .trt .ici{fill:#ffe1a0}.tz .trt .fait{fill:#20303a}.tz .trt .fl{fill:none;stroke:#cf3426;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}.tz .trt .enc{fill:none;stroke:#20303a;stroke-width:220;stroke-linecap:butt;stroke-linejoin:round}.trt .dep{fill:#cf3426}.trt text{fill:#fff;font:700 48px Rubik,system-ui,sans-serif;text-anchor:middle}
 @media(max-height:640px) and (max-width:899px){.opts button.tn{min-height:92px}.hp:not(.sm){width:96px!important;height:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
@@ -918,6 +923,336 @@ B~能 ！|Oui, je peux !
 太 难 了 ！|C’est trop dur !
 我 不 太 忙 。|Je ne suis pas trop occupée.
 我 爱 我 的 家 。|J’aime ma famille.
+# Être polie|请|请 对不起 没关系 不客气 先生 喂 贵姓||Bonjour, ça va ?
+请 坐 ！|Assieds-toi, je t’en prie !
+请 喝 茶 。|Bois du thé, je t’en prie.
+谢谢 你 ！|Merci à toi !
+李 先生 ， 您 好 ！|Bonjour, monsieur Li !
+喂 ， 你好 ！|Allô, bonjour !
+# C’est en cours, c’est fait|了|正在 看 书 睡觉 了 电影 昨天 电视||Savoir et pouvoir
+你 在 做 什么 ？|Qu’est-ce que tu fais ?
+我 在 看 书 。|Je suis en train de lire.
+我 看 了 一 个 电影 。|J’ai vu un film.
+我 没 看 电视 。|Je n’ai pas regardé la télé.
+他 在 睡觉 。|Il est en train de dormir.
+</script>
+<script id="points" type="text/plain">
+@ Les sons piégeux
+= Le u caché
+> Après j, q et x, la lettre u se lit comme dans « tu ». C’est un ü qui a perdu ses deux points.
++ j, q, x + u = le « u » de « tu »
+* 去|aller
+* 学|apprendre
+* 女|femme
+? Avec 女 nǚ, on écrit les deux points, parce que « nu » existe aussi et se lit « nou ».
+q Comment se lit le u de 去 qù ?|Comme dans « tu »;Comme dans « fou »|Après q, le u est un ü caché : « tchu ».
+q Et le u de 书 shū ?|Comme dans « fou »;Comme dans « tu »|Le u caché vient seulement après j, q, x et y. Après sh, on dit « ou ».
+= La langue en bas ou relevée
+> Pour j, q, x : souris, la langue reste en bas, derrière les dents. Pour zh, ch, sh, r : relève la pointe de la langue vers le palais.
++ zh, ch, sh, r = la langue se relève
+* 七|sept
+* 吃|manger
+* 十|dix
+* 四|quatre
+? 十 shí et 四 sì n’ont pas seulement un ton différent : pour shí la langue se relève, pour sì elle reste en bas.
+q Dans quel mot la langue se relève-t-elle ?|十 shí (dix);四 sì (quatre)|sh a un h : la langue se relève.
+q Comment dit-on le q de 七 qī ?|« tch » soufflé, avec le sourire;Comme un k|q se dit « tch », la langue en bas, avec beaucoup d’air.
+@ Bonjour, ça va ?
+= Décrire avec 很
+> Pour dire « je vais bien » ou « je suis contente », on met 很 devant l’adjectif. On ne met pas 是.
++ Personne + 很 + adjectif
+* 我 很 好 。|Je vais bien.
+* 我 很 高兴 。|Je suis contente.
+? En chinois, l’adjectif contient déjà « être ». 很 veut dire « très », mais ici il sert surtout de lien.
+x 我 是 很 好 。|我 很 好 。|Pas de 是 devant un adjectif.|Je vais bien.
+! 她 很 高兴 。|Elle est contente.
+= Poser la question, la renvoyer
+> On ajoute 吗 à la fin pour poser une question. Puis 你呢 renvoie la question à l’autre.
++ Phrase + 吗 ?   Phrase, 你呢 ?
+* 你 好 吗 ？|Tu vas bien ?
+* 我 很 好 ， 你 呢 ？|Je vais bien, et toi ?
+? 吗 est comme un point d’interrogation qu’on prononce. 呢 marche seulement si l’autre sait déjà de quoi on parle.
+x 你 呢 吗 ？|你 呢 ？|呢 fait déjà la question : pas de 吗 en plus.|Et toi ?
+! 我 很 好 ， 你 呢 ？|Je vais bien, et toi ?
+@ Être polie
+= À chaque mot sa réponse
+> Deux petits échanges à connaître par cœur.
++ 谢谢 → 不客气   对不起 → 没关系
+* 谢谢 你 ！|Merci à toi !
+* 不客气 。|De rien.
+* 对不起 ！|Pardon !
+* 没关系 。|Ce n’est pas grave.
+q On te dit 谢谢. Tu réponds…|不客气;没关系;对不起|不客气 répond à « merci ». 没关系 répond à « pardon ».
+q Quelqu’un te bouscule et dit 对不起. Tu réponds…|没关系;不客气;再见|没关系 : ce n’est pas grave.
+= Inviter avec 请, vouvoyer avec 您
+> 请 se met devant l’action, comme « je t’en prie ». Avec une personne âgée, un client ou un professeur, on remplace 你 par 您.
++ 请 + action   您 = vous (politesse)
+* 请 喝 茶 。|Bois du thé, je t’en prie.
+* 李 先生 ， 您 好 ！|Bonjour, monsieur Li !
+* 您 贵姓 ？|Quel est votre nom de famille ?
+? Le nom de famille vient en premier, et le titre après : 李先生, mot à mot « Li monsieur ».
+? 贵 veut dire « précieux » : on demande à l’autre son précieux nom. On ne le dit jamais pour soi.
+x 先生 李 ， 您 好 ！|李 先生 ， 您 好 ！|Le nom d’abord, le titre ensuite.|Bonjour, monsieur Li !
+! 请 喝 茶 。|Bois du thé, je t’en prie.
+@ Qui es-tu ? Oui et non
+= Dire ce qu’on est avec 是
+> 是 relie deux noms : « A est B ». Il ne change jamais : je suis, tu es, il est, c’est toujours 是.
++ A + 是 + B
+* 我 是 学生 。|Je suis étudiante.
+* 她 是 老师 。|Elle est professeure.
+? Pas de conjugaison, pas de masculin ni de féminin, et pas besoin de « un » ni de « le ». Ce qui compte, c’est l’ordre des mots.
+x 我 学生 是 。|我 是 学生 。|Même ordre qu’en français : la personne, 是, puis ce qu’elle est.|Je suis étudiante.
+! 他 是 老师 。|Il est professeur.
+= Dire oui, dire non
+> Il n’y a pas un mot unique pour « oui ». On répète le verbe : 是. Pour « non », on met 不 devant.
++ A + 不 + 是 + B
+* 你 是 学生 吗 ？|Tu es étudiante ?
+* 我 不 是 学生 。|Je ne suis pas étudiante.
+? Devant un ton 4, 不 bù se dit bú. 不是 se dit donc bú shì.
+x 吗 你 是 学生 ？|你 是 学生 吗 ？|吗 va toujours tout à la fin.|Tu es étudiante ?
+x 我 是 不 老师 。|我 不 是 老师 。|不 se met devant le verbe, pas après.|Je ne suis pas professeure.
+! 她 不 是 老师 。|Elle n’est pas professeure.
+@ De quel pays viens-tu ?
+= Le pays + 人
+> Pour dire sa nationalité, on colle 人, « personne », au nom du pays.
++ Pays + 人 = habitant
+* 我 是 法国 人 。|Je suis française.
+* 她 是 中国 人 。|Elle est chinoise.
+* 你 是 哪 国 人 ？|Tu es de quel pays ?
+? 哪 veut dire « quel ». Il prend la place du pays, et le reste de la phrase ne bouge pas.
+x 你 是 哪 国 人 吗 ？|你 是 哪 国 人 ？|哪 fait déjà la question : pas de 吗.|Tu es de quel pays ?
+! 你 是 哪 国 人 ？|Tu es de quel pays ?
+= « Aussi » avec 也
+> 也 se place juste après la personne, avant le verbe.
++ Personne + 也 + verbe
+* 我 也 是 法国 人 。|Je suis française aussi.
+? En français, « aussi » arrive souvent à la fin. En chinois, jamais.
+x 我 是 法国人 也 。|我 也 是 法国人 。|也 va avant le verbe, pas à la fin.|Je suis française aussi.
+! 她 也 是 中国人 。|Elle est chinoise aussi.
+@ Je m’appelle…
+= Dire son nom avec 叫
+> 叫 veut dire « s’appeler ». Le « me » est déjà dedans.
++ Personne + 叫 + nom
+* 我 叫 安娜 。|Je m’appelle Anna.
+* 你 叫 什么 名字 ？|Comment tu t’appelles ?
+? Dans la question, on dit « quel nom ». Dans la réponse, on ne répète pas 名字.
+! 我 叫 李月 。|Je m’appelle Li Yue.
+= La question prend la place de la réponse
+> 什么 (quoi), 谁 (qui) et 哪 (quel) se mettent là où sera la réponse. On ne les déplace pas au début.
++ 他是谁 ?   他是我朋友.
+* 他 是 谁 ？|Qui est-ce ? (un homme)
+* 他 是 我 朋友 。|C’est mon ami.
+* 这 是 什么 ？|Qu’est-ce que c’est ?
+x 谁 是 他 ？|他 是 谁 ？|La réponse sera 他是…, donc la question garde le même ordre.|Qui est-ce ? (un homme)
+x 你 叫 什么 名字 吗 ？|你 叫 什么 名字 ？|什么 fait déjà la question : pas de 吗.|Comment tu t’appelles ?
+! 你 叫 什么 名字 ？|Comment tu t’appelles ?
+@ Compter, dire son âge
+= Assembler les nombres
+> Après dix, on assemble des briques. Rien d’autre à apprendre jusqu’à 99.
++ 三十五 = 3 × 10 + 5
+* 十一|onze
+* 二十|vingt
+* 三十五|trente-cinq
+q Comment dit-on 12 ?|十二;二十;一二|10 + 2 : 十二. Dans l’autre sens, 二十, c’est 2 × 10 = 20.
+q Que vaut 四十六 ?|46;64;416|4 × 10 + 6 = 46.
+= Dire son âge
+> On dit directement le nombre, puis 岁. Pas besoin de « avoir » ni de « être ».
++ Personne + nombre + 岁
+* 我 三十 岁 。|J’ai trente ans.
+* 你 几 岁 ？|Tu as quel âge ? (à un enfant)
+? 几 veut dire « combien », pour un petit nombre, jusqu’à dix environ.
+x 我 有 三十 岁 。|我 三十 岁 。|En français on « a » un âge. En chinois, on dit seulement le nombre et 岁.|J’ai trente ans.
+! 她 二十五 岁 。|Elle a vingt-cinq ans.
+@ Avoir ou ne pas avoir
+= 有 et 没有
+> 有 veut dire « avoir », et aussi « il y a ». Son contraire est toujours 没有.
++ Personne + 有 + chose   Personne + 没有 + chose
+* 我 有 哥哥 。|J’ai un grand frère.
+* 我 没有 猫 。|Je n’ai pas de chat.
+? Les autres verbes se nient avec 不, mais 有 ne prend jamais 不.
+x 我 不 有 猫 。|我 没有 猫 。|Le contraire de 有 est 没有, jamais 不有.|Je n’ai pas de chat.
+! 我 没有 姐姐 。|Je n’ai pas de grande sœur.
+= Le mot de mesure
+> Entre un nombre et un nom, il faut un petit mot de mesure. Le plus courant est 个.
++ Nombre + 个 + nom
+* 他 有 一 个 儿子 。|Il a un fils.
+* 我 有 两 个 妹妹 。|J’ai deux petites sœurs.
+? C’est comme « une feuille de papier » ou « une tranche de pain », mais pour presque tous les noms.
+? Devant un mot de mesure, « deux » se dit 两 et pas 二.
+x 我 有 二 个 妹妹 。|我 有 两 个 妹妹 。|Devant 个, « deux » se dit 两.|J’ai deux petites sœurs.
+x 他 有 一 儿子 。|他 有 一 个 儿子 。|Il manque le mot de mesure entre 一 et 儿子.|Il a un fils.
+! 你 家 有 几 个 人 ？|Vous êtes combien dans ta famille ?
+@ À qui est-ce ?
+= La possession avec 的
+> 的 relie celui qui possède à la chose. L’ordre est à l’envers du français : le possesseur vient d’abord.
++ Possesseur + 的 + chose
+* 我 的 朋友|mon ami
+* 老师 的 名字|le nom du professeur
+* 她 是 我 的 老师 。|C’est ma professeure.
+? 我的 : mon, ma, mes. 你的 : ton, ta, tes. 他的 : son, sa, ses. C’est toujours la même recette.
+? Pour la famille et les proches, on enlève souvent 的 : 我妈妈, « ma maman ».
+x 名字 的 老师|老师 的 名字|Le possesseur, ici le professeur, vient en premier.|le nom du professeur
+! 她 是 我 的 朋友 。|C’est mon amie.
+= « Et » avec 和, « tous » avec 都
+> 和 relie deux noms. 都, « tous », se place juste avant le verbe.
++ Nom + 和 + nom   Personnes + 都 + verbe
+* 爸爸 和 妈妈|papa et maman
+* 我们 都 是 学生 。|Nous sommes tous étudiants.
+? 和 ne relie pas deux phrases : entre deux phrases, une virgule suffit.
+x 都 我们 是 学生 。|我们 都 是 学生 。|都 va après les personnes, juste avant le verbe.|Nous sommes tous étudiants.
+! 我们 都 是 学生 。|Nous sommes tous étudiants.
+@ Au café
+= Vouloir avec 想 et 要
+> 想, « j’ai envie de », est doux et poli. 要, « je prends », est parfait pour commander.
++ Personne + 想 + verbe   Personne + 要 + chose
+* 我 想 喝 茶 。|J’ai envie de boire du thé.
+* 你 想 喝 什么 ？|Qu’as-tu envie de boire ?
+* 我 要 茶 。|Je prends du thé.
+? Après 想, il faut un verbe : on n’a pas « envie un thé », on a « envie de boire un thé ».
+x 我 想 茶 。|我 想 喝 茶 。|Il manque le verbe après 想. Sans verbe, 想 veut dire « penser à ».|J’ai envie de boire du thé.
+! 我 想 喝 咖啡 。|J’ai envie d’un café.
+= Une tasse de…
+> 杯 est un mot de mesure. Il se met entre le nombre et la boisson.
++ Nombre + 杯 + boisson
+* 一 杯 茶|une tasse de thé
+* 我 要 两 杯 咖啡 。|Je prends deux cafés.
+? 一 change de ton selon le mot qui suit : yí devant un ton 4, yì devant les autres. 一杯 se dit yì bēi.
+x 我 要 一 茶 杯 。|我 要 一 杯 茶 。|Le nombre, puis la mesure, puis la boisson.|Je prends une tasse de thé.
+! 我 要 一 杯 茶 。|Je prends une tasse de thé.
+= Aimer avec 喜欢
+> 喜欢 se met devant une chose ou devant une action.
++ Personne + 喜欢 + chose   Personne + 喜欢 + verbe
+* 我 喜欢 苹果 。|J’aime les pommes.
+* 我 喜欢 喝 茶 。|J’aime boire du thé.
+? 喜欢, c’est aimer bien. 爱 est plus fort : pour les personnes qu’on aime, ou une passion.
+x 我 喝 喜欢 茶 。|我 喜欢 喝 茶 。|喜欢 vient d’abord, l’action ensuite, comme en français.|J’aime boire du thé.
+! 我 喜欢 中国 菜 。|J’aime la cuisine chinoise.
+@ Combien ça coûte ?
+= Celui-ci, celui-là
+> 这 montre ce qui est près, 那 ce qui est loin. On garde le mot de mesure avant le nom.
++ 这个 + nom = ce… ci   那个 + nom = ce… là
+* 这个 苹果|cette pomme
+* 我 要 这个 。|Je prends celui-ci.
+* 那个 很 贵 。|Celui-là est cher.
+? Pour plusieurs choses, on dit 这些 : 这些苹果, « ces pommes ».
+x 那个 是 贵 。|那个 很 贵 。|贵, « cher », est un adjectif : 很, pas 是.|Celui-là est cher.
+! 那个 很 贵 。|Celui-là est cher.
+= Demander le prix
+> On dit la chose, puis 多少钱. La réponse se donne en 块.
++ Chose + 多少钱 ?
+* 这个 多少 钱 ？|Combien coûte celui-ci ?
+* 十 块 。|Dix yuans.
+? 块 se dit à l’oral. Sur les étiquettes, tu verras plutôt 元.
+? 多少 demande un nombre qui peut être grand. 几 demande un petit nombre.
+x 这个 多少 钱 吗 ？|这个 多少 钱 ？|多少 fait déjà la question : pas de 吗.|Combien coûte celui-ci ?
+! 这些 苹果 多少 钱 ？|Combien coûtent ces pommes ?
+@ Quel jour, quelle heure ?
+= Lire l’heure et la date
+> On donne le nombre, puis le mot : 点 pour l’heure, 号 pour le jour, 月 pour le mois. Pour la semaine, c’est l’inverse : 星期, puis le nombre.
++ Nombre + 点, 号 ou 月   星期 + nombre
+* 现在 三 点 。|Il est trois heures.
+* 今天 星期 三 。|Aujourd’hui, c’est mercredi.
+* 今天 几 号 ？|On est le combien ?
+? Les jours se comptent à partir du lundi : 星期一 est lundi, 星期二 mardi… Seul dimanche est à part : 星期日.
+? On va du plus grand au plus petit : le mois, le jour, puis l’heure.
+q 星期五, c’est…|vendredi;jeudi;samedi|On compte à partir du lundi : le cinquième jour est vendredi.
+! 现在 几 点 ？|Quelle heure est-il ?
+= Quand ? Avant le verbe
+> Le moment se place avant l’action, juste avant ou juste après la personne.
++ Personne + moment + verbe
+* 我 明天 去 。|J’y vais demain.
+* 我 十一 点 睡觉 。|Je me couche à onze heures.
+* 你 什么 时候 去 ？|Tu y vas quand ?
+? On plante d’abord le décor, puis on raconte l’action.
+x 我 睡觉 十一 点 。|我 十一 点 睡觉 。|L’heure vient avant le verbe.|Je me couche à onze heures.
+x 我 去 明天 。|我 明天 去 。|« Demain » vient avant le verbe.|J’y vais demain.
+! 你 什么 时候 去 ？|Tu y vas quand ?
+@ Où est-ce ?
+= Être quelque part avec 在
+> 在 veut déjà dire « être à ». On n’ajoute pas 是.
++ Personne ou chose + 在 + lieu
+* 我 在 家 。|Je suis à la maison.
+* 商店 在 哪里 ？|Où est le magasin ?
+* 书 在 桌子 上 。|Le livre est sur la table.
+? « Sur », « sous » et « dans » se mettent après le nom : 桌子上, mot à mot « table-dessus ».
+x 我 是 在 家 。|我 在 家 。|在 suffit : pas de 是.|Je suis à la maison.
+x 书 在 上 桌子 。|书 在 桌子 上 。|La position se met après le nom.|Le livre est sur la table.
+! 商店 在 哪里 ？|Où est le magasin ?
+= Le lieu avant l’action
+> Pour dire où on fait quelque chose, on place le lieu avant le verbe.
++ Personne + 在 + lieu + verbe
+* 她 在 医院 工作 。|Elle travaille à l’hôpital.
+* 我 在 家 吃 饭 。|Je mange à la maison.
+? C’est l’inverse du français. Où d’abord, quoi ensuite.
+x 我 吃 饭 在 家 。|我 在 家 吃 饭 。|Le lieu vient avant le verbe.|Je mange à la maison.
+! 她 在 医院 工作 。|Elle travaille à l’hôpital.
+= Aller, venir, rentrer
+> 去, 来 et 回 sont suivis directement du lieu. Il n’y a pas de « à » ni de « chez ».
++ Personne + 去 + lieu   Personne + 坐 + transport + 去 + lieu
+* 我 去 学校 。|Je vais à l’école.
+* 我 回 家 。|Je rentre à la maison.
+* 我 坐 飞机 去 北京 。|Je vais à Pékin en avion.
+? 坐 veut dire « s’asseoir ». Pour un transport, on dit donc : « je m’assois avion, je vais Pékin ».
+x 我 去 在 学校 。|我 去 学校 。|Pas de 在 après 去.|Je vais à l’école.
+! 我 坐 飞机 去 北京 。|Je vais à Pékin en avion.
+@ Savoir et pouvoir
+= 会, 能 ou 可以 ?
+> Trois façons de dire « pouvoir ». La bonne question à se poser : pourquoi je peux ?
++ 会 = j’ai appris   能 = c’est possible   可以 = c’est permis
+* 我 会 说 汉语 。|Je sais parler chinois.
+* 你 明天 能 来 吗 ？|Tu peux venir demain ?
+* 我 可以 坐 这里 吗 ？|Je peux m’asseoir ici ?
+? Pour répondre oui, on répète ce petit verbe : 会, 能 ou 可以.
+q « Je ne peux pas venir, je travaille. » Quel mot ?|能;会|Ce n’est pas une chose qu’on apprend : ce n’est pas possible ce jour-là, donc 不能.
+q « Je sais écrire les caractères. » Quel mot ?|会;可以|On l’a appris : 会.
+! 你 会 写 汉字 吗 ？|Tu sais écrire les caractères ?
+= Téléphoner à quelqu’un
+> 给, « à » ou « pour », se met avec la personne avant le verbe.
++ Personne + 给 + quelqu’un + verbe
+* 我 给 妈妈 打电话 。|Je téléphone à maman.
+? Encore la même idée : les détails d’abord, l’action à la fin.
+x 我 妈妈 给 打电话 。|我 给 妈妈 打电话 。|给 se met devant la personne à qui on téléphone.|Je téléphone à maman.
+! 我 给 妈妈 打电话 。|Je téléphone à maman.
+@ C’est en cours, c’est fait
+= En train de : 在 + verbe
+> Devant un lieu, 在 veut dire « être à ». Devant un verbe, il veut dire « être en train de ».
++ Personne + 在 + verbe
+* 你 在 做 什么 ？|Qu’est-ce que tu fais ?
+* 我 在 看 书 。|Je suis en train de lire.
+? 正在 dit la même chose en insistant : « juste en ce moment ».
+x 我 看 书 在 。|我 在 看 书 。|在 se met devant le verbe.|Je suis en train de lire.
+! 他 在 睡觉 。|Il est en train de dormir.
+= C’est fait : verbe + 了
+> Le verbe ne change pas au passé. On ajoute 了 juste après pour dire que l’action est faite.
++ Personne + verbe + 了 + chose
+* 我 看 了 一 个 电影 。|J’ai vu un film.
+? À la fin d’une phrase, 了 peut aussi annoncer un changement : 下雨了, « il s’est mis à pleuvoir ».
+x 我 了 看 一 个 电影 。|我 看 了 一 个 电影 。|了 se met après le verbe.|J’ai vu un film.
+! 我 看 了 一 个 电影 。|J’ai vu un film.
+= Ce n’est pas fait : 没 + verbe
+> Pour dire qu’on n’a pas fait quelque chose, on met 没 devant le verbe, et 了 disparaît.
++ Personne + 没 + verbe
+* 我 没 看 电视 。|Je n’ai pas regardé la télé.
+? 不 sert pour l’habitude ou le refus : 我不看电视, « je ne regarde pas la télé ». 没 sert pour ce qui n’a pas eu lieu.
+x 我 没 看 了 电视 。|我 没 看 电视 。|Avec 没, pas de 了 après le verbe.|Je n’ai pas regardé la télé.
+! 我 没 看 电视 。|Je n’ai pas regardé la télé.
+@ Décrire, parler du temps
+= Décrire, et dire « trop »
+> Avec un adjectif : 很, pas 是. Pour s’exclamer, on entoure l’adjectif de 太 et 了.
++ Chose + 很 + adjectif   太 + adjectif + 了 !
+* 今天 很 冷 。|Il fait froid aujourd’hui.
+* 太 热 了 ！|Il fait trop chaud !
+? 太…了 sert aussi pour le positif : 太好了, « super ! ».
+x 今天 是 冷 。|今天 很 冷 。|Pas de 是 devant un adjectif.|Il fait froid aujourd’hui.
+! 我 家 很 小 。|Ma maison est petite.
+= Comment ? 怎么样 et 怎么
+> 怎么样 demande un avis : « c’est comment ? ». 怎么 demande la manière : « comment faire ? ».
++ Chose + 怎么样 ?   怎么 + verbe ?
+* 今天 天气 怎么样 ？|Quel temps fait-il aujourd’hui ?
+* 这个 字 怎么 写 ？|Comment écrit-on ce caractère ?
+? 怎么样 arrive à la fin. 怎么, dans ce sens, est suivi d’un verbe.
+x 今天 天气 怎么 ？|今天 天气 怎么样 ？|Sans verbe derrière, il faut 怎么样.|Quel temps fait-il aujourd’hui ?
+! 今天 天气 怎么样 ？|Quel temps fait-il aujourd’hui ?
 </script>
 <script id="hanzi" type="text/plain">
 人|rén|personne|||家人
@@ -1301,7 +1636,7 @@ const AST=Object.fromEntries(lignes("astuces").map(l=>l.split("|")));
 /* Les leçons : # titre|caractère|mots|t (t = texte à lire), > règle, puis phrase|français */
 const CO=[];
 lignes("cours").forEach(l=>{
-  if(l[0]==="#"){const [n,k,m,t]=l.slice(2).split("|");CO.push({n,k,m:m?m.split(" "):[],t:t==="t",e:t==="e",r:[],p:[],q:[],i:CO.length});return}
+  if(l[0]==="#"){const [n,k,m,t,ap]=l.slice(2).split("|");CO.push({n,k,ap,m:m?m.split(" "):[],t:t==="t",e:t==="e",r:[],p:[],q:[],i:CO.length});return}
   const c=CO[CO.length-1];if(l[0]===">"){c.r.push(l.slice(2));return}
   if(l[0]==="¿"){const [z,fr,o,x]=l.slice(1).split("|");c.q.push({z:z?z.split(" "):null,fr,o:o.split(";"),x:x.split(" ")});return} // question : la première réponse est la bonne
   const [a,fr]=l.split("|"),i=a.indexOf("~");c.p.push({who:i>0?a.slice(0,i):"",t:a.slice(i+1).split(" "),fr});
@@ -1336,6 +1671,7 @@ function analyse(p){
   const L=p.t.map(z=>{
     if(PONC[z])return {z,ponc:PONC[z]};
     if(BY[z])return {z,num:BY[z].num,a:BY[z].a,s:sylls(BY[z])};
+    if(z==="没")return {z,num:["mei2"],a:["mei2"],s:["méi"]};
     if(NOMS[z]){const g=NOMS[z].split("+"),num=NOMS[z].split(/[ +]/);return {z,num,a:num,s:g.flatMap((x,j)=>x.split(" ").map((y,k)=>{const a=accent(y);return k?a:(j?" ":"")+a[0].toUpperCase()+a.slice(1)}))}}
     if(/^[一二三四五六七八九十]+$/.test(z)){const c=[...z].map(x=>BY[x]);return {z,num:c.map(w=>w.num[0]),a:c.flatMap(w=>w.a),s:c.map((w,i)=>(i&&/^[aeo]/.test(w.num[0])?"’":"")+w.py)}}
     throw Error("mot inconnu : "+z);
@@ -1364,7 +1700,7 @@ const sayPh=p=>zhVoice()?say([],phZ(p)):say(phFiles(p),phZ(p),phTrous(p));
 
 const KEY="mandarin-v1",GAP=[0,1,3,7,14,30,90];
 const MN=[5,10,15,20,30];
-const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},ny:0,mn:10,ex:[],epy:true,slow:false});
+const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},ny:0,mn:10,ex:[],lp:{},epy:true,slow:false});
 let canSave=true,st=blank(); // la progression est relue tout en bas, une fois tout défini
 function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false;return null}}
 function int(x,a,b){x=Math.floor(Number(x));return x>=a?Math.min(x,b):a}
@@ -1380,7 +1716,7 @@ function clean(o){ // ne garde que ce qui a la bonne forme
   s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&CO[i]);
   for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z)){const n=int(o.hz[z],0,6),d=(o.hd||{})[z];if(isDay(d)){s.hz[z]=Math.max(1,n);s.hd[z]=d}else{s.hz[z]=n>=3?2:1;s.hd[z]=day()}} // sans date : ancienne version, à revoir aujourd’hui
   for(const z in o.no||{})if(H[z]&&typeof o.no[z]==="string"&&o.no[z].trim())s.no[z]=o.no[z].slice(0,300);
-  s.ny=int(o.ny,0,5);s.mn=MN.includes(o.mn)?o.mn:10;s.epy=o.epy!==false;s.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],0,100),int(x[2],0,100)]).slice(-20);s.slow=!!o.slow;s.fl=retenus(s).size;
+  s.ny=int(o.ny,0,5);s.mn=MN.includes(o.mn)?o.mn:10;s.epy=o.epy!==false;for(const i in o.lp||{})if(CO[i]&&CO[i].pt&&!s.le.includes(+i))s.lp[i]=int(o.lp[i],0,CO[i].pt.length);s.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],0,100),int(x[2],0,100)]).slice(-20);s.slow=!!o.slow;s.fl=retenus(s).size;
   if(o.er)for(const k in o.er){if(dif(k))s.er[k]=int(o.er[k],1,4)}
   else for(const z in s.w)if(s.w[z].p===1&&s.w[z].x)s.er["w"+z]=2; // ancienne version : les mots ratés récemment
   return s;
@@ -1525,17 +1861,18 @@ function jalon(){
 }
 function home(){
   S=null;turn++;player.pause();head();accueil=true;
-  const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length;
+  const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length,pl=prochaine();
   show(`${saveWarn()}
   ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}${st.fl<10?'<p class="mute c">Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour.</p>':""}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
-  <button class="big" id="go" type="button">${done?"Réviser encore":st.days.length?"Réviser":"Commencer"}<small>${done&&!av&&!nw?`${st.mn} min · tout est à jour ✓`:[`${st.mn} min`,av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
+  ${pl?`<button class="big" id="ap" type="button">Apprendre<small>${st.lp[pl.i]?"Continuer":"Leçon "+(PARC.indexOf(pl)+1)} · ${pl.n}</small></button>`:'<p class="warn c">Tu as fait toutes les leçons, bravo ! Garde-les en tête avec les révisions.</p>'}
+  <button class="big ${pl?"alt":""}" id="go" type="button">${done?"Réviser encore":"Réviser"}<small>${done&&!av&&!nw?`${st.mn} min · tout est à jour ✓`:[`${st.mn} min`,av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
   <div class="mn" role="group" aria-label="Durée de la révision, en minutes"><span>Minutes</span>${MN.map(n=>`<button type="button" class="alt" data-m="${n}" aria-pressed="${n===st.mn}">${n}</button>`).join("")}</div>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Les mots », puis « Choisir mes mots ».</p>':""}
   ${HOME.map(([g,l],i)=>`<div class="grp"><h3>${g}</h3><div class="hub">${l.map(([k,t],j)=>`<button class="alt" type="button" data-h="${i}${j}"><span class="kz" lang="zh-CN" aria-hidden="true">${k}</span><b>${t}</b>${k==="难"&&nd?`<span class="nb">${nd}</span>`:""}</button>`).join("")}</div></div>`).join("")}`);
   tower.draw(st.fl);
-  on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-m]",e=>{st.mn=+e.dataset.m;save();home();$(`[data-m="${st.mn}"]`).focus({preventScroll:true})});on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
+  on("#ap",()=>lessonPage(pl));on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-m]",e=>{st.mn=+e.dataset.m;save();home();$(`[data-m="${st.mn}"]`).focus({preventScroll:true})});on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
 }
-const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Leçons et phrases",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>examPage()]]]];
+const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>examPage()]]]];
 function reglages(){
   const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
   hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],
@@ -1617,11 +1954,12 @@ function horloge(){ // une question compte pour une minute au plus : poser le t�
 }
 function next(){
   if(S.duree)horloge();
+  if(S.q.length&&S.q[0].k==="etape"){const e=S.q.shift(),c=CO[e.i];st.lp[e.i]=e.n;save();if(e.n<c.pt.length)return askEtape(c,e.n)}
   bar();
   if(!S.q.length)return finish();
   const it=S.q.shift();S.done++;
   if(!S.noAudio)S.q.slice(0,4).forEach(n=>(n.w?n.w.a:n.snd||[]).forEach(f=>load(f).catch(()=>{})));
-  ({ton:askTone,neuf:newWord,mot:askWord,phr:askPh,sens:askSens,trou:askTrou,q:askQ,dic:askDic})[it.k](it);
+  ({ton:askTone,neuf:newWord,mot:askWord,phr:askPh,sens:askSens,trou:askTrou,regle:askRegle,deco:askDeco,pq:askPq,rai:askRai,q:askQ,dic:askDic})[it.k](it);
 }
 function go(label="Continuer"){return `<div class="foot"><button id="nx" type="button">${label}</button></div>`}
 function armNext(){on("#nx",next);const b=$("#nx");b.focus({preventScroll:true});keys=e=>{if(e.key==="r"&&$(".hp"))$(".hp").click()}}
@@ -1821,26 +2159,26 @@ function phResult(it,ok,mien){
   if(ok)save();else if((it.n||0)<2)S.q.push({k:it.k,p,again:true,n:(it.n||0)+1});
   bar();
   show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"La bonne phrase"}</p>
-  <div class="sheet"><p class="ph" lang="zh-CN">${phZ(p)}</p>${phPy(p)}<p style="font-size:22px;font-weight:700">${p.fr}</p>${phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:`<p class="mute" style="color:var(--t5)">Pas de son pour cette phrase sur cet appareil.</p>`}</div>
+  <div class="sheet">${ok?`<p class="ph" lang="zh-CN">${phZ(p)}</p>${phPy(p)}`:deco(p)}<p style="font-size:22px;font-weight:700">${p.fr}</p>${!ok&&p.pt?formule(p.pt.f):""}${phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:`<p class="mute" style="color:var(--t5)">Pas de son pour cette phrase sur cet appareil.</p>`}</div>
   ${!ok&&mien?`<p class="c">${it.k==="sens"?`Ton choix : « ${mien} »`:`Ta phrase : <span lang="zh-CN" style="font-size:24px">${mien}</span>`}</p>`:""}<p class="mute c">${ok?"Répète-la à voix haute.":(it.n||0)<2?"Elle va revenir à la fin.":"Tu la retrouveras une autre fois."}</p>${go()}`,true);
-  live(ok?"Juste":"La bonne phrase : "+phZ(p));
+  armDeco();live(ok?"Juste":"La bonne phrase : "+phZ(p));
   on(".hp",()=>sayPh(p));if(!S.noAudio&&phSound(p))sayPh(p);armNext();
 }
 const aFaire=(m,c)=>[m?`${m} mot${m>1?"s":""}`:"",c?`${c} caractère${c>1?"s":""}`:""].filter(Boolean).join(" et ")||"rien";
 function finish(){
   const s=S,won=st.fl-s.fl0,first=!st.days.includes(day());
-  if(s.co&&s.co.i>=0&&!st.le.includes(s.co.i))st.le.push(s.co.i);
+  if(s.co&&s.co.i>=0&&!s.co.seul){if(!st.le.includes(s.co.i))st.le.push(s.co.i);delete st.lp[s.co.i]}
   if(s.mode==="jour"&&first){st.days.push(day());st.days.sort()}
   save();
   const passed=MARKS.filter(m=>m[0]>s.fl0&&m[0]<=st.fl).pop(),dm=mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day(1)).length,dh=aRevoir(1).length,ch=chantier();
-  const nl=s.mode==="jour"||s.co&&s.co.i>=0&&!s.co.t?CO.find(c=>!c.t&&!c.e&&!st.le.includes(c.i)):null,re=s.co&&(s.co.re===serieDif&&!mesDif().length?null:s.co.re);
+  const nl=s.mode==="jour"||s.co&&s.co.i>=0&&!s.co.t?prochaine():null,re=s.co&&(s.co.re===serieDif&&!mesDif().length?null:s.co.re);
   const fin=s.co&&s.co.fin?s.co.fin(s):"";S=null;head();
-  show(`<h2 class="c">${s.co?s.co.i<0?"Série terminée !":s.co.t?"Texte terminé !":"Leçon terminée !":s.mode==="jour"?"Révision terminée !":"Entraînement terminé !"}</h2>
+  show(`<h2 class="c">${s.co?s.co.i<0||s.co.seul?"Série terminée !":s.co.t?"Texte terminé !":"Leçon terminée !":s.mode==="jour"?"Révision terminée !":"Entraînement terminé !"}</h2>
   <div class="stats" style="grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)">${s.mem?`<div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${ch}</b><span>en chantier</span></div>`:""}${s.co||s.tN||!s.mem?`<div><b>${s.co?s.pOk+"/"+s.pN:s.tOk+"/"+s.tN}</b><span>${s.co?"justes du premier coup":"tons justes"}</span></div>`:`<div><b>${s.rate.size}</b><span>à retravailler</span></div>`}</div>
   ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${won<=0&&ch?"Ce qui est en chantier deviendra un étage si tu t’en souviens un autre jour.":""}</p>${jalon()}`:""}${fin?`<p class="c"><b>${fin}</b></p>`:""}
   ${s.rate.size?`<p class="c">À revoir demain : ${[...s.rate].map(z=>`<span lang="zh-CN" style="font-size:24px">${z}</span> (${BY[z].fr})`).join(", ")}</p>`:""}
   ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, à revoir : ${aFaire(dm,dh)}.</p>`:""}${saveWarn()}
-  <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`,true);if(s.mem)tower.draw(st.fl,won>0);if(nl)on("#nl",()=>lessonPage(nl));
+  <div class="foot">${s.co&&s.co.pt?`<button class="alt" id="fi" type="button">Relire la fiche</button>`:""}${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`,true);if(s.mem)tower.draw(st.fl,won>0);if(nl)on("#nl",()=>lessonPage(nl));if(s.co&&s.co.pt)on("#fi",()=>fiche(s.co));
   on("#hm",s.back);if(re)on("#re",re);
 }
 addEventListener("keydown",e=>{if(keys&&!dq.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/TEXTAREA|INPUT/.test(e.target.tagName))keys(e)});
@@ -1871,23 +2209,10 @@ function choose(then){
 function lessons(){
   S=null;turn++;player.pause();head(true);
   const li=c=>`<button class="cours ${st.le.includes(c.i)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${c.n}</b><small>${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${st.le.includes(c.i)?", faite ✓":""}</small></span></button>`;
-  show(`<h2>Leçons et phrases</h2><p>Une petite règle, puis des phrases à comprendre, à compléter et à remettre dans l’ordre. À suivre dans l’ordre ou à piocher.</p><div>${CO.filter(c=>!c.t&&!c.e).map(li).join("")}</div>`,true);
+  show(`<h2>Toutes les leçons</h2><p>Chaque leçon explique quelques règles, pas à pas, avec des exemples et les erreurs à éviter. À suivre dans l’ordre ou à piocher.</p><div>${PARC.map(li).join("")}</div>`,true);
   on(".cours",e=>{const c=CO[e.dataset.i];c.t?readText(c):lessonPage(c)});
 }
-const zTag=s=>s.replace(/<b class="z">/g,'<b lang="zh-CN" style="font-size:1.2em">');
 function backTo(fn){document.getElementById("bk").onclick=()=>{revient=true;fn()}}
-function lessonPage(c){
-  turn++;player.pause();head(true);backTo(lessons);
-  const all=c.m.every(z=>inPool(BY[z]));
-  show(`<h2>${c.n}</h2><div class="rg">${c.r.map(r=>`<p>${zTag(r)}</p>`).join("")}</div>
-  <p class="warn" id="lw" hidden></p><h3>Les mots</h3><div>${c.m.map(z=>{const w=BY[z];return `<button class="w" type="button" data-z="${z}"><span class="z" lang="zh-CN">${z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span aria-hidden="true" style="width:26px">${HP}</span></button>`}).join("")}</div>
-  <button class="alt" id="pl" type="button">${!st.pool?"Réviser seulement ces mots":all?"Ces mots sont dans ta liste ✓":"Ajouter ces mots à ma liste"}</button>
-  <div class="foot"><button id="nx" type="button">${c.p.length?"Faire les exercices":"C’est compris"}</button></div>`,true);
-  
-  on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w){w.hidden=r==="ok";w.textContent="Le son ne se charge pas. Vérifie ta connexion internet."}});
-  on("#pl",e=>{if(!st.pool){st.pool=[...c.m];e.textContent="C’est fait : ta liste ne contient que ces mots ✓"}else{st.pool=[...new Set([...st.pool,...c.m])];e.textContent="Ces mots sont dans ta liste ✓"}st.pk=true;save()});
-  on("#nx",()=>{if(c.p.length)return launch("lec",[...c.p.map(p=>({k:"sens",p})),...mix(c.p).slice(0,3).map(p=>({k:"trou",p})),...mix(c.p).map(p=>({k:"phr",p}))],c);if(!st.le.includes(c.i))st.le.push(c.i);save();lessons()});
-}
 const CH10="零一二三四五六七八九";
 const valeur=z=>{const [a,b]=z.includes("十")?z.split("十"):["",z];return (z.includes("十")?(a?CH10.indexOf(a):1)*10:0)+(b?CH10.indexOf(b):0)};
 function infoMot(z){const m=analyse({t:[z]})[0];return {z,py:m.s.join(""),a:m.a,fr:BY[z]?BY[z].fr:NOMS[z]?"un nom propre":String(valeur(z))}}
@@ -2327,6 +2652,90 @@ function erreurs(l){
   on("[data-l]",e=>{const it=l[e.dataset.l];let k=0;(async()=>{for(const s of it.zh){if(k++)await new Promise(r=>setTimeout(r,500));if(await direTout(phx(s))<0)return}})()});
 }
 
+/* ---------- apprendre : le parcours guidé ----------
+   Chaque leçon est découpée en parties : = titre, > idée, + formule, * phrase découpée, ? pourquoi,
+   x faux|juste|raison|français, q question|réponses|raison, ! à toi */
+{let c,p;const ph=(z,fr)=>({t:z.split(" "),fr,pt:p});
+lignes("points").forEach(l=>{
+  const s=l.slice(2),a=s.split("|");
+  if(l[0]==="@"){c=CO.find(x=>x.n===s&&!x.t&&!x.e);c.pt=[];return}
+  if(l[0]==="="){p={n:s,id:"",f:"",ex:[],pq:[],er:[],q:[],toi:[]};c.pt.push(p);return}
+  if(l[0]===">")p.id=s;else if(l[0]==="+")p.f=s;else if(l[0]==="*")p.ex.push(ph(a[0],a[1]));else if(l[0]==="?")p.pq.push(s);
+  else if(l[0]==="x")p.er.push({non:ph(a[0],a[3]),oui:ph(a[1],a[3]),r:a[2]});else if(l[0]==="q")p.q.push({q:a[0],o:a[1].split(";"),r:a[2]});else p.toi.push(ph(a[0],a[1]));
+})}
+const PARC=CO.filter(c=>c.pt&&!c.ap);CO.filter(c=>c.ap).forEach(c=>PARC.splice(PARC.findIndex(x=>x.n===c.ap)+1,0,c));
+const prochaine=()=>PARC.find(c=>!st.le.includes(c.i));
+/* le sens d'un mot en un ou deux mots, pour le mot à mot */
+const GL=Object.fromEntries(`我 je|你 tu|他 il|她 elle|您 vous|我们 nous|是 être|不 ne pas|没 ne pas|吗 ?|呢 et… ?|的 de|很 très|了 (fait)|在 être à|也 aussi|都 tous|个 (mesure)|口 (bouche)|件 (mesure)|本 (mesure)|只 (mesure)|杯 tasse|有 avoir|没有 ne pas avoir|叫 s’appeler|什么 quoi|谁 qui|哪 quel|哪里 où|几 combien|多少 combien|岁 an|号 jour|点 heure|星期 semaine|时候 moment|这 ceci|那 cela|这个 celui-ci|那个 celui-là|这些 ces|块 yuan|去 aller|来 venir|回 rentrer|坐 s’asseoir|想 avoir envie|要 vouloir|会 savoir|能 pouvoir|可以 pouvoir|给 à|太 trop|怎么 comment|怎么样 comment ?|请 je t’en prie|贵姓 votre nom|喂 allô|人 personne|国 pays|好 bien|你好 bonjour|上 dessus|下 dessous|里 dedans|和 et|喜欢 aimer|爱 aimer|说 parler|看 regarder|做 faire|写 écrire|学习 étudier|工作 travailler|住 habiter|吃 manger|喝 boire|饭 repas|菜 plat|难 difficile|小 petit|大 grand|冷 froid|热 chaud|贵 cher|高兴 content|漂亮 joli|字 caractère|打电话 téléphoner|下雨 pleuvoir|现在 maintenant|先生 monsieur|天气 temps|两 deux|买 acheter|正在 en train de|女 femme|学生 étudiant|学 apprendre|新 nouveau`.split("|").map(x=>[x.slice(0,x.indexOf(" ")),x.slice(x.indexOf(" ")+1)]));
+const glose=(z,p,i)=>z==="在"&&/^(做|看|睡觉|吃|喝|说|写)$/.test(p.t[i+1]||"")?"en train de":GL[z]||(NOMS[z]?"(nom)":BY[z]?BY[z].fr.replace(/\(.*?\)/g,"").split(/[,;]/)[0].trim():String(valeur(z)));
+/* la phrase découpée, comme sur les fiches : caractère, pinyin, mot à mot */
+const deco=p=>`<div class="dec">${analyse(p).map((m,i)=>m.ponc?"":`<button type="button" data-w="${m.z}"><b lang="zh-CN">${m.z}</b><em lang="zh-Latn-pinyin">${m.s.join("")}</em><small>${glose(m.z,p,i)}</small></button>`).join("")}</div>`;
+const armDeco=()=>on(".dec button",e=>sayPh({t:[e.dataset.w]}));
+const zi=s=>s.replace(/ ([:;?!»%])/g,"\u00a0$1").replace(/« /g,"«\u00a0").replace(/[一-鿿]+/g,'<span class="zi" lang="zh-CN">$&</span>');
+const formule=f=>`<div class="fo">${f.split("   ").map(x=>`<p>${zi(x)}</p>`).join("")}</div>`;
+const hpPh=p=>phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:"";
+/* les caractères de la leçon qui ont un modèle de tracé */
+const aTracer=c=>{const l=[...new Set(c.m.join(""))].filter(z=>HL.some(h=>h.z===z));return l.length?`<h3>À tracer</h3><div class="trc">${l.map(z=>`<button class="alt" type="button" data-t="${z}" lang="zh-CN" aria-label="Tracer ${z}">${z}</button>`).join("")}</div>`:""};
+const ligneMot=z=>{const w=BY[z];return `<button class="w" type="button" data-z="${z}"><span class="z" lang="zh-CN">${z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span aria-hidden="true" style="width:26px">${HP}</span></button>`};
+/* --- les écrans de la leçon --- */
+function askRegle(it){
+  const p=it.pt;show(`<p class="mute c">${it.no}</p><h2 class="c">${zi(p.n)}</h2><div class="rg"><p>${zi(p.id)}</p>${formule(p.f)}</div>${go("Voir un exemple")}`,true);armNext();
+}
+function askDeco(it){
+  const p=it.p,me=S;
+  show(`<p class="ask">${p.t.length<2?"Écoute bien":"La phrase, mot à mot"}</p><div class="sheet">${deco(p)}<p class="fr" style="font-size:24px">${p.fr}</p>${hpPh(p)}</div>${p.pt?formule(p.pt.f):""}<p class="mute c">Écoute, puis répète à voix haute.</p>${go()}`,true);
+  on(".hp",()=>sayPh(p));if(!S.noAudio&&phSound(p))sayPh(p).then(r=>{if(r==="ko"&&S===me)S.noAudio=true});armDeco();armNext();
+}
+function askPq(it){show(`<p class="ask">Pourquoi ?</p><div class="rg">${it.pt.pq.map(t=>`<p>${zi(t)}</p>`).join("")}</div>${go("J’ai compris")}`,true);armNext()}
+/* une faute fréquente, ou une question sur la règle : on choisit, puis on explique pourquoi */
+function askRai(it){
+  const e=it.e,x=it.x,l=e?[e.oui,e.non]:x.o,o=mix(l);
+  show(`<p class="ask">${e?"Quelle phrase est juste ?":zi(x.q)}</p>${e?`<p class="fr" style="font-size:24px">${e.oui.fr}</p>`:""}<div class="opts">${o.map((y,i)=>`<button type="button" data-i="${i}">${e?`<span class="lz"><span class="oz" lang="zh-CN">${phZ(y)}</span>${phPy(y)}</span>`:zi(y)}</button>`).join("")}</div>`,true);
+  let f=false;const rep=i=>{
+    if(f)return;f=true;const ok=o[i]===l[0];if(!it.again){S.pN++;if(ok)S.pOk++;else S.q.splice(Math.min(3,S.q.length),0,{...it,again:true})}bar();
+    show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"Regarde bien"}</p><div class="sheet">${e?`<p class="non" lang="zh-CN">✗ <s>${phZ(e.non)}</s></p><p class="oui" lang="zh-CN">✓ ${phZ(e.oui)}</p>${phPy(e.oui)}<p>${e.oui.fr}</p>${hpPh(e.oui)}`:`<p class="c">${zi(x.q)}</p><p class="fr" style="font-size:24px">${zi(x.o[0])}</p>`}<p class="ast"><b>Pourquoi ?</b> ${zi(e?e.r:x.r)}</p></div>${go()}`,true);
+    live(ok?"Juste":"Faux");if(e){on(".hp",()=>sayPh(e.oui));if(!S.noAudio&&phSound(e.oui))sayPh(e.oui)}armNext()};
+  on(".opts button",b=>rep(+b.dataset.i));keys=k=>{const n=+k.key;if(n>=1&&n<=o.length)rep(n-1)};
+}
+function askEtape(c,n){
+  bar();show(`<p class="res ok">Partie ${n} terminée</p><p class="c">La suite : <b>${zi(c.pt[n].n)}</b></p><div class="foot"><button class="alt" id="pa" type="button">M’arrêter là</button><button id="nx" type="button">Continuer</button></div>`,true);on("#pa",quitter);armNext();
+}
+/* --- la leçon entière : les mots, la règle, les exemples, le pourquoi, les erreurs, puis « à toi » ---
+   On peut s'arrêter : la leçon reprend à la partie suivante. */
+function apprendre(c){
+  if(!st.seen&&!st.quiet)return lesson(()=>apprendre(c));
+  if(st.pool){st.pool=[...new Set([...st.pool,...c.m])];if(st.pool.length===W.length)st.pool=null}
+  const n=c.pt.length,d=Math.min(st.lp[c.i]||0,n),q=[],par=Math.ceil(c.m.length/n);
+  for(let k=d;k<n;k++){
+    const p=c.pt[k],mots=c.m.slice(k*par,(k+1)*par).map(z=>BY[z]);
+    for(let i=0;i<mots.length;i+=3){const g=mots.slice(i,i+3),nf=g.filter(w=>!st.w[w.z]);q.push(...nf.map(w=>({k:"neuf",w})),...mix(g).map(w=>nf.includes(w)?{k:"mot",w,first:true}:{k:"mot",w,free:st.w[w.z].d>day()}))}
+    q.push({k:"regle",pt:p,no:`Partie ${k+1} sur ${n}`},...p.ex.map(x=>({k:"deco",p:x})));
+    if(p.pq.length)q.push({k:"pq",pt:p});
+    q.push(...p.er.map(e=>({k:"rai",e})),...p.q.map(x=>({k:"rai",x})),...p.toi.map(x=>({k:"phr",p:x})),{k:"etape",i:c.i,n:k+1});
+  }
+  const l=mix(c.p);q.push(...l.slice(0,2).map(p=>({k:"sens",p})),...l.slice(2,4).map(p=>({k:"trou",p})));
+  if(!q.length)q.push(...c.pt.flatMap(p=>p.q).map(x=>({k:"rai",x})));
+  st.pk=true;save();launch("lec",q,c);
+}
+/* la fiche : toute la leçon sur une page, à relire */
+function fiche(c){
+  S=null;turn++;player.pause();head(true);backTo(()=>lessonPage(c));const l=[];
+  const ex=p=>{l.push(p);return `<div class="fx"><div>${deco(p)}<p>${p.fr}</p></div>${phSound(p)?`<button class="hp mini" type="button" data-p="${l.length-1}" aria-label="Écouter">${HP}</button>`:""}</div>`};
+  show(`<h2>Fiche : ${c.n}</h2>${c.pt.map((p,i)=>`<section class="fi"><h3>${i+1}. ${zi(p.n)}</h3><p>${zi(p.id)}</p>${formule(p.f)}${p.ex.map(ex).join("")}${p.pq.length?`<h4>Pourquoi ?</h4><ul>${p.pq.map(t=>`<li>${zi(t)}</li>`).join("")}</ul>`:""}${p.er.length?`<h4>Les erreurs à éviter</h4>${p.er.map(e=>`<div><p class="er" lang="zh-CN"><span class="non">✗ <s>${phZ(e.non)}</s></span><span class="oui">✓ ${phZ(e.oui)}</span></p><p class="ra">${zi(e.r)}</p></div>`).join("")}`:""}</section>`).join("")}
+  <h3>Les mots</h3><div>${c.m.map(ligneMot).join("")}</div>${aTracer(c)}`,true);on("[data-t]",e=>tracer(e.dataset.t,()=>fiche(c)));
+  on("[data-p]",e=>sayPh(l[e.dataset.p]));armDeco();on(".w",e=>play(BY[e.dataset.z]));
+}
+function lessonPage(c){
+  S=null;turn++;player.pause();head(true);backTo(lessons);
+  const n=c.pt.length,ok=st.le.includes(c.i),d=ok?0:st.lp[c.i]||0;
+  show(`<h2>${c.n}</h2><div class="rg"><p><b>Tu vas apprendre :</b></p>${c.pt.map((p,i)=>`<p class="et ${ok||i<d?"ok":""}"><i>${ok||i<d?"✓":i+1}</i><span>${zi(p.n)}</span></p>`).join("")}</div>
+  <div class="two"><button class="alt" id="fi" type="button">Lire la fiche</button><button class="alt" id="xo" type="button">Juste m’exercer</button></div>
+  <p class="warn" id="lw" hidden></p><h3>Les ${c.m.length} mots</h3><div>${c.m.map(ligneMot).join("")}</div>${aTracer(c)}
+  <div class="foot"><button id="nx" type="button">${ok?"Refaire la leçon":d?d<n?`Continuer : partie ${d+1} sur ${n}`:"Terminer la leçon":"Commencer la leçon"}</button></div>`,true);
+  on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w){w.hidden=r==="ok";w.textContent="Le son ne se charge pas. Vérifie ta connexion internet."}});
+  on("#fi",()=>fiche(c));on("#nx",()=>apprendre(c));on("[data-t]",e=>tracer(e.dataset.t,()=>lessonPage(c)));
+  on("#xo",()=>launch("lec",[...c.p.map(p=>({k:"sens",p})),...mix(c.p).slice(0,3).map(p=>({k:"trou",p})),...mix(c.p).map(p=>({k:"phr",p})),...(c.p.length?[]:mix(c.pt.flatMap(p=>p.q)).map(x=>({k:"rai",x})))],{...c,seul:true,back:()=>lessonPage(c)}));
+}
 /* ---------- les mots ---------- */
 function motsHub(){const n=known();hub("Les mots",`${n} mot${n>1?"s":""} appris sur ${mine().length}.`,[
   ...(n?[["复","Réviser mes mots","Lire, écouter, retrouver le caractère et les tons",()=>start("mots",motsHub)]]:[]),

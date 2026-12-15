@@ -10,7 +10,7 @@ Une aide pour réviser le mandarin, en français, pour grands débutants : les t
 - **Révision minutée** : on choisit 5, 10, 15, 20 ou 30 minutes, la page propose des questions jusqu’à la fin.
 - **Examen blanc du HSK 1** : 40 questions tirées au hasard, minutées et notées sur 200 comme le vrai, ou partie par partie avec correction.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.
-- **Leçons, mots et jeu des tons** : quatorze leçons, des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
+- **Leçons, mots et jeu des tons** : seize leçons guidées (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
 
 Les mots et les caractères reviennent après 1, 3, 7, 14, 30 puis 90 jours ; chaque étage de la tour est un mot ou un caractère dont on s’est souvenu un autre jour.
 

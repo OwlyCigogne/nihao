@@ -148,6 +148,7 @@ div.ln{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;cursor:aut
 .abt{display:flex;flex-direction:column;gap:12px}.abt h3{font-size:21px;margin-bottom:2px}.abt p{font-size:17px}
 html{scroll-padding-top:80px}
 header{position:sticky;top:0;z-index:5;background:var(--sky1);padding-bottom:6px}
+@media(min-width:900px){body:not(.vt) header{box-shadow:0 0 0 100vmax var(--sky1);clip-path:inset(0 -100vmax)}}
 body.vt header{position:static;background:none}
 header .rt{display:flex;align-items:center;gap:6px;padding-left:10px}header .rt svg{width:20px;height:20px}
 header .rt~h1{text-align:right;font-size:24px}

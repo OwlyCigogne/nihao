@@ -9,7 +9,7 @@ Une aide pour réviser le mandarin, en français, pour grands débutants : les t
 - **Écouter et répéter** : chaque phrase est lue, puis la page laisse le temps de la redire.
 - **Révision minutée** : on choisit 5, 10, 15, 20 ou 30 minutes, la page propose des questions jusqu’à la fin.
 - **La rue des jeux** (`rue/`) : la page d’où partent Nihao et les jeux.
-- **La maison de thé** (`the/`) : un jeu d’écoute en huit niveaux, où l’on sert les clients qui commandent en chinois.
+- **La maison de thé** (`the/`) : un jeu d’écoute en huit niveaux : quantités, changements d’avis, devinettes, monnaie à rendre, et un rythme qui accélère quand on réussit.
 - **Fiches à écrire** (dossier `fiches/`) : une fiche PDF A4 par leçon et un cahier complet, avec ordre des traits, cases, exercices et corrigé, refaites par `outils/fiches.sh`.
 - **Examen blanc du HSK 1** : 40 questions tirées au hasard, minutées et notées sur 200 comme le vrai, ou partie par partie avec correction.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.

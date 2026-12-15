@@ -44,8 +44,8 @@ main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:0 12px calc(12px + 
 .et{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .et button{padding:4px 2px 8px;min-height:80px;background:var(--paper);box-shadow:inset 0 -5px 0 #e0c998;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .et svg{width:44px;height:44px}.et span{font:500 17px/1.1 var(--zh)}.et small{position:absolute;right:4px;top:3px;font:400 14px/1 var(--fun);color:#7c3b34}
-.et.l button{min-height:68px}.et.l svg{width:36px;height:36px}.et.l span{font-size:16px}
-.go{font-size:24px;min-height:60px}@media(max-height:740px){.shop{min-height:176px}.cls{height:124px}.cl svg{height:108px}.ct{min-height:62px;padding-top:10px}.et button{min-height:70px}.et svg{width:38px;height:38px}.et.l button{min-height:60px}.et.l svg{width:30px;height:30px}.go{min-height:54px}}.bu .co{flex:none;display:grid;gap:6px}.bu .co button{width:84px;min-height:50px}.bu .co .ai{min-height:40px;font-size:16px;padding:0 4px 3px}#se{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2}.bu .z.lg{font-size:21px}.bu .z.lg+.p{font-size:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.et .ep svg{opacity:.22}.et .ep:after{content:"";position:absolute;left:14%;right:14%;top:50%;border-top:5px solid #b92c1b;transform:rotate(-28deg)}.et.l button{min-height:68px}.rq{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rq button{font:500 24px/1 var(--zh);min-height:54px}.et.l svg{width:36px;height:36px}.et.l span{font-size:16px}
+.go{font-size:24px;min-height:60px}@media(max-height:740px){.shop{min-height:176px}.cls{height:124px}.cl svg{height:108px}.ct{min-height:62px;padding-top:10px}.et button{min-height:70px}.et svg{width:38px;height:38px}.et.l{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}.et.l button{min-height:66px}.et.l svg{width:34px;height:34px}.go{min-height:54px}}.bu .co{flex:none;display:grid;gap:6px}.bu .co button{width:84px;min-height:50px}.bu .co .ai{min-height:40px;font-size:16px;padding:0 4px 3px}#se{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:2}.bu .z.lg{font-size:21px}.bu .z.lg+.p{font-size:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pg{background:var(--card);border:4px solid var(--line);border-radius:24px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
 .c{text-align:center}.mute{color:var(--mute);font-size:16px}h2{font-size:27px;line-height:1.15}
 .nv{display:grid;gap:8px}.nv button{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;text-align:left;background:var(--paper);box-shadow:inset 0 -5px 0 #e0c998;padding:8px 12px 12px;min-height:66px}.nv i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--pink);color:var(--paper);display:grid;place-items:center;font-size:20px}.nv small{display:block;font:400 15px/1.25 var(--txt)}.nv button.su1{background:var(--go);box-shadow:inset 0 -5px 0 var(--go2)}
@@ -103,7 +103,27 @@ const M=Object.fromEntries(`我|wǒ|wo3|je
 谢谢|xièxie|=|merci
 多少|duōshao|=|combien
 钱|qián|qian2|argent
-块|kuài|kuai4|yuan, la monnaie`.split("\n").map(l=>{const [z,py,a,fr]=l.split("|");return [z,{z,py,a:a==="="?[z]:a.split(" "),fr}]}));
+块|kuài|kuai4|yuan, la monnaie
+不对|búduì|bu2 dui4|non, ce n’est pas ça
+我们|wǒmen|=|nous
+人|rén|ren2|personne
+妈妈|māma|=|maman
+爸爸|bàba|=|papa
+朋友|péngyou|=|ami
+都|dōu|dou1|tous, chacun
+不|bù|bu4|ne pas
+她|tā|ta1|elle
+他|tā|ta1|il
+很|hěn|hen3|très
+的|de|=|celui, celle (热的 : un chaud)
+也|yě|ye3|aussi, non plus
+水果|shuǐguǒ|=|fruit
+给|gěi|gei3|donner
+你|nǐ|ni3|tu, toi
+有|yǒu|you3|avoir, il y a
+没有|méiyǒu|=|ne pas avoir
+吗|ma|=|est-ce que… ?
+那|nà|na4|alors`.split("\n").map(l=>{const [z,py,a,fr]=l.split("|");return [z,{z,py,a:a==="="?[z]:a.split(" "),fr}]}));
 const CH={一:["yī","yi1"],二:["èr","er4"],三:["sān","san1"],四:["sì","si4"],五:["wǔ","wu3"],六:["liù","liu4"],七:["qī","qi1"],八:["bā","ba1"],九:["jiǔ","jiu3"],十:["shí","shi2"]};
 const PO={"，":", ","。":".","？":" ?"};
 const ton3=z=>M[z]&&/[ǎěǐǒǔ]/.test(M[z].py.replace(/^([^aeiouāáǎàēéěèīíǐìōóǒòūúǔù]*[aeiouāáǎàēéěèīíǐìōóǒòūúǔù]+).*/,"$1"));
@@ -139,10 +159,10 @@ function colle(t){
   return colles.get(k);
 }
 /* rend "ok", ou "ko" si rien ne peut être joué */
-async function dire(t){
+async function dire(t,vite=1){
   const me=++turn;player.pause();const v=zhVoice();
-  if(v){const u=new SpeechSynthesisUtterance(zh(t));u.voice=v;u.lang=v.lang;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);return "ok"}
-  try{const u=await colle(t);if(me!==turn)return "ok";player.src=u;await player.play();return "ok"}catch(e){return me!==turn||e.name==="AbortError"?"ok":"ko"}
+  if(v){const u=new SpeechSynthesisUtterance(zh(t));u.voice=v;u.lang=v.lang;u.rate=.85*vite;speechSynthesis.cancel();speechSynthesis.speak(u);return "ok"}
+  try{const u=await colle(t);if(me!==turn)return "ok";player.src=u;player.playbackRate=vite;await player.play();return "ok"}catch(e){return me!==turn||e.name==="AbortError"?"ok":"ko"}
 }
 const silence=()=>{turn++;player.pause();window.speechSynthesis&&speechSynthesis.cancel()};
 
@@ -166,27 +186,53 @@ const motsDe=x=>[...(x.n?[NB[x.n],C[x.k].m]:[]),...(x.t?[x.t]:[]),x.k];
 const frDe=x=>{const c=C[x.k],a=x.t?" "+(x.t==="热"?(c.f?"chaude":"chaud"):(c.f?"froide":"froid")):"";return x.n>1?`${FN[x.n]} ${c.pl}${a?c.f?a:a+"s":""}`:(x.n?c.un:c.du)+a};
 const nom=(k,t)=>`${M[k].fr}${t?t==="热"?" chaud":" froid":""}`;
 
-/* ---------- les niveaux ---------- */
-const B=["茶","咖啡","水","牛奶"],E=["米饭","包子","饺子","鸡蛋","苹果","面包"],EN=E.slice(1),q=()=>rnd([1,2,2,3,3,4,5]),une=(k,n,t)=>({k,n:k==="米饭"?0:n||0,t});
-const deux=(a,b,n)=>{const l=mix([a,b]);return l.map(k=>une(k,n?q():0))};
-const simple=x=>({it:[x],t:["我","要",...motsDe(x),"。"],fr:`Je voudrais ${frDe(x)}.`});
-const envie=k=>({it:[une(k)],t:["我","想",C[k].b?"喝":"吃",k,"。"],fr:`J’ai envie de ${C[k].b?"boire":"manger"} ${C[k].du}.`});
-const couple=l=>rnd([0,1])?{it:l,t:["我","要",...motsDe(l[0]),"和",...motsDe(l[1]),"。"],fr:`Je voudrais ${frDe(l[0])} et ${frDe(l[1])}.`}:{it:l,t:["我","要",...motsDe(l[0]),"，","还","要",...motsDe(l[1]),"。"],fr:`Je voudrais ${frDe(l[0])}, et aussi ${frDe(l[1])}.`};
-const change=(a,b)=>rnd([0,1])?{it:[b],t:["我","不要",a.k,"，","我","要",...motsDe(b),"。"],fr:`Je ne veux pas ${sansDe(a.k)}, je voudrais ${frDe(b)}.`}:{it:[b],t:["我","要",...motsDe(a),"。","对不起","，","不要",a.k,"，","要",...motsDe(b),"。"],fr:`Je voudrais ${frDe(a)}. Pardon, pas ${sansDe(a.k)}, ${frDe(b)}.`};
-const sansDe=k=>({茶:"de thé",咖啡:"de café",水:"d’eau",牛奶:"de lait",米饭:"de riz",包子:"de petit pain farci",饺子:"de raviolis",鸡蛋:"d’œuf",苹果:"de pomme",面包:"de pain"})[k];
-const R8=[...B,"包子","饺子","鸡蛋","苹果"],paire=l=>mix(l).slice(0,2);
+/* ---------- les niveaux ----------
+   Une commande = {it: ce qu'il faut servir, t: la phrase, fr: sa traduction}.
+   Un élément à servir = {k, n, t} ; ou {any: [plusieurs choix possibles], n, t} pour les devinettes. */
+const B=["茶","咖啡","水","牛奶"],E=["米饭","包子","饺子","鸡蛋","苹果","面包"],de=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),paire=(l,n=2)=>mix(l).slice(0,n);
+const F4=["包子","鸡蛋","苹果","面包"],SH=[...B.flatMap(k=>[k+"热",k+"冷"]),...F4];
+const une=(k,n,t)=>({k,n:k==="米饭"?0:n,t}),froid=()=>rnd(["热","冷"]);
+const sansDe=k=>({茶:"de thé",咖啡:"de café",水:"d’eau",牛奶:"de lait",米饭:"de riz",包子:"de petits pains farcis",饺子:"de raviolis",鸡蛋:"d’œufs",苹果:"de pommes",面包:"de pain"})[k];
+const liste=l=>l.flatMap((x,i)=>[...(i?[i===l.length-1?"和":"，"]:[]),...motsDe(x)]),listeFr=l=>l.map(frDe).join(", ").replace(/, ([^,]*)$/," et $1");
+const simple=l=>({it:l,t:["我","要",...liste(l),"。"],fr:`Je voudrais ${listeFr(l)}.`});
+const aussi=(a,b)=>({it:[a,b],t:["我","要",...motsDe(a),"，","还","要",...motsDe(b),"。"],fr:`Je voudrais ${frDe(a)}, et aussi ${frDe(b)}.`});
+const temp=(a,b)=>{const k=rnd(B);return rnd([0,1,2])?[une(k,de(a,b),"热"),une(k,de(a,b),"冷")]:paire(B).map(x=>une(x,de(a,b),froid()))};
+/* on change d'avis : sur la quantité, ou sur une des deux choses */
+const hesite=(e,f)=>{const mk=k=>une(k,de(1,5),f&&C[k].b?froid():undefined),[a,b,c]=paire(e,3).map(mk);
+  if(a.n&&rnd([0,1])){const n=rnd([1,2,3,4,5].filter(x=>x!==a.n)),a2={...a,n},avec=rnd([0,1]);return {it:avec?[a2,b]:[a2],t:["我","要",...motsDe(a),...(avec?["，","还","要",...motsDe(b)]:[]),"。","不对","，",...(avec?[]:["要"]),...motsDe(a2),"。"],fr:`Je voudrais ${frDe(a)}${avec?`, et aussi ${frDe(b)}`:""}. Non, ${frDe(a2)}.`}}
+  return {it:[a,c],t:["我","要",...motsDe(a),"和",...motsDe(b),"。","对不起","，","不要",b.k,"，","要",...motsDe(c),"。"],fr:`Je voudrais ${frDe(a)} et ${frDe(b)}. Pardon, pas ${sansDe(b.k)}, ${frDe(c)}.`}};
+/* toute une famille commande : il faut compter */
+const QUI=[["妈妈","ma mère","elle","她"],["爸爸","mon père","il","他"],["朋友","mon ami","il","他"]];
+const famille=e=>{const l=e.filter(k=>k!=="米饭"),[a,b,c]=paire(l,3),q=rnd(QUI),n=de(1,2),dr=paire(B);
+  return rnd([
+   ()=>{const x=une(a,n);return {it:[une(a,n*2)],t:["我","和","我",q[0],"都","要",...motsDe(x),"。"],fr:`Moi et ${q[1]}, nous voulons chacun ${frDe(x)}. (${n*2} en tout)`}},
+   ()=>{const p=de(3,4),x=une(a,n>1&&p<4?2:1);return {it:[une(a,x.n*p)],t:["我们",NB[p],"个","人","都","要",...motsDe(x),"。"],fr:`Nous sommes ${FN[p]}, et chacun veut ${frDe(x)}. (${x.n*p} en tout)`}},
+   ()=>{const x=une(a,de(1,3)),y=une(b,de(1,3));return {it:[x,y],t:["我","要",...motsDe(x),"，","我",q[0],"要",...motsDe(y),"。"],fr:`Je voudrais ${frDe(x)}, et ${q[1]} voudrait ${frDe(y)}.`}},
+   ()=>{const x=une(dr[0],de(1,3)),y=une(dr[1],de(1,2));return {it:[x,y],t:["我","要",...motsDe(x),"。","我",q[0],"不","喝",dr[0],"，",q[3],"要",...motsDe(y),"。"],fr:`Je voudrais ${frDe(x)}. ${q[1][0].toUpperCase()+q[1].slice(1)} ne boit pas ${sansDe(dr[0])}, ${q[2]} veut ${frDe(y)}.`}}])()};
+/* le client ne dit pas ce qu'il veut : il faut deviner */
+const devine=()=>{const t=froid(),n=de(1,4),[a,b]=paire(B),reste=l=>B.filter(k=>!l.includes(k)),m=n>1?`${FN[n]} boissons ${t==="热"?"chaudes":"froides"}`:`une boisson ${t==="热"?"chaude":"froide"}`,q=[NB[n],"杯",t,"的"];
+  return rnd([
+   ()=>({it:[{any:B,n,t}],t:["我","很",t==="热"?"冷":"热","，","要",...q,"。"],fr:`J’ai ${t==="热"?"froid":"chaud"}, je voudrais ${m}. (au choix)`}),
+   ()=>({it:[{any:reste([a]),n,t}],t:["我","要",...q,"，","不要",a,"。"],fr:`Je voudrais ${m}, mais pas ${sansDe(a)}.`}),
+   ()=>({it:[{any:reste([a,b]),n,t}],t:["我","不","喝",a,"，","也","不","喝",b,"。","我","要",...q,"。"],fr:`Je ne bois pas ${sansDe(a)}, ni ${sansDe(b)}. Je voudrais ${m}.`}),
+   ()=>({it:[une("苹果",n)],t:["我","要",NB[n],"个","水果","。"],fr:`Je voudrais ${FN[n]} fruit${n>1?"s":""}. (il n’y a que des pommes)`})])()};
+/* « vous avez du lait ? » : on regarde l'étagère, puis le client commande */
+const demande=(e,out)=>{const la=e.filter(k=>!out.includes(k)),oui=rnd([0,1]),k=oui?rnd(la):rnd(out),[a,b]=paire(la.filter(x=>x!==k));
+  const it=oui?[une(k,de(1,4)),une(a,de(1,3))]:[une(a,de(1,4)),une(b,de(1,3))],o=simple(it);
+  return {...o,t:oui?o.t:["那",...o.t],fr:oui?o.fr:"Alors "+o.fr[0].toLowerCase()+o.fr.slice(1),ask:{k,oui:!!oui,t:["有",k,"吗","？"],fr:`Vous avez ${C[k].du.replace("un œuf","des œufs").replace("une pomme","des pommes")} ?`}}};
+const T10=[...B,...E];
 const NV=[
- {n:"Les boissons",s:"Du thé, du café, de l’eau",m:["我","要",...B],e:B,nb:8,cl:1,p:40,g:()=>simple(une(rnd(B)))},
- {n:"Une petite faim",s:"Boire ou manger",m:["想","喝","吃","米饭","包子","饺子","苹果"],e:[...B,"米饭","包子","饺子","苹果"],nb:8,cl:1,p:38,g:e=>envie(rnd(e))},
- {n:"Un, deux, trois",s:"Combien de tasses, combien de pommes",m:["一","两","三","四","五","杯","个","鸡蛋"],e:R8,nb:9,cl:2,p:55,g:e=>simple(une(rnd(e),q()))},
- {n:"Et avec ça ?",s:"Deux choses à la fois",m:["和","还","面包"],e:[...B,"米饭","包子","苹果","面包"],nb:9,cl:2,p:65,g:e=>couple(deux(...paire(e),1))},
- {n:"Chaud ou froid",s:"Une tasse de thé chaud",m:["热","冷"],e:B.flatMap(k=>[k+"热",k+"冷"]),nb:9,cl:2,p:55,g:()=>simple(une(rnd(B),rnd([0,1,2,3]),rnd(["热","冷"])))},
- {n:"Finalement, non",s:"Les clients changent d’avis",m:["不要","对不起"],e:R8,nb:9,cl:2,p:65,g:e=>{const [a,b]=paire(e),n=rnd([0,1,2,3]);return change(une(a,n),une(b,n))}},
- {n:"L’addition",s:"Annoncer le prix en yuans",m:["多少","钱","块"],e:R8,nb:8,cl:2,p:75,prix:1,g:e=>rnd([0,1])?simple(une(rnd(e),q())):couple(deux(...paire(e),1))},
- {n:"Le grand service",s:"Tout à la fois, sans fin",m:[],e:["茶热","茶冷","水热","水冷","咖啡","牛奶",...E],nb:999,cl:3,p:80,g:e=>{const k=()=>{const x=rnd([...B,...E]);return une(x,q(),x==="茶"||x==="水"?rnd(["热","冷"]):undefined)},a=k();let b=k();while(b.k===a.k)b=k();return rnd([()=>simple(a),()=>couple([a,b]),()=>couple([a,b]),()=>change(a,b),()=>envie(a.k)])()}}];
+ {n:"Le coup de feu",s:"Deux clients, deux choses, des quantités",m:["我","要","和","还","一","两","三","四","五","杯","个",...T10],e:T10,nb:10,cl:2,p:34,g:e=>{const l=paire(e).map(k=>une(k,de(1,5)));return rnd([()=>simple(l.slice(0,1)),()=>simple(l),()=>aussi(...l)])()}},
+ {n:"Chaud et froid",s:"Trois commandes dans une phrase",m:["热","冷"],e:SH,nb:10,cl:2,p:36,g:()=>{const l=temp(1,4);return rnd([()=>simple(l),()=>simple([...l,une(rnd(F4),de(1,5))]),()=>aussi(...l)])()}},
+ {n:"Les hésitants",s:"Ils changent d’avis en pleine phrase",m:["不要","对不起","不对"],e:T10,nb:10,cl:2,p:40,g:e=>hesite(e)},
+ {n:"En famille",s:"Qui veut quoi ? Il faut compter",m:["我们","人","妈妈","爸爸","朋友","都","不","喝","她","他"],e:T10,nb:10,cl:2,p:40,g:famille},
+ {n:"Devine !",s:"Le client ne dit pas tout",m:["很","的","也","水果"],e:SH,nb:10,cl:2,p:40,g:devine},
+ {n:"La monnaie",s:"Calculer le prix, puis rendre la monnaie",m:["多少","钱","块","给","你"],e:T10,nb:8,cl:2,p:60,prix:1,g:e=>simple(paire(e.filter(k=>k!=="米饭"),rnd([1,2,2])).map(k=>une(k,de(1,3))))},
+ {n:"Il n’y en a plus",s:"Répondre avant de servir",m:["有","没有","吗","那"],e:T10,nb:10,cl:2,p:44,stock:3,g:(e,out)=>demande(e.filter(k=>k!=="米饭"),out)},
+ {n:"Le grand service",s:"Tout à la fois, sans fin",m:[],e:SH,nb:999,cl:3,p:50,g:e=>rnd([()=>{const l=temp(1,4);return simple([...l,une(rnd(F4),de(1,5))])},()=>hesite([...B,...F4],1),()=>famille([...B,...F4]),devine])()}];
 
 /* ---------- la mémoire ---------- */
-const KEY="maison-the-v1";let sv={v:1,et:{},rec:0,calme:false};
+const KEY="maison-the-v2";let sv={v:1,et:{},rec:0,calme:false};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1){NV.forEach((_,i)=>{const n=Math.floor(+(o.et||{})[i]);if(n>=1&&n<=3)sv.et[i]=n});sv.rec=Math.max(0,Math.floor(+o.rec)||0);sv.calme=!!o.calme}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
 const reussis=()=>Object.keys(sv.et).length,etoiles=n=>"★".repeat(n)+(n<3?`<u>${"★".repeat(3-n)}</u>`:"");
@@ -230,10 +276,10 @@ function menu(){
 }
 function intro(i){
   silence();G=null;aller("intro");const v=NV[i];entete('<button type="button" id="rt">‹ Retour</button><h1></h1>');$("#rt").onclick=()=>history.back();
-  const ex=i===7?null:v.g(v.e);
+  const ex=i===7?null:v.g(v.e,["水","包子","面包"]);
   app.innerHTML=`<div class="pg"><h2>${i+1}. ${v.n}</h2>${v.m.length?`<p>Touche les mots pour les entendre.</p><div class="mo">${v.m.map(z=>`<button type="button" data-z="${z}">${C[z]?img(z):"<span></span>"}<b lang="zh-CN">${z}</b><span><em>${M[z].py}</em><small>${M[z].fr}</small></span>${HP.replace("<svg",'<svg class="hp"')}</button>`).join("")}</div>`:"<p>Il n’y a plus de mots nouveaux. Jusqu’à trois clients attendent en même temps, et ils sont de plus en plus pressés. Au troisième client déçu, la boutique ferme.</p>"}
-  ${v.prix?"<p>Quand un client est servi, il demande <span lang='zh-CN'>多少钱？</span> et tu lui annonces le prix.</p>":""}${i===4?"<p class='mute'>Pour une boisson glacée, tu entendras aussi souvent 冰 bīng en Chine.</p>":""}
-  ${ex?`<p>Un client dira par exemple :</p>${carte(ex,0)}`:""}</div><button class="go" id="ou" type="button">Ouvrir la boutique</button>`;
+  ${v.prix?"<p>Une fois servi, le client demande <span lang='zh-CN'>多少钱？</span> Tu calcules le prix avec les étiquettes, puis tu écoutes combien il te donne et tu rends la monnaie.</p>":""}${v.stock?"<p>Le client demande d’abord si tu as un produit. Regarde l’étagère : ce qui est barré est épuisé.</p>":""}${i===1?"<p class='mute'>Pour une boisson glacée, tu entendras aussi souvent 冰 bīng en Chine.</p>":""}
+  ${i===0?"<p>La phrase n’est pas écrite : tout se joue à l’oreille. Plus tu réussis à la suite, plus les clients parlent vite et gagnent en impatience, et plus tu gagnes de pièces.</p>":""}${ex?`<p>Un client dira par exemple :</p>${carte(ex,0)}`:""}</div><button class="go" id="ou" type="button">Ouvrir la boutique</button>`;
   on("[data-z]",e=>dire([e.dataset.z]));on("[data-p]",()=>dire(ex.t));$("#ou").onclick=()=>jouer(i);
 }
 const carte=(o,i)=>`<div class="ph"><div><p class="z" lang="zh-CN">${zh(o.t)}</p><p class="p" lang="zh-Latn-pinyin">${py(o.t)}</p><p>${o.fr}</p></div><button type="button" data-p="${i}" aria-label="Écouter">${HP}</button></div>`;
@@ -241,15 +287,15 @@ const carte=(o,i)=>`<div class="ph"><div><p class="z" lang="zh-CN">${zh(o.t)}</p
 /* ---------- le jeu ---------- */
 function jouer(i){
   const v=NV[i];aller("jeu");
-  G={i,v,reste:v.nb,cl:[],sel:null,pl:{},or:0,max:0,notes:[],rates:[],att:0,arret:false,total:0,tristes:0,der:""};
+  G={i,v,reste:v.nb,cl:[],sel:null,pl:{},or:0,max:0,notes:[],rates:[],att:0,ry:1,se:0,pts:0,out:v.stock?paire(v.e.filter(k=>k!=="米饭"),v.stock):[],arret:false,total:0,tristes:0,der:""};
   entete(`<button type="button" id="rt" aria-label="Fermer la boutique">✕</button><div class="su" id="su"></div><div class="or">${PIECE}<span id="or">0</span></div>`);$("#rt").onclick=demander;
   app.innerHTML=`<div class="shop">${salle()}<div class="cls" id="cls"></div><div class="ct" id="ct"></div></div><div class="bu" id="bu"></div><div id="zo" style="display:grid;gap:10px"></div>`;
   etagere();venir();suivi();
 }
 const suivi=()=>{$("#or").textContent=G.or;$("#su").innerHTML=G.i===7?[0,1,2].map(k=>`<i class="${k<G.tristes?"r":""}"></i>`).join("")+`<b class="fun" style="margin-left:8px">${G.notes.filter(x=>x!=="r").length}</b>`:Array.from({length:G.v.nb},(_,k)=>`<i class="${G.notes[k]||""}"></i>`).join("")};
 function etagere(){
-  const e=G.v.e;$("#zo").innerHTML=`<div class="et ${e.length>8?"l":""}">${e.map(x=>{const t=/[热冷]$/.test(x)?x.slice(-1):"",k=t?x.slice(0,-1):x;return `<button type="button" data-k="${x}" aria-label="${nom(k,t)}">${img(k,t)}<span lang="zh-CN">${t}${k}</span>${G.v.prix?`<small>${C[k].px} ¥</small>`:""}</button>`}).join("")}</div><button class="go" id="se" type="button">Servir</button>`;
-  on("[data-k]",b=>{if(G.arret)return;const k=b.dataset.k;if((G.pl[k]||0)<9)G.pl[k]=(G.pl[k]||0)+1;plateau()});$("#se").onclick=servir;plateau();
+  const e=G.v.e;$("#zo").innerHTML=`<div class="et ${e.length>8?"l":""}" style="--n:${e.length/2}">${e.map(x=>{const t=/[热冷]$/.test(x)?x.slice(-1):"",k=t?x.slice(0,-1):x;return `<button type="button" data-k="${x}" aria-label="${nom(k,t)}${G.out.includes(k)?", épuisé":""}" class="${G.out.includes(k)?"ep":""}">${img(k,t)}${G.v.prix?`<small>${C[k].px} ¥</small>`:""}</button>`}).join("")}</div><button class="go" id="se" type="button">Servir</button>`;
+  on("[data-k]",b=>{if(G.arret)return;const k=b.dataset.k;if(G.out.includes(k))return;if((G.pl[k]||0)<12)G.pl[k]=(G.pl[k]||0)+1;plateau()});$("#se").onclick=servir;plateau();
 }
 function plateau(){
   const l=Object.keys(G.pl);$("#ct").innerHTML=l.length?l.map(x=>{const t=/[热冷]$/.test(x)?x.slice(-1):"",k=t?x.slice(0,-1):x;return `<button type="button" data-o="${x}" aria-label="Enlever : ${nom(k,t)}, ${G.pl[x]} sur le comptoir">${img(k,t)}${G.pl[x]>1?`<b>${G.pl[x]}</b>`:""}</button>`}).join(""):"<p>Pose la commande ici</p>";
@@ -257,71 +303,87 @@ function plateau(){
 }
 function venir(){ // un nouveau client
   if(!G.reste||G.cl.length>=G.v.cl)return;
-  let o,n=0;do{o=G.v.g(G.v.e)}while(zh(o.t)===G.der&&n++<9);G.der=zh(o.t);G.reste--;G.total++;
-  const pris=G.cl.map(c=>c.g),p=G.i===7?Math.max(28,G.v.p*.97**G.total):G.v.p;
-  const c={o,g:rnd(GENS.map((_,k)=>k).filter(k=>!pris.includes(k)&&k!==G.dg)),s:Math.floor(Math.random()*4),p,p0:p,err:0,aide:G.i<7&&G.total<3?1:0,cout:0,hu:""};G.dg=c.g;
-  G.cl.push(c);G.att=7;clients();if(!G.sel)choisir(c);
+  let o,n=0;do{o=G.v.g(G.v.e,G.out)}while(zh(o.t)===G.der&&n++<9);G.der=zh(o.t);G.reste--;G.total++;
+  const pris=G.cl.map(c=>c.g),p=G.i===7?Math.max(24,G.v.p*.98**G.total):G.v.p;
+  const c={o,g:rnd(GENS.map((_,k)=>k).filter(k=>!pris.includes(k)&&k!==G.dg)),s:Math.floor(Math.random()*4),p,p0:p,err:0,aide:0,ask:o.ask,cout:0,hu:""};G.dg=c.g;
+  G.cl.push(c);G.att=G.i===7?6:4;clients();if(!G.sel)choisir(c);
 }
 function clients(){
   $("#cls").innerHTML="";G.cl.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="cl"+(c===G.sel?" sel":"")+(c.part?" go":"");b.setAttribute("aria-label",c===G.sel?"Client qui commande":"Client qui attend");b.innerHTML=(sv.calme?"":'<div class="pa"><i></i></div>')+tete(c);if(c.la)b.style.animation=c.part?"":"none";c.la=true;b.onclick=()=>{if(!G.arret)choisir(c)};c.el=b;$("#cls").append(b)});jauges();
 }
 const jauges=()=>{if(!sv.calme)G.cl.forEach(c=>{const r=Math.max(0,c.p/c.p0),p=c.el.firstChild;p.className="pa"+(r<.25?" ba":r<.55?" mi":"");p.firstChild.style.width=r*100+"%"})};
 function choisir(c){if(!c)return;G.sel=c;G.cl.forEach(x=>x.el.classList.toggle("sel",x===c));bulle();parler(c)}
-async function parler(c){const g=G,r=await dire(c.o.t);if(r==="ko"&&G===g&&c.aide<1){c.aide=1;if(G.sel===c&&!G.arret)bulle()}} // pas de son : on montre la phrase, sans pénalité
+const dit=c=>c.ask||c.o;
+async function parler(c,re){const g=G;if(re&&c.ouie)c.p-=3;c.ouie=true;const r=await dire(dit(c).t,re?1:G.ry);if(r==="ko"&&G===g&&c.aide<1){c.aide=1;if(G.sel===c&&!G.arret)bulle()}} // pas de son : on montre la phrase, sans pénalité
 function bulle(){
-  const c=G.sel,b=$("#bu");if(!c){b.className="bu";b.innerHTML='<div class="c">Un client arrive…</div>';return}
+  const c=G.sel,b=$("#bu");if(!c){b.className="bu";b.innerHTML='<div class="c">Un client arrive…</div>';demandeUI();return}
   b.className="bu"+(c.err?" ko":"");
-  b.innerHTML=`<div class="co"><button type="button" id="re" aria-label="Réécouter">${HP}</button>${c.aide<2?`<button type="button" class="ai" id="ai">${c.aide?"Français":"Lire"}</button>`:""}</div><div>${c.err?"<p class='f'><b>Pas ça ! Réécoute :</b></p>":""}${c.aide?`<p class="z${c.o.t.length>8?" lg":""}" lang="zh-CN">${zh(c.o.t)}</p><p class="p" lang="zh-Latn-pinyin">${py(c.o.t)}</p>${c.aide>1?`<p class="f">${c.o.fr}</p>`:""}`:'<p class="d" aria-label="Phrase cachée">•••</p>'}</div>`;
-  $("#re").onclick=()=>parler(c);if(c.aide<2)$("#ai").onclick=()=>{c.aide++;c.cout=c.aide;bulle()};
+  b.innerHTML=`<div class="co"><button type="button" id="re" aria-label="Réécouter">${HP}</button>${c.aide<2?`<button type="button" class="ai" id="ai">${c.aide?"Français":"Lire"}</button>`:""}</div><div>${c.err?"<p class='f'><b>Pas ça ! Réécoute :</b></p>":c.faux?"<p class='f'>Regarde bien l’étagère !</p>":""}${c.aide?`<p class="z${dit(c).t.length>8?" lg":""}" lang="zh-CN">${zh(dit(c).t)}</p><p class="p" lang="zh-Latn-pinyin">${py(dit(c).t)}</p>${c.aide>1?`<p class="f">${dit(c).fr}</p>`:""}`:'<p class="d" aria-label="Phrase cachée">•••</p>'}</div>`;
+  $("#re").onclick=()=>parler(c,true);demandeUI(c);if(c.aide<2)$("#ai").onclick=()=>{c.aide++;c.cout=c.aide;bulle()};
+}
+/* le client demande si on a un produit : 有 ou 没有 */
+function demandeUI(c){
+  const z=$("#rq");if(z)z.remove();if(!c||!c.ask)return;
+  $("#bu").insertAdjacentHTML("afterend",'<div class="rq" id="rq"><button type="button" data-r="1" lang="zh-CN">有</button><button type="button" data-r="0" lang="zh-CN">没有</button></div>');
+  on("#rq [data-r]",b=>{if(G.arret||G.sel!==c)return;const ok=(b.dataset.r==="1")===c.ask.oui;if(!ok){c.cout=Math.max(c.cout,1);G.se=0;G.rates.push(c.ask);live("Non : regarde l’étagère.")}else live("Juste");c.faux=!ok;c.ask=null;c.aide=0;c.ouie=false;bulle();parler(c)});
+}
+/* l'étagère change un peu après chaque client, sans toucher à ce qui est déjà commandé */
+function stock(){
+  if(!G.v.stock)return;const pris=new Set(G.cl.flatMap(c=>[...c.o.it.map(x=>x.k),...(c.ask?[c.ask.k]:[])])),sort=G.out.filter(k=>!pris.has(k)),entre=G.v.e.filter(k=>k!=="米饭"&&!pris.has(k)&&!G.out.includes(k));
+  if(sort.length&&entre.length){G.out=G.out.filter(k=>k!==sort[0]);G.out.push(rnd(entre));const p=G.pl;etagere();G.pl=p;plateau()}
 }
 /* le comptoir correspond-il à la commande ? sans nombre précisé, une quantité quelconque convient */
 function juste(it,pl){
   const p=Object.entries(pl).map(([x,n])=>/[热冷]$/.test(x)?{k:x.slice(0,-1),t:x.slice(-1),n}:{k:x,t:"",n});
-  return p.every(x=>it.some(w=>w.k===x.k&&(!w.t||!x.t||w.t===x.t)))&&it.every(w=>{const n=p.filter(x=>x.k===w.k).reduce((s,x)=>s+x.n,0);return w.n?n===w.n:n>0});
+  const va=(w,x)=>(w.any?w.any.includes(x.k):w.k===x.k)&&(!w.t||!x.t||w.t===x.t);
+  return p.every(x=>it.some(w=>va(w,x)))&&it.every(w=>{const n=p.filter(x=>va(w,x)).reduce((s,x)=>s+x.n,0);return w.n?n===w.n:n>0});
 }
 function servir(){
-  const c=G.sel;if(G.arret||!c)return;
+  const c=G.sel;if(G.arret||!c)return;if(c.ask){$("#ct").innerHTML="<p><b>Réponds d’abord au client.</b></p>";return}
   if(!Object.keys(G.pl).length){$("#ct").innerHTML="<p><b>Touche d’abord les plats pour les poser ici.</b></p>";return}
   if(juste(c.o.it,G.pl)){if(G.v.prix)addition(c);else merci(c);return}
-  c.err++;c.hu="ko";G.pl={};plateau();clients();
+  c.err++;c.hu="ko";G.pl={};G.se=0;G.ry=Math.max(.95,G.ry-.1);plateau();clients();
   if(c.err>1)return decu(c,"Ce n’était pas ça…");
-  c.aide=Math.max(1,c.aide);bulle();parler(c);live("Ce n’est pas la bonne commande.");
+  bulle();parler(c,true);live("Ce n’est pas la bonne commande.");
 }
 const live=t=>{$("#live").textContent=t};
 const enChiffres=n=>{const d=Math.floor(n/10),u=n%10,N=" 一二三四五六七八九";return n===2?["两"]:[(d?(d>1?N[d]:"")+"十":"")+(u?N[u]:"")]};
 function addition(c){
-  G.arret=true;c.hu="ok";clients();silence();
-  const l=Object.entries(G.pl).flatMap(([x,n])=>Array(n).fill(C[x.replace(/[热冷]$/,"")].px)),T=l.reduce((a,b)=>a+b,0),f=new Set([T]),u=T%10,d=Math.floor(T/10);
-  [u*10+d,T+10,T-10,T+1,T-1,T+2].forEach(x=>{if(f.size<3&&x>0&&x<100)f.add(x)});
-  const phr=n=>[...enChiffres(n),"块"],o=mix([...f]),t=["多少","钱","？"];
-  $("#bu").className="bu ok";$("#bu").innerHTML=`<button type="button" id="re" aria-label="Réécouter">${HP}</button><div><p class="z" lang="zh-CN">多少钱？</p><p class="p">${py(t)}</p><p class="f">${l.length>1&&l.length<6?l.join(" + ")+" = ":""}<b>${T} ¥</b></p></div>`;$("#re").onclick=()=>dire(t);dire(t);
-  $("#zo").innerHTML=`<p class="c"><b>Annonce le prix :</b></p><div class="pr">${o.map(n=>`<button type="button" data-n="${n}"><span lang="zh-CN">${zh(phr(n))}</span><small lang="zh-Latn-pinyin">${py(phr(n))}</small></button>`).join("")}</div>`;
-  let fini=false;const g=G;
-  on("[data-n]",b=>{if(fini)return;fini=true;const ok=+b.dataset.n===T;app.querySelectorAll("[data-n]").forEach(x=>x.classList.add(+x.dataset.n===T?"bon":"mau"));dire(phr(T));
-    if(!ok){c.cout=Math.max(1,c.cout);g.rates.push({t:[...phr(T),"。"],fr:`${T} yuans.`})}live(ok?"Juste":"Le bon prix était "+T+" yuans");
-    setTimeout(()=>{if(G===g){G.arret=false;etagere();merci(c,ok)}},ok?1500:2600)});
+  G.arret=true;c.hu="ok";clients();silence();const g=G;
+  const l=Object.entries(G.pl).map(([x,n])=>[n,C[x].px]),T=l.reduce((a,[n,p])=>a+n*p,0),phr=n=>[...enChiffres(n),"块"],don=Math.min(90,(Math.floor(T/10)+1+rnd([0,0,1,2]))*10),rendu=don-T,t=["多少","钱","？"],t2=["给","你",...phr(don),"。"];
+  const choix=(bon,l)=>{const f=new Set([bon]);l.forEach(x=>{if(f.size<4&&x>0&&x<100)f.add(x)});return mix([...f])};
+  const ecran=(dire1,html,titre,o,txt,bon,fini)=>{
+    $("#bu").className="bu ok";$("#bu").innerHTML=`<button type="button" id="re" aria-label="Réécouter">${HP}</button><div>${html}</div>`;$("#re").onclick=()=>dire(dire1);dire(dire1,g.ry);
+    $("#zo").innerHTML=`<p class="c"><b>${titre}</b></p><div class="pr" style="grid-template-columns:1fr 1fr">${o.map(n=>`<button type="button" data-n="${n}">${txt(n)}</button>`).join("")}</div>`;
+    let f=false;on("[data-n]",b=>{if(f)return;f=true;const ok=+b.dataset.n===bon;app.querySelectorAll("[data-n]").forEach(x=>x.classList.add(+x.dataset.n===bon?"bon":"mau"));live(ok?"Juste":"La bonne réponse était "+bon);if(!ok)c.cout=Math.max(1,c.cout);fini(ok)})};
+  const apres=(f,ms)=>setTimeout(()=>{if(G===g)f()},ms);
+  ecran(t,`<p class="z" lang="zh-CN">多少钱？</p><p class="f">${l.map(([n,p])=>`${n} × ${p} ¥`).join(" + ")}</p>`,"Combien ça fait ?",choix(T,mix([T%10*10+Math.floor(T/10),T+10,T-10,T+1,T-1,T+2])),n=>`<span lang="zh-CN">${zh(phr(n))}</span>`,T,ok=>{
+    dire(phr(T));if(!ok)g.rates.push({t:[...phr(T),"。"],fr:`${T} yuans.`});
+    apres(()=>ecran(t2,`<p class="f"><b>Ça fait ${T} ¥.</b> Écoute combien le client te donne.</p>`,"Combien lui rends-tu ?",choix(rendu,mix([rendu+10,rendu+20,rendu-10,rendu-20,rendu+30])),n=>`${n} ¥`,rendu,ok2=>{
+      $("#bu").firstElementChild.nextElementSibling.innerHTML=`<p class="z" lang="zh-CN">${zh(t2)}</p><p class="p">${py(t2)}</p><p class="f">${don} − ${T} = <b>${rendu} ¥</b></p>`;if(!ok2)g.rates.push({t:t2,fr:`Voilà ${don} yuans.`});
+      apres(()=>{g.arret=false;etagere();merci(c,ok&&ok2)},ok2?1500:3200)}),ok?1500:2600)});
 }
 function merci(c,prixOk){
-  const p=c.err||c.cout>1?1:c.cout===1?2:3;G.or+=p;G.notes.push(p===3?"b":"m");c.hu="ok";G.arret=true;G.pl={};plateau();clients();suivi();
+  const p=c.err||c.cout>1?1:c.cout===1?2:3;G.se=p===3?G.se+1:0;const bo=G.se>5?2:G.se>2?1:0;G.pts+=p;G.or+=p+bo;if(p===3)G.ry=Math.min(1.4,G.ry+.05);G.notes.push(p===3?"b":"m");c.hu="ok";G.arret=true;G.pl={};plateau();clients();suivi();
   if(p<3&&prixOk!==false)G.rates.push(c.o);
-  $("#bu").className="bu ok";$("#bu").innerHTML=`<div><p class="f"><b><span lang="zh-CN">谢谢！</span> Merci ! +${p}</b></p><p class="z${c.o.t.length>8?" lg":""}" lang="zh-CN">${zh(c.o.t)}</p><p class="p" lang="zh-Latn-pinyin">${py(c.o.t)}</p><p class="f">${c.o.fr}</p></div>`;
+  $("#bu").className="bu ok";$("#bu").innerHTML=`<div><p class="f"><b><span lang="zh-CN">谢谢！</span> Merci ! +${p+bo}</b>${bo?` · Série de ${G.se}`:""}</p><p class="z${c.o.t.length>8?" lg":""}" lang="zh-CN">${zh(c.o.t)}</p><p class="p" lang="zh-Latn-pinyin">${py(c.o.t)}</p><p class="f">${c.o.fr}</p></div>`;
   dire(["谢谢"]);live("Commande réussie");
   const g=G;let f=false;const fin=()=>{if(f||G!==g)return;f=true;partir(c)};$("#bu").onclick=fin;setTimeout(fin,2600);
 }
-function decu(c,m){
-  G.arret=true;c.hu="ko";G.notes.push("r");G.tristes++;G.rates.push(c.o);G.sel=c;G.pl={};plateau();clients();suivi();silence();
+function decu(c,m){const z=$("#rq");if(z)z.remove();c.ask=null;
+  G.arret=true;c.hu="ko";G.notes.push("r");G.se=0;G.ry=Math.max(.95,G.ry-.1);G.tristes++;G.rates.push(c.o);G.sel=c;G.pl={};plateau();clients();suivi();silence();
   $("#bu").className="bu ko";$("#bu").innerHTML=`<button type="button" id="re" aria-label="Réécouter">${HP}</button><div><p class="f"><b>${m}</b></p><p class="z${c.o.t.length>8?" lg":""}" lang="zh-CN">${zh(c.o.t)}</p><p class="p" lang="zh-Latn-pinyin">${py(c.o.t)}</p><p class="f">${c.o.fr}</p></div>`;$("#re").onclick=()=>dire(c.o.t);dire(c.o.t);live(m);
   $("#zo").innerHTML='<button class="go" id="co" type="button">Continuer</button>';$("#co").onclick=()=>{etagere();partir(c)};
 }
 function partir(c){
   const g=G;$("#bu").onclick=null;c.part=true;clients();
-  setTimeout(()=>{if(G!==g)return;G.cl=G.cl.filter(x=>x!==c);G.sel=null;G.arret=false;clients();bulle();
+  setTimeout(()=>{if(G!==g)return;G.cl=G.cl.filter(x=>x!==c);G.sel=null;G.arret=false;stock();clients();bulle();
     if(G.i===7&&G.tristes>2||!G.cl.length&&!G.reste)return bilan();
     if(G.cl.length)choisir(G.cl[0]);else venir()},450);
 }
 function bilan(){
-  const {i,v,or,notes,rates}=G,ok=notes.filter(x=>x!=="r").length;silence();G=null;aller("fin");
-  const r=or/(v.nb*3),e=i===7?ok>=25?3:ok>=12?2:ok>=5?1:0:r>=.85?3:r>=.55?2:r>=.25?1:0,av=reussis(),neuf=i===7&&ok>sv.rec;
+  const {i,v,pts,notes,rates}=G,ok=notes.filter(x=>x!=="r").length;silence();G=null;aller("fin");
+  const r=pts/(v.nb*3),e=i===7?ok>=25?3:ok>=12?2:ok>=5?1:0:r>=.9?3:r>=.65?2:r>=.35?1:0,av=reussis(),neuf=i===7&&ok>sv.rec;
   if(neuf)sv.rec=ok;if(e>(sv.et[i]||0))sv.et[i]=e;save();const d=reussis()>av?DECO[av]:"";
   entete('<button type="button" id="rt">‹ Les niveaux</button><h1></h1>');$("#rt").onclick=()=>history.back();
   const vus=new Set(),l=rates.filter(o=>!vus.has(zh(o.t))&&vus.add(zh(o.t))).slice(0,6);
@@ -336,7 +398,7 @@ function tic(){
   if(!G||G.arret||document.hidden||$("#dq").open)return;
   if(G.cl.length<G.v.cl&&G.reste&&(G.att-=d)<=0)venir();
   if(sv.calme)return;
-  for(const c of G.cl){c.p-=d*(c===G.sel?1:.6);if(c.p<=0){decu(c,"Le client a trop attendu…");break}}
+  for(const c of G.cl){c.p-=d*G.ry*(c===G.sel?1:.6);if(c.p<=0){decu(c,"Le client a trop attendu…");break}}
   if(G&&!G.arret)jauges();
 }
 setInterval(tic,100);

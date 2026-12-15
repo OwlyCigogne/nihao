@@ -43,7 +43,7 @@ footer{height:calc(34px + env(safe-area-inset-bottom));margin-top:-4px;backgroun
 <script>
 /* la progression de chaque maison, si elle existe sur cet appareil */
 const lu=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
-const montre=()=>{const n=(lu("mandarin-v1").le||[]).length,e=Object.values(lu("maison-the-v1").et||{}).reduce((a,b)=>a+(+b||0),0);
+const montre=()=>{const n=(lu("mandarin-v1").le||[]).length,e=Object.values(lu("maison-the-v2").et||{}).reduce((a,b)=>a+(+b||0),0);
   document.getElementById("n1").textContent=n?`${n} leçon${n>1?"s":""} terminée${n>1?"s":""}`:"Pour commencer";
   document.getElementById("n2").textContent=e?`${e} étoile${e>1?"s":""} sur 24`:"8 niveaux, dès les premiers mots"};
 montre();addEventListener("pageshow",montre);

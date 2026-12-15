@@ -2,9 +2,11 @@
 
 Cinq minutes de mandarin par jour, en français, pour grands débutants : les tons à l'oreille et les 300 mots du HSK 1.
 
-Page unique, sans compte ni suivi. La progression reste dans le navigateur.
+On choisit ses mots par thème, on suit des leçons courtes avec des phrases à remettre dans l’ordre, et on lit de petits textes. La page retient la progression dans le navigateur, sans compte.
+
+Aux 300 mots officiels s’ajoutent 17 mots utiles, rangés à part.
 
 ## Sources
 
-- Vocabulaire et pinyin : programme officiel du nouveau HSK (HSK 3.0), niveau 1, Center for Language Education and Cooperation, pages 77 à 84 ([PDF](https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf)).
+- Vocabulaire et pinyin : programme officiel du nouveau HSK (HSK 3.0), niveau 1 (300 mots), Center for Language Education and Cooperation, pages 77 à 84 ([PDF](https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf)).
 - Sons du dossier `sons/` : [Audio-CMN](https://github.com/hugolpz/audio-cmn/), 2015, Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Fichiers renommés, contenu inchangé.

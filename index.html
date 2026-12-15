@@ -34,8 +34,9 @@ header button{flex:none;min-height:48px;font-size:17px;padding:6px 14px}
 .bar{flex:1;height:20px;border:3px solid var(--line);border-radius:11px;background:var(--deep);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--go);transition:width .35s}
 main{flex:1;width:100%;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:0}
-.scene{height:clamp(130px,21svh,330px);position:relative}
-.play .scene{height:clamp(84px,15svh,150px)}
+.scene{height:clamp(150px,25svh,330px);position:relative}
+body:not(.vt) .scene{display:none}
+body:not(.vt) main{grid-template-rows:1fr;padding-top:8px}
 .scene svg{width:100%;height:100%;display:block;overflow:hidden}
 .scene .mv{transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
 .scene .new{animation:drop .5s cubic-bezier(.3,1.4,.6,1)}
@@ -45,8 +46,9 @@ main{flex:1;width:100%;max-width:1080px;margin:0 auto;display:grid;grid-template
 #app>*{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
 @media(min-width:900px){
  main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:1fr;gap:28px;padding:0 16px}
- .scene,.play .scene{height:calc(100svh - 64px);position:sticky;top:64px;align-self:start;z-index:-1}.scene svg{overflow:visible}
+ .scene{height:calc(100svh - 64px);position:sticky;top:64px;align-self:start;z-index:-1}.scene svg{overflow:visible}
  #app{border-bottom:4px solid var(--line);border-radius:28px;padding:26px;margin:16px 0 32px;align-self:center;min-height:560px;justify-content:center}
+ body:not(.vt) main{grid-template-columns:minmax(0,680px);justify-content:center;padding-top:0}
 }
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .stats b{display:block;font-family:var(--fun);font-weight:400;font-size:34px;line-height:1.1;color:var(--go)}
@@ -142,7 +144,7 @@ div.ln{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;cursor:aut
 .wd{all:unset;cursor:pointer;border-radius:6px;padding:2px 3px;border-bottom:2px dotted rgba(255,255,255,.45)}.wd:focus-visible{outline:3px solid #fff}.wd.v{background:var(--go);color:var(--pink)}
 .bul{display:flex;align-items:center;gap:14px;background:var(--paper);color:var(--pink);border:3px solid var(--line);border-radius:16px;padding:8px 14px;font-size:18px;line-height:1.3}
 .abt{display:flex;flex-direction:column;gap:12px}.abt h3{font-size:21px;margin-bottom:2px}.abt p{font-size:17px}
-@media(max-height:640px) and (max-width:899px){.play .scene{height:64px}.opts button.tn{min-height:92px}.hp:not(.sm){width:96px!important;height:96px}}
+@media(max-height:640px) and (max-width:899px){.opts button.tn{min-height:92px}.hp:not(.sm){width:96px!important;height:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1204,7 +1206,7 @@ const sayPh=p=>zhVoice()?say([],phZ(p)):say(phFiles(p),phZ(p));
 /* ---------- mémoire ---------- */
 
 const KEY="mandarin-v1",GAP=[0,1,3,7,14,30,90];
-const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},no:{},pl:[],slow:false});
+const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},no:{},pl:[],slow:false});
 let canSave=true,st=blank(); // la progression est relue tout en bas, une fois tout défini
 function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false;return null}}
 function int(x,a,b){x=Math.floor(Number(x));return x>=a?Math.min(x,b):a}
@@ -1218,19 +1220,18 @@ function clean(o){ // ne garde que ce qui a la bonne forme
   s.quiet=!!o.quiet;s.seen=!!o.seen;s.pk=!!o.pk;s.nj=[3,5,10].includes(o.nj)?o.nj:5;
   if(Array.isArray(o.pool)){const p=[...new Set(o.pool)].filter(z=>typeof z==="string"&&BY[z]);if(p.length&&p.length<W.length)s.pool=p}
   s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&CO[i]);
-  for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z))s.hz[z]=int(o.hz[z],0,5);
+  for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z)){const n=int(o.hz[z],0,6),d=(o.hd||{})[z];if(isDay(d)){s.hz[z]=Math.max(1,n);s.hd[z]=d}else{s.hz[z]=n>=3?2:1;s.hd[z]=day()}} // sans date : ancienne version, à revoir aujourd’hui
   for(const z in o.no||{})if(H[z]&&typeof o.no[z]==="string"&&o.no[z].trim())s.no[z]=o.no[z].slice(0,300);
-  s.pl=[...new Set(Array.isArray(o.pl)?o.pl:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<21);s.slow=!!o.slow;return s;
-
-
+  s.pl=[...new Set(Array.isArray(o.pl)?o.pl:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<21);s.slow=!!o.slow;s.fl=retenus(s).size;return s;
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
+function save(){st.fl=retenus(st).size;try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const day=(n=0,from=new Date())=>iso(new Date(from.getFullYear(),from.getMonth(),from.getDate()+n,12));
 const inPool=w=>!st.pool||st.pool.includes(w.z),mine=()=>W.filter(inPool);
 const due=()=>mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day()).sort((a,b)=>st.w[a.z].d<st.w[b.z].d?-1:st.w[a.z].d>st.w[b.z].d?1:st.w[a.z].p-st.w[b.z].p);
 const known=()=>mine().filter(w=>st.w[w.z]).length;
 const newLeft=()=>Math.max(0,st.nj-(st.nd[0]===day()?st.nd[1]:0));
+const nouveaux=()=>{const n=due().length;return n>20?0:n>12?Math.min(2,newLeft()):newLeft()}; // beaucoup de retard : moins de nouveautés
 
 /* ---------- son ---------- */
 const LOIN="https://raw.githubusercontent.com/hugolpz/audio-cmn/master/64k/";
@@ -1277,25 +1278,30 @@ const hasSound=w=>w.a.length>0||!!zhVoice();
 const FH=46,HUE=["#ff7a59","#ffc53d","#57c79a","#6fb7e8","#d98ad6"];
 const floorSVG=k=>{const y=-FH*(k+1);return `<g transform="translate(0 ${y})"><g class="f" data-k="${k}"><rect x="-58" y="15" width="116" height="${FH-13}" fill="#fff3d9" stroke="#082028" stroke-width="4"/><path d="M-9 ${FH}V29a9 9 0 0 1 18 0v${FH-29}z" fill="#20303a"/><path d="M-41 25h15v12h-15zM26 25h15v12H26z" fill="#e8a13a" stroke="#082028" stroke-width="3"/><path d="M-94 12Q-70 13-56 -3H56Q70 13 94 12 88 22 74 22H-74Q-88 22-94 12z" fill="${HUE[k%5]}" stroke="#082028" stroke-width="4" stroke-linejoin="round"/></g></g>`};
 const tower={n:-1,draw(n,anim){
-  const el=document.getElementById("scene"),from=Math.max(0,n-16);let s="";
+  const el=document.getElementById("scene"),from=Math.max(0,n-16),g=chantier()?1:0;let s="";document.body.classList.add("vt");
   for(let k=from;k<n;k++)s+=floorSVG(k);
-  const top=-FH*n,y=-top; // le sommet reste à hauteur fixe, sauf pour les premiers étages
-  const H=el.clientHeight||200,Wd=el.clientWidth||360,sc=H<130?.8:H>400?1.25:1,view=H/sc,drop=Math.max(0,FH*n-(view-70));
-  el.innerHTML=`<svg viewBox="${-Wd/sc/2} ${-view+14} ${Wd/sc} ${view}" role="img" aria-label="Ta tour : ${n} étage${n>1?"s":""}"><g class="mv" style="transform:translateY(${anim?Math.max(0,FH*(n-1)-(view-70)):drop}px)"><path d="M-3000 0H-300Q-150 -10 0 -5T300 0H3000V900H-3000z" fill="#0c2c37"/>${s}<g transform="translate(0 ${top})"><g class="${anim?"new":""}"><path d="M0 -3V-34" stroke="#082028" stroke-width="10" stroke-linecap="round"/><path d="M0 -3V-34" stroke="#ffc53d" stroke-width="4" stroke-linecap="round"/><circle cy="-38" r="7" fill="#ffc53d" stroke="#082028" stroke-width="4"/></g></g></g></svg>`;
+  if(g)s+=`<g opacity=".38">${floorSVG(n)}</g>`; // l'étage en chantier
+  const top=-FH*(n+g); // le sommet reste à hauteur fixe, sauf pour les premiers étages
+  const H=el.clientHeight||200,Wd=el.clientWidth||360,sc=H<130?.8:H>400?1.25:1,view=H/sc,drop=Math.max(0,FH*(n+g)-(view-70));
+  el.innerHTML=`<svg viewBox="${-Wd/sc/2} ${-view+14} ${Wd/sc} ${view}" role="img" aria-label="Ta tour : ${n} étage${n>1?"s":""}${g?" et un en chantier":""}"><g class="mv" style="transform:translateY(${anim?Math.max(0,FH*(n+g-1)-(view-70)):drop}px)"><path d="M-3000 0H-300Q-150 -10 0 -5T300 0H3000V900H-3000z" fill="#0c2c37"/>${s}<g transform="translate(0 ${top})"><g class="${anim?"new":""}"><path d="M0 -3V-34" stroke="#082028" stroke-width="10" stroke-linecap="round"/><path d="M0 -3V-34" stroke="#ffc53d" stroke-width="4" stroke-linecap="round"/><circle cy="-38" r="7" fill="#ffc53d" stroke="#082028" stroke-width="4"/></g></g></g></svg>`;
   if(anim){const f=el.querySelector(`.f[data-k="${n-1}"]`);f&&f.classList.add("new");requestAnimationFrame(()=>requestAnimationFrame(()=>{const m=el.querySelector(".mv");if(m)m.style.transform=`translateY(${drop}px)`}))}
   this.n=n;
 }};
-addEventListener("resize",()=>tower.draw(st.fl));
+addEventListener("resize",()=>tower.n>=0&&document.body.classList.contains("vt")&&tower.draw(st.fl));
 /* 1 étage = 3 mètres */
-const MARKS=[[22,"la grande pagode de l’Oie sauvage (64 m)"],[110,"la tour Eiffel (330 m)"],[211,"la tour de Shanghai (632 m)"],[515,"le mont Tai (1 545 m)"],[1602,"le mont Blanc (4 806 m)"],[2950,"l’Everest (8 849 m)"]];
-function markText(){const nx=MARKS.find(m=>m[0]>st.fl);return nx?`Encore ${nx[0]-st.fl} étage${nx[0]-st.fl>1?"s":""} pour dépasser ${nx[1]}.`:"Ta tour a dépassé l’Everest !"}
-function up(){st.fl++;save();tower.draw(st.fl,true)}
+const MARKS=[[3,"un mur de la Grande Muraille (environ 8 m)"],[12,"la porte Tian’anmen (35 m)"],[22,"la grande pagode de l’Oie sauvage (64 m)"],[32,"la statue de la Liberté (93 m)"],[47,"la pyramide de Khéops (139 m)"],[110,"la tour Eiffel (330 m)"],[157,"la Perle de l’Orient à Shanghai (468 m)"],[211,"la tour de Shanghai (632 m)"]];
+function markText(){const nx=MARKS.find(m=>m[0]>st.fl);return nx?`Encore ${nx[0]-st.fl} étage${nx[0]-st.fl>1?"s":""} pour dépasser ${nx[1]}.`:"Ta tour a dépassé la plus haute de Chine !"}
+/* Un étage = un mot ou un caractère dont on s'est souvenu au moins un jour plus tard (palier 2).
+   Vu mais pas encore confirmé (palier 1) : en chantier. 好 mot et 好 caractère ne font qu'un étage. */
+const paliers=(s,f)=>new Set([...Object.keys(s.w).filter(z=>f(s.w[z].p)),...Object.keys(s.hz).filter(z=>H[z]&&f(s.hz[z]))]);
+const retenus=s=>paliers(s,p=>p>=2);
+const chantier=()=>{const r=retenus(st);return [...paliers(st,p=>p<2)].filter(z=>!r.has(z)).length};
 
 /* ---------- écrans ---------- */
 const app=document.getElementById("app"),topEl=document.getElementById("top"),$=s=>app.querySelector(s);
 const HP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
 let keys=null;
-function show(html,play){document.body.classList.toggle("play",!!play);app.innerHTML=html;keys=null;scrollTo(0,0)}
+function show(html,play){document.body.classList.toggle("play",!!play);document.body.classList.remove("vt");app.innerHTML=html;keys=null;scrollTo(0,0)}
 function on(sel,fn){app.querySelectorAll(sel).forEach((e,i)=>e.addEventListener("click",()=>fn(e,i)))}
 function live(t){document.getElementById("live").textContent=t}
 function head(back){
@@ -1307,16 +1313,17 @@ const saveWarn=()=>canSave?"":`<p class="warn">Ce navigateur refuse de garder ta
 
 function home(){
   S=null;turn++;player.pause();head();
-  const d=due().length,tot=mine().length,nw=Math.min(newLeft(),tot-known()),done=st.days.includes(day());
+  const d=Math.min(due().length,12),dh=Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day());
   show(`${saveWarn()}
-  <div class="stats"><div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${known()}</b><span>mots sur ${tot}</span></div><div><b>${st.lv+1}/5</b><span>niveau des tons</span></div></div>
+  <div class="stats"><div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${chantier()}</b><span>en chantier</span></div><div><b>${st.lv+1}/5</b><span>niveau des tons</span></div></div>
   <button class="big" id="go" type="button">${done?"Encore une séance":st.days.length?"La séance du jour":"Commencer"}</button>
-  <p class="mute c">${done?"La séance d’aujourd’hui est faite, bravo. ":"Environ 10 minutes : tons, sons, caractères"+(nw?`, ${nw} mot${nw>1?"s":""} nouveau${nw>1?"x":""}`:"")+(d?`, ${Math.min(d,12)} à revoir`:"")+". "}${markText()}</p>
+  <p class="mute c">${done?"La séance d’aujourd’hui est faite, bravo. ":"Environ 10 minutes : tons, sons, caractères"+(nw?`, ${nw} mot${nw>1?"s":""} nouveau${nw>1?"x":""}`:"")+(d||dh?`. À revoir : ${aFaire(d,dh)}`:"")+"."}</p>
+  <p class="mute c">Un étage = un mot ou un caractère dont tu t’es souvenue un autre jour. ${markText()}</p>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Choisir mes mots ».</p>':""}
-  ${st.days.length||known()?`<p class="c">Mots bien retenus : ${mine().filter(w=>st.w[w.z]&&st.w[w.z].p>=4).length}.</p>`:""}
   <div class="hub">${HOME.map(([k,t,d],i)=>`<button class="alt" type="button" data-h="${i}"><span class="kz" lang="zh-CN">${k}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>
   <div class="links"><button class="txt" id="vx" type="button">Voix ${st.slow?"lente":"normale"}</button><button class="txt" id="sv" type="button">Sauvegarde</button><button class="txt" id="ab" type="button">À propos</button></div>`);
   tower.draw(st.fl);
+  
   on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-h]",e=>HOME[e.dataset.h][3]());on("#vx",e=>{st.slow=!st.slow;save();e.textContent="Voix "+(st.slow?"lente":"normale")});on("#sv",backup);on("#ab",about);
 }
 const HOME=[["声","Pinyin en 21 jours","tons, sons, dictée",()=>sonsHub()],["字","Cahier de hanzi","fiches, clés, tracé au doigt",()=>cars()],["拆","Déchiffrer les caractères","9 jeux avec les briques",()=>dechHub()],["读","Déchiffrer le chinois","12 textes et leurs questions",()=>textesHub()],["听","Écouter et répéter","à voix haute, phrase par phrase",()=>echoHub()],["句","Leçons et phrases","14 leçons de grammaire",()=>lessons()],["词","Les mots","choisir, réviser, écouter",()=>motsHub()],["四","Jeu des tons","10 questions à l’oreille",()=>start("tons")]];
@@ -1328,7 +1335,7 @@ function lesson(next){
   ${LES.map(([t,s,x])=>`<div class="les">${curve(t,"cvv")}<div><b class="k${t}">Ton ${t} : ${s}</b><p><b style="display:inline;font-size:1em">${sensHTML("ba"+t)}</b></p><p>${x}</p></div><button class="hp sm" type="button" data-t="${t}" aria-label="Écouter le ton ${t}">${HP}</button></div>`).join("")}
   <p class="mute">Il existe aussi un ton léger, sans accent : la syllabe est courte et discrète, comme le second « ma » de māma.</p>
   <p class="warn" id="lw" hidden></p>
-  <div class="foot"><button id="nx" type="button">${libre?"Retour":"C’est parti"}</button></div>`,true);tower.draw(st.fl);
+  <div class="foot"><button id="nx" type="button">${libre?"Retour":"C’est parti"}</button></div>`,true);
   on(".hp",async e=>{const r=await say(["ba"+e.dataset.t]),w=$("#lw");if(!w)return;w.hidden=r==="ok";w.textContent=r==="touch"?"Touche encore une fois le haut-parleur.":"Le son ne se charge pas. Vérifie ta connexion internet."});
   on("#nx",()=>{st.seen=true;save();next()});
 }
@@ -1345,7 +1352,7 @@ function start(mode){
     let dl=due();
     if(mode==="mots"&&dl.length<10)dl=dl.concat(mix(mine().filter(w=>st.w[w.z]&&!dl.includes(w))).sort((a,b)=>st.w[a.z].p-st.w[b.z].p).slice(0,10-dl.length).map(w=>w));
     const rv=dl.slice(0,12).map(w=>({k:"mot",w,free:st.w[w.z].d>day()}));
-    const nw=mode==="jour"?mine().filter(w=>!st.w[w.z]).slice(0,dl.length>12?Math.min(2,newLeft()):newLeft()):[];
+    const nw=mode==="jour"?mine().filter(w=>!st.w[w.z]).slice(0,nouveaux()):[];
     const a=[];
     nw.forEach((w,i)=>{a.push({k:"neuf",w});if(i)a.push({k:"mot",w:nw[i-1],first:true})});
     if(nw.length)a.push({k:"mot",w:nw[nw.length-1],first:true});
@@ -1354,8 +1361,10 @@ function start(mode){
     if(mode==="jour")a.splice(Math.ceil(a.length/2),0,{k:"ton"},{k:"ton"},{k:"ton"});
     q.push(...a);
     if(mode==="jour"){
-      const vus=W.filter(w=>st.w[w.z]||nw.includes(w)).map(w=>w.z).join(""),l=HL.filter(h=>vus.includes(h.z)&&!/^\(/.test(h.fr)),f=faible(l.length>3?l:BR,2);
-      q.push(...f.map((h,i)=>qCar(h,i?"sens":h.pa.length?"dec":"inv")));if(!st.quiet)q.push(...mix(DUO).slice(0,2).map(qSon));
+      const vus=W.filter(w=>st.w[w.z]||nw.includes(w)).map(w=>w.z).join(""),l=HL.filter(h=>vus.includes(h.z)&&!/^\(/.test(h.fr)),neuf=x=>x.filter(h=>!st.hz[h.z]);
+      const deja=new Set(rv.map(x=>x.w.z)),d0=aRevoir().filter(x=>!deja.has(x.z)),r=d0.slice(0,8),ajout=mix(neuf(l).length?neuf(l):neuf(ORDRE).slice(0,8)).slice(0,d0.length>8?0:2); // en retard : on révise avant d’ajouter du nouveau
+      q.push(...mix([...r,...ajout]).map(qRev));
+      if(!st.quiet)q.push(...mix(DUO).slice(0,2).map(qSon));
     }
     if(mode==="jour")q.push(...mix(CO.filter(c=>!c.t).flatMap(c=>c.p).filter(p=>p.t.length>3&&p.t.every(z=>!BY[z]||st.w[z]))).slice(0,3).map((p,i)=>({k:["sens","trou","phr"][i],p})));
   }
@@ -1427,7 +1436,6 @@ function askTone(it){
   ${it.read?`<p class="c"><span class="py" style="font-size:84px;color:var(--ink)">${accent(it.f[0])}</span></p>`:`<button class="hp" type="button" aria-label="Réécouter">${HP}</button>`}
   <p class="ask">${ttl}</p><p class="warn" id="lw" hidden></p>
   <div class="opts g2">${op.map(o=>`<button type="button" class="tn ${pair?"pr":""}" data-o="${o}"><span>${[...o].map(t=>curve(+t)).join("")}</span>${pair?`Tons ${o[0]} et ${o[1]}`:`Ton ${o}<small>${TN[o]}</small>`}</button>`).join("")}</div>`,true);
-  tower.n===st.fl&&document.querySelector("#scene svg")&&Math.abs(document.getElementById("scene").clientHeight-(S.h||0))<2||tower.draw(st.fl);S.h=document.getElementById("scene").clientHeight;
   const me=S;
   const play=async()=>{const r=await say(it.f);const w=$("#lw");if(S!==me||!w)return;
     w.hidden=r==="ok";if(r==="touch")w.textContent="Touche le haut-parleur pour entendre la syllabe.";
@@ -1441,7 +1449,7 @@ function toneResult(it,o,ok){
   S.tN++;let lvUp="";
   if(ok){S.tOk++;S.run++;S.maxRun=Math.max(S.maxRun,S.run);
     if(!it.read&&it.lv===st.lv&&st.lv<4&&++st.pt>=8){st.lv++;st.pt=0;lvUp=`<p class="warn c"><b>Niveau ${st.lv+1} !</b> Maintenant : ${LV[st.lv].n}.</p>`}
-    up()}
+    save()}
   else{S.run=0;if(!it.read&&it.lv===st.lv)st.pt=Math.max(0,st.pt-1);save()}
   bar();
   const left=!it.read&&st.lv<4&&!lvUp?`<p class="mute c">Encore ${8-st.pt} bonne${8-st.pt>1?"s":""} réponse${8-st.pt>1?"s":""} avant le niveau ${st.lv+2}.</p>`:"";
@@ -1493,7 +1501,6 @@ function askWord(it){
   const rev=it.m==="rev";it.rev=rev;const op=mix([w,...wrongs(w,rev)]);
   show(rev?`<p class="ask">Comment ça s’écrit ?</p><p class="fr" style="padding:14px 0">${w.fr}</p><div class="opts g2">${op.map(x=>`<button type="button" lang="zh-CN" data-z="${x.z}">${x.z}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`
   :`<p class="ask">Que veut dire ce mot ?</p>${hz(w)}<div class="cmp" style="min-height:56px;align-items:center">${hasSound(w)?hpBtn(w):""}<button class="txt" id="hint" type="button">Voir le pinyin</button></div><div class="opts">${op.map(x=>`<button type="button" data-z="${x.z}">${x.fr}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
-  if(document.getElementById("scene").clientHeight!==S.h){tower.draw(st.fl);S.h=document.getElementById("scene").clientHeight}
   if(!rev){on(".hp",()=>play(w));if(!S.noAudio)play(w);on("#hint",e=>{e.outerHTML=`<span class="py" style="color:var(--ink);font-size:28px">${sylls(w).join("")}</span>`})}
   let sent=false;const ans=z=>{if(!sent){sent=true;wordResult(it,z)}};
   on(".opts button",e=>ans(e.dataset.z));on("#dk",()=>ans(""));
@@ -1504,7 +1511,6 @@ function askEar(it){
   const op=son?mix([w,...wrongs(w,false)]).map(x=>[x.z,x.fr]):mix([ok,...fauxPinyin(w)]).map(x=>[x===ok?w.z:"",x]);
   show(`<p class="ask">${son?"Écoute : que veut dire ce mot ?":snd?"Écoute : comment ça se prononce ?":"Comment ça se prononce ?"}</p>${son?`<button class="hp" type="button" aria-label="Réécouter">${HP}</button>`:`${hz(w)}<p class="c">${w.fr}</p>${snd?`<button class="hp sm" type="button" aria-label="Réécouter">${HP}</button>`:""}`}<p class="warn" id="lw" hidden></p>
   <div class="opts ${son?"":"g2"}">${op.map(([,t],i)=>`<button type="button" data-i="${i}" ${son?"":`lang="zh-Latn-pinyin" style="font:500 24px/1.2 'Noto Sans',system-ui,sans-serif;min-height:64px"`}>${t}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
-  if(document.getElementById("scene").clientHeight!==S.h){tower.draw(st.fl);S.h=document.getElementById("scene").clientHeight}
   const me=S,pl=async()=>{const r=await play(w),b=$("#lw");if(S!==me||!b)return;b.hidden=r==="ok";
     if(r==="touch")b.textContent="Touche le haut-parleur pour entendre le mot.";
     if(r==="ko"){b.innerHTML='Le son ne se charge pas. <button class="txt" type="button" id="ns">Continuer sans le son</button>';on("#ns",()=>{S.noAudio=true;it.m="sens";askWord(it)})}};
@@ -1513,14 +1519,16 @@ function askEar(it){
   on(".opts button",e=>ans(+e.dataset.i));on("#dk",()=>ans(-1));
   keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(n-1);if(e.key==="r"&&snd)pl()};
 }
+const PLUS="<b>Retenu : un étage de plus !</b><br>";
 function wordResult(it,z){
-  const w=it.w,ok=z===w.z,c=st.w[w.z],isNew=!c;let msg;
+  const w=it.w,ok=z===w.z,c=st.w[w.z],isNew=!c,f0=st.fl;let msg;S.mem=true;
   if(isNew)st.nd=[day(),(st.nd[0]===day()?st.nd[1]:0)+1];
   if(ok){
     if(isNew)st.w[w.z]={p:it.sure?3:1,d:day(GAP[it.sure?3:1]),x:0};
     else if(!it.free&&!it.again&&c.d<=day()){c.p=Math.min(6,c.p+1);c.d=day(GAP[c.p])}
     const n=Math.round((new Date(st.w[w.z].d+"T12:00")-new Date(day()+"T12:00"))/864e5);
-    msg=n>1?`Ce mot reviendra dans ${n} jours.`:"Ce mot reviendra demain.";up();
+    msg=n>1?`Ce mot reviendra dans ${n} jours.`:"Ce mot reviendra demain.";save();
+    if(st.fl>f0)msg=PLUS+msg;
   }else{
     st.w[w.z]={p:1,d:day(1),x:(c?c.x:0)+1};save();S.rate.add(w.z);
     it.n=(it.n||0)+1;
@@ -1543,7 +1551,7 @@ function askPh(it){
   show(`<p class="ask">Remets la phrase dans l’ordre</p><p class="fr">${p.fr}</p><div class="slot" id="sl" lang="zh-CN" role="group" aria-label="Ta phrase"></div>
   <div class="tiles" lang="zh-CN">${o.map(i=>`<button type="button" data-i="${i}">${T[i]}</button>`).join("")}</div>
   <div class="foot"><button id="nx" type="button" disabled>Vérifier</button><button class="txt" id="dk" type="button">Je ne sais pas</button></div>`,true);
-  S.h=0;tower.draw(st.fl);
+  
   const draw=()=>{$("#sl").innerHTML=pick.map((i,k)=>`<button type="button" data-k="${k}" aria-label="Enlever ${T[i]}">${T[i]}</button>`).join("");
     app.querySelectorAll(".tiles button").forEach(b=>b.disabled=pick.includes(+b.dataset.i));$("#nx").disabled=pick.length<T.length;
     on(".slot button",b=>{pick.splice(+b.dataset.k,1);draw()})};
@@ -1560,7 +1568,7 @@ function askSens(it){
   const p=it.p,snd=phSound(p),fr=[...new Set(PHR.filter(x=>x!==p&&x.fr!==p.fr).sort((a,b)=>b.t.filter(z=>p.t.includes(z)).length-a.t.filter(z=>p.t.includes(z)).length).slice(0,8).map(x=>x.fr))],op=mix([p.fr,...mix(fr).slice(0,2)]);
   show(`<p class="ask">Que veut dire cette phrase ?</p><p class="ph" lang="zh-CN">${phZ(p)}</p><div class="cmp" style="min-height:56px;align-items:center">${snd?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:""}<button class="txt" id="hint" type="button">Voir le pinyin</button></div>
   <div class="opts">${op.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
-  S.h=0;tower.draw(st.fl);on("#hint",e=>{e.outerHTML=phPy(p)});on(".hp",()=>sayPh(p));if(snd&&!S.noAudio)sayPh(p);
+  on("#hint",e=>{e.outerHTML=phPy(p)});on(".hp",()=>sayPh(p));if(snd&&!S.noAudio)sayPh(p);
   const ans=i=>phResult(it,op[i]===p.fr,i<0?"":op[i]);on(".opts button",e=>ans(+e.dataset.i));on("#dk",()=>ans(-1));
   keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(n-1);if(e.key==="r"&&snd)sayPh(p)};
 }
@@ -1568,13 +1576,13 @@ function askTrou(it){
   const p=it.p,c=p.t.map((z,i)=>i).filter(i=>BY[p.t[i]]),k=rnd(c),w=BY[p.t[k]],op=mix([w,...wrongs(w,true)]);
   show(`<p class="ask">Quel mot manque ?</p><p class="fr">${p.fr}</p><p class="ph" lang="zh-CN">${p.t.map((z,i)=>i===k?'<span style="display:inline-block;min-width:1.6em;border-bottom:4px solid var(--go)" aria-label="mot manquant">&nbsp;</span>':z).join("")}</p>
   <div class="opts g2">${op.map(x=>`<button type="button" lang="zh-CN" data-z="${x.z}">${x.z}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
-  S.h=0;tower.draw(st.fl);
+  
   const ans=z=>phResult(it,z===w.z,z?p.t.map((x,i)=>i===k?z:x).join(""):"");on(".opts button",e=>ans(e.dataset.z));on("#dk",()=>ans(""));
   keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(op[n-1].z)};
 }
 function phResult(it,ok,mien){
   const p=it.p;if(!it.again){S.pN++;if(ok)S.pOk++}
-  if(ok)up();else if((it.n||0)<2)S.q.push({k:it.k,p,again:true,n:(it.n||0)+1});
+  if(ok)save();else if((it.n||0)<2)S.q.push({k:it.k,p,again:true,n:(it.n||0)+1});
   bar();
   show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"La bonne phrase"}</p>
   <div class="sheet"><p class="ph" lang="zh-CN">${phZ(p)}</p>${phPy(p)}<p style="font-size:22px;font-weight:700">${p.fr}</p>${phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:`<p class="mute" style="color:var(--t5)">Pas de son pour cette phrase sur cet appareil.</p>`}</div>
@@ -1582,22 +1590,22 @@ function phResult(it,ok,mien){
   live(ok?"Juste":"La bonne phrase : "+phZ(p));
   on(".hp",()=>sayPh(p));if(!S.noAudio&&phSound(p))sayPh(p);armNext();
 }
+const aFaire=(m,c)=>[m?`${m} mot${m>1?"s":""}`:"",c?`${c} caractère${c>1?"s":""}`:""].filter(Boolean).join(" et ")||"rien";
 function finish(){
-
   const s=S,won=st.fl-s.fl0,first=!st.days.includes(day());
   if(s.co&&s.co.i>=0&&!st.le.includes(s.co.i))st.le.push(s.co.i);
   if(s.mode==="jour"&&first){st.days.push(day());st.days.sort()}
   save();
-  const passed=MARKS.filter(m=>m[0]>s.fl0&&m[0]<=st.fl).pop(),dm=mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day(1)).length;
+  const passed=MARKS.filter(m=>m[0]>s.fl0&&m[0]<=st.fl).pop(),dm=mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day(1)).length,dh=aRevoir(1).length,ch=chantier();
   const nl=s.mode==="jour"||s.co&&s.co.i>=0&&!s.co.t?CO.find(c=>!c.t&&!c.e&&!st.le.includes(c.i)):null,re=s.co&&s.co.re;
   S=null;head();
   show(`<h2 class="c">${s.co?s.co.i<0?"Série terminée !":s.co.t?"Texte terminé !":"Leçon terminée !":s.mode==="jour"?"Séance terminée !":"Entraînement terminé !"}</h2>
-  <div class="stats"><div><b>+${won}</b><span>étage${won>1?"s":""}</span></div><div><b>${s.co?s.pOk+"/"+s.pN:s.tN?s.tOk+"/"+s.tN:s.rate.size}</b><span>${s.co?"réponses justes du premier coup":s.tN?"tons justes":"mots à retravailler"}</span></div><div><b>${known()}</b><span>mot${known()>1?"s":""} appris</span></div></div>
-  ${passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:`<p class="c">Ta tour compte ${st.fl} étage${st.fl>1?"s":""}. ${markText()}</p>`}
+  <div class="stats" style="grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)">${s.mem?`<div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${ch}</b><span>en chantier</span></div>`:""}${s.co||s.tN||!s.mem?`<div><b>${s.co?s.pOk+"/"+s.pN:s.tOk+"/"+s.tN}</b><span>${s.co?"justes du premier coup":"tons justes"}</span></div>`:`<div><b>${s.rate.size}</b><span>à retravailler</span></div>`}</div>
+  ${s.mem?(passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:"")+`<p class="c">${won>0?`Ta tour a gagné ${won} étage${won>1?"s":""}. `:won<0?`${-won} étage${won<-1?"s sont":" est"} de nouveau en chantier : c’est normal d’oublier, ça va revenir. `:""}${ch?`Si tu te souviens de ce qui est en chantier la prochaine fois, ce seront de nouveaux étages. `:""}${passed?"":markText()}</p>`:""}
   ${s.rate.size?`<p class="c">À revoir demain : ${[...s.rate].map(z=>`<span lang="zh-CN" style="font-size:24px">${z}</span> (${BY[z].fr})`).join(", ")}</p>`:""}
-  ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, ${dm} mot${dm>1?"s":""} à revoir.</p>`:""}${saveWarn()}
-  <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`);if(nl)on("#nl",()=>lessonPage(nl));
-  tower.draw(st.fl);on("#hm",s.co?s.co.back||lessons:home);if(re)on("#re",re);
+  ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, à revoir : ${aFaire(dm,dh)}.</p>`:""}${saveWarn()}
+  <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}${re?`<button class="alt" id="re" type="button">Encore une série</button>`:""}<button id="hm" type="button">Terminer</button></div>`);if(s.mem)tower.draw(st.fl,won>0);if(nl)on("#nl",()=>lessonPage(nl));
+  on("#hm",s.co?s.co.back||lessons:home);if(re)on("#re",re);
 }
 addEventListener("keydown",e=>{if(keys&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/TEXTAREA|INPUT/.test(e.target.tagName))keys(e)});
 
@@ -1620,7 +1628,7 @@ function choose(then){
     on("#all",()=>{W.forEach(w=>set.add(w.z));draw()});on("#non",()=>{set.clear();draw()});
     on("#nx",()=>{st.pool=set.size===W.length?null:[...set];st.nj=nj;st.pk=true;save();scrollTo(0,0);(then||home)()});
   };
-  draw();scrollTo(0,0);tower.draw(st.fl);
+  draw();scrollTo(0,0);
 }
 
 /* ---------- leçons et textes ---------- */
@@ -1628,7 +1636,7 @@ function lessons(){
   S=null;turn++;player.pause();head(true);
   const li=c=>`<button class="cours ${st.le.includes(c.i)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${c.n}</b><small>${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${st.le.includes(c.i)?", faite ✓":""}</small></span></button>`;
   show(`<h2>Leçons et phrases</h2><p>Une petite règle, puis des phrases à comprendre, à compléter et à remettre dans l’ordre. À suivre dans l’ordre ou à piocher.</p><div>${CO.filter(c=>!c.t&&!c.e).map(li).join("")}</div>`,true);
-  tower.draw(st.fl);on(".cours",e=>{const c=CO[e.dataset.i];c.t?readText(c):lessonPage(c)});
+  on(".cours",e=>{const c=CO[e.dataset.i];c.t?readText(c):lessonPage(c)});
 }
 const zTag=s=>s.replace(/<b class="z">/g,'<b lang="zh-CN" style="font-size:1.2em">');
 function backTo(fn){document.getElementById("bk").onclick=fn}
@@ -1639,7 +1647,7 @@ function lessonPage(c){
   <p class="warn" id="lw" hidden></p><h3>Les mots</h3><div>${c.m.map(z=>{const w=BY[z];return `<button class="w" type="button" data-z="${z}"><span class="z" lang="zh-CN">${z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span aria-hidden="true" style="width:26px">${HP}</span></button>`}).join("")}</div>
   <button class="alt" id="pl" type="button">${!st.pool?"Réviser seulement ces mots":all?"Ces mots sont dans ta liste ✓":"Ajouter ces mots à ma liste"}</button>
   <div class="foot"><button id="nx" type="button">${c.p.length?"Faire les exercices":"C’est compris"}</button></div>`,true);
-  tower.draw(st.fl);
+  
   on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w){w.hidden=r==="ok";w.textContent="Le son ne se charge pas. Vérifie ta connexion internet."}});
   on("#pl",e=>{if(!st.pool){st.pool=[...c.m];e.textContent="C’est fait : ta liste ne contient que ces mots ✓"}else{st.pool=[...new Set([...st.pool,...c.m])];e.textContent="Ces mots sont dans ta liste ✓"}st.pk=true;save()});
   on("#nx",()=>{if(c.p.length)return launch("lec",[...c.p.map(p=>({k:"sens",p})),...mix(c.p).slice(0,3).map(p=>({k:"trou",p})),...mix(c.p).map(p=>({k:"phr",p}))],c);if(!st.le.includes(c.i))st.le.push(c.i);save();lessons()});
@@ -1653,7 +1661,7 @@ function readText(c){
   <div class="two"><button class="alt" id="vp" type="button" aria-pressed="false">Voir le pinyin</button><button class="alt" id="vf" type="button" aria-pressed="false">Voir le français</button></div><button class="alt" id="lt" type="button">Lire tout le texte</button><p class="warn" id="lw" hidden></p>
   <div class="nopy nofr" id="tx">${c.p.map((p,i)=>`<div class="ln"><button class="hp mini" type="button" data-i="${i}" aria-label="Écouter la phrase">${HP}</button><div>${p.who?`<em>${p.who}</em>`:""}<p class="z" lang="zh-CN">${p.t.map(z=>PONC[z]?z:`<button class="wd" type="button" data-z="${z}">${z}</button>`).join("")}</p>${phPy(p)}<span class="f">${p.fr}</span></div></div>`).join("")}</div>
   <div class="foot"><div class="bul" id="bu" role="status" hidden></div><p class="mute c" id="nt">Mots touchés : 0</p><button id="nx" type="button">Répondre aux questions</button></div>`,true);
-  tower.draw(st.fl);const ici=$("#tx");
+  const ici=$("#tx");
   const sw=(id,cl,n)=>on(id,e=>{const off=ici.classList.toggle(cl);e.setAttribute("aria-pressed",!off);e.textContent=(off?"Voir ":"Cacher ")+n});
   sw("#vp","nopy","le pinyin");sw("#vf","nofr","le français");
   const warn=ok=>{const w=$("#lw");if(w){w.hidden=ok;w.textContent="Certaines phrases n’ont pas de son sur cet appareil."}};
@@ -1695,7 +1703,7 @@ const GR='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H
 function hub(n,intro,l,fin){
   S=null;turn++;player.pause();head(true);
   show(`<h2>${n}</h2>${intro?`<p>${intro}</p>`:""}<div>${l.map(([k,t,s],i)=>`<button class="cours" type="button" data-i="${i}"><span class="kz" lang="zh-CN">${k}</span><span><b>${t}</b><small>${s}</small></span></button>`).join("")}</div>${fin||""}`,true);
-  tower.draw(st.fl);on(".cours",e=>l[e.dataset.i][3]());
+  on(".cours",e=>l[e.dataset.i][3]());
 }
 const train=(n,f,back)=>launch("lec",f(),{n,i:-1,back,re:()=>train(n,f,back)});
 
@@ -1705,7 +1713,7 @@ function askQ(it){
   const op=it.ord?it.op:mix(it.op),snd=it.snd&&!S.noAudio;
   show(`<p class="ask">${it.ask}</p>${it.top||""}${it.auto?`<button class="hp" type="button" aria-label="Réécouter">${HP}</button>`:""}<p class="warn" id="lw" hidden></p>
   <div class="opts ${it.g2?"g2":""}">${op.map(([t],i)=>`<button type="button" data-i="${i}" ${it.zh?'lang="zh-CN"':""}>${t}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
-  S.h=0;tower.draw(st.fl);const me=S;
+  const me=S;
   const pl=async()=>{const r=await say(it.snd,it.z),b=$("#lw");if(S!==me||!b)return;b.hidden=r==="ok";b.textContent=r==="touch"?"Touche le haut-parleur pour entendre.":"Le son ne se charge pas. Vérifie ta connexion internet."};
   if(it.auto){on(".hp",pl);if(snd)pl()}
   let sent=false;const ans=i=>{if(sent)return;sent=true;resQ(it,i>=0&&!!op[i][1],i<0?"":op[i][0])};
@@ -1714,17 +1722,23 @@ function askQ(it){
 }
 function resQ(it,ok,mien){
   if(!it.again){S.pN++;if(ok)S.pOk++}
-  if(it.res)it.res(ok);if(ok)up();else{save();if(!it.again)S.q.splice(Math.min(4,S.q.length),0,{...it,again:true})}
+  const f0=st.fl;if(it.res){it.res(ok);S.mem=true}save();const plus=st.fl>f0;if(!ok){if(!it.again)S.q.splice(Math.min(4,S.q.length),0,{...it,again:true})}
   bar();
   show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"À retenir"}</p><div class="sheet">${it.ok}${it.snd?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:""}</div>
-  ${!ok&&mien?`<p class="c">Ton choix : <span ${it.zh?'lang="zh-CN" style="font-size:24px"':""}>${mien}</span></p>`:""}${!ok&&!it.again?'<p class="mute c">Cette question va revenir.</p>':""}${go()}`,true);
+  ${!ok&&mien?`<p class="c">Ton choix : <span ${it.zh?'lang="zh-CN" style="font-size:24px"':""}>${mien}</span></p>`:""}${!ok&&!it.again?'<p class="mute c">Cette question va revenir.</p>':""}${plus?`<p class="mute c">${PLUS}</p>`:""}${go()}`,true);
   live(ok?"Juste":"Faux");on(".hp",()=>say(it.snd,it.z));if(it.snd&&!S.noAudio)say(it.snd,it.z);armNext();
 }
 
 /* ---------- les caractères ---------- */
-const pt=(z,ok)=>{st.hz[z]=ok?Math.min(5,(st.hz[z]||0)+1):0};
+/* même rythme que les mots : 1, 3, 7, 14, 30 puis 90 jours ; s'entraîner en avance ne fait pas avancer */
+const pt=(z,ok)=>{const p=st.hz[z];if(!ok||!p)st.hz[z]=1;else if(st.hd[z]<=day())st.hz[z]=Math.min(6,p+1);else return;st.hd[z]=day(GAP[st.hz[z]])};
+const cle=x=>x.z||x.k+"!",aRevoir=(n=0)=>[...HL,...CL].filter(x=>st.hz[cle(x)]&&st.hd[cle(x)]<=day(n)).sort((a,b)=>st.hd[cle(a)]<st.hd[cle(b)]?-1:st.hd[cle(a)]>st.hd[cle(b)]?1:st.hz[cle(a)]-st.hz[cle(b)]);
+const qRev=(x,i)=>x.k?qCle(x,i%2):qCar(x,genre(x,i));
+const genre=(h,i)=>{const leger=toNum(h.py).endsWith("5");if(/^\(/.test(h.fr))return leger?"sens":"py";const l=h.pa.length?["sens","dec","inv","asm"]:["sens","inv"];if(!leger)l.push("py");return l[i%l.length]};
 const ficheH=h=>`<p class="hz" lang="zh-CN" style="font-size:84px">${h.z}</p>${tPy(h.py)}<p class="fr" style="font-size:24px">${h.fr}</p>${parts(h)}${h.hi?`<p class="note">${h.hi}</p>`:""}${st.no[h.z]?`<p class="note"><b>Mon histoire :</b> ${esc(st.no[h.z])}</p>`:""}`;
-const faible=(l,n)=>mix(l).sort((a,b)=>(st.hz[a.z||a.k+"!"]||0)-(st.hz[b.z||b.k+"!"]||0)).slice(0,n);
+/* d’abord ce qui est à revoir aujourd’hui, puis le nouveau, puis le moins bien su */
+const rang=x=>{const z=cle(x);return !st.hz[z]?1:st.hd[z]<=day()?0:1+st.hz[z]};
+const faible=(l,n)=>mix(l).sort((a,b)=>rang(a)-rang(b)).slice(0,n);
 const mot1=x=>x.fr.replace(/^\(/,"").split(/[ ,(;]/)[0];
 const autres=(l,h,f,n=3)=>{const s=new Set([f(h)]),o=[];for(const x of mix(l)){if(o.length===n)break;if(!s.has(f(x))){s.add(f(x));o.push(x)}}return o};
 function qCar(h,t){
@@ -1747,12 +1761,13 @@ function qCle(c,trouve){
 /* deviner un mot à partir de ses caractères */
 const COMPO=W.filter(w=>w.z.length===2&&w.z[0]!==w.z[1]&&[...w.z].every(c=>H[c]&&!/^\(/.test(H[c].fr)));
 const qCompo=w=>({k:"q",ask:"Devine le mot grâce à ses caractères",top:`<div class="hz l2" lang="zh-CN">${w.z}</div><div class="eq">${[...w.z].map(c=>`<span><b lang="zh-CN">${c}</b><small>${nomPart(c)}</small></span>`).join("<i>+</i>")}</div>`,snd:w.a,z:w.z,op:[[w.fr,1],...wrongs(w,true).map(x=>[x.fr])],ok:`${hz(w)}${pyHTML(w)}<p class="fr" style="font-size:24px">${w.fr}</p>`});
-const serieCar=()=>mix([...faible(AS,6).map((h,i)=>qCar(h,["asm","dec","sens"][i%3])),...faible(BR,4).map((h,i)=>qCar(h,i%2?"inv":"sens"))]);
+const ORDRE=[...BR,...AS,...HL.filter(h=>!BR.includes(h)&&!AS.includes(h))];
+const serieCar=()=>{const r=aRevoir().filter(x=>x.z).slice(0,7),l=[...r,...mix(ORDRE.filter(h=>!st.hz[h.z]).slice(0,12)).slice(0,10-r.length)];return mix([...l,...faible(HL.filter(h=>!l.includes(h)),10-l.length)].map((h,i)=>qCar(h,genre(h,i))))};
 const serieCle=()=>mix(faible(CL,10).map((c,i)=>qCle(c,i%3)));
 function cars(){
   S=null;turn++;player.pause();head(true);
-  const tu=(z,l)=>`<button type="button" class="tu ${(st.hz[z]||0)>=3?"ok":""}" data-z="${z}"><b lang="zh-CN">${z}</b><small>${l}</small></button>`;
-  show(`<h2>Cahier de hanzi</h2><p>${HL.length} caractères à découvrir par leurs briques. Touche une case pour ouvrir sa fiche. Une case passe au jaune quand tu la maîtrises.</p>
+  const tu=(z,l)=>`<button type="button" class="tu ${(st.hz[z]||0)>=2?"ok":""}" data-z="${z}"><b lang="zh-CN">${z}</b><small>${l}</small></button>`;
+  show(`<h2>Cahier de hanzi</h2><p>${HL.length} caractères à découvrir par leurs briques. Touche une case pour ouvrir sa fiche. Une case passe au jaune quand tu t’en souviens encore un autre jour.</p>
   <div class="two"><button id="ex" type="button">S’entraîner</button><button class="alt" id="tr" type="button">Tracer</button></div><button class="alt" id="vc" type="button">Aller aux 18 clés</button>
   <h3>Les briques</h3><div class="tus">${BR.map(h=>tu(h.z,h.py)).join("")}</div>
   <h3>Les assemblages</h3><div class="tus">${AS.map(h=>tu(h.z,h.py)).join("")}</div>
@@ -1760,7 +1775,7 @@ function cars(){
   <h3 id="lc">Les 18 clés</h3><p>Une clé dit de quoi parle un caractère : l’eau, la main, la parole…</p><button class="alt" id="ek" type="button">Repérer les clés</button>
   ${[["Tu les connais presque déjà",1],["À apprendre ensuite",2],["Plus tard",3]].map(([t,g])=>`<p class="mute">${t}</p><div class="tus">${CL.filter(c=>c.g===g).map(c=>tu(c.k+"!",c.fr.replace(/^(la|le|les) |^l’/,"").split(",")[0])).join("")}</div>`).join("")}
   <h3>Comment les retenir</h3><div class="rg"><p><b>Décompose d’abord.</b> Un nouveau caractère, c’est souvent deux briques déjà connues.</p><p><b>Cherche la clé, puis le son.</b> Dans 妈, 女 donne le sens et 马 donne le son.</p><p><b>Invente une histoire bizarre.</b> La tienne tiendra mieux que la mienne : note-la sur la fiche.</p><p><b>Écris peu, mais de mémoire.</b> Trois fois avec le modèle, puis deux fois sans.</p></div>`,true);
-  tower.draw(st.fl);
+  
   on(".tu",e=>{const z=e.dataset.z;z.endsWith("!")?ficheCle(CL.find(c=>c.k===z.slice(0,-1))):ficheCar(H[z])});
   on("#ex",()=>train("Les caractères",serieCar,cars));on("#ek",()=>train("Les clés",serieCle,cars));on("#vc",()=>$("#lc").scrollIntoView());on("#tr",()=>tracer(BR[0].z,cars));
 }
@@ -1775,7 +1790,7 @@ function ficheCar(h){
   ${dans.length?`<p>On le retrouve dans :</p><div class="tus">${dans.map(x=>`<button type="button" class="tu" data-z="${x.z}"><b lang="zh-CN">${x.z}</b><small>${x.py}</small></button>`).join("")}</div>`:""}
   <label><b>Mon histoire à moi</b><textarea id="no" maxlength="300" placeholder="Invente ta propre image, la plus bizarre possible.">${esc(st.no[h.z]||"")}</textarea></label>
   <div class="foot"><div class="two"><button class="alt" id="tr" type="button">Tracer</button><button id="nx" type="button">Suivant</button></div></div>`,true);
-  tower.draw(st.fl);const s=()=>dire(h.z,h.py);
+  const s=()=>dire(h.z,h.py);
   on(".hp",s);if(!st.quiet)s();on("[data-z]",e=>H[e.dataset.z]&&ficheCar(H[e.dataset.z]));
   $("#no").oninput=e=>{const v=e.target.value.trim();if(v)st.no[h.z]=v.slice(0,300);else delete st.no[h.z];save()};
   on("#tr",()=>tracer(h.z,()=>ficheCar(h)));on("#nx",()=>ficheCar(HL[(i+1)%HL.length]));
@@ -1784,12 +1799,12 @@ function ficheCle(c){
   turn++;player.pause();head(true);backTo(cars);
   show(`<div class="sheet">${ficheK(c)}</div><p>Touche un caractère pour l’entendre :</p><div>${c.e.map((e,i)=>`<button class="w" type="button" data-i="${i}"><span class="z" lang="zh-CN">${e.z}</span><span><span class="p">${e.py}</span><span class="f">${e.fr}</span></span><span style="width:26px" aria-hidden="true">${HP}</span></button>`).join("")}</div>
   <div class="foot"><button id="nx" type="button">Clé suivante</button></div>`,true);
-  tower.draw(st.fl);on(".w",e=>{const x=c.e[e.dataset.i];dire(x.z,x.py)});on("#nx",()=>ficheCle(CL[(CL.indexOf(c)+1)%CL.length]));
+  on(".w",e=>{const x=c.e[e.dataset.i];dire(x.z,x.py)});on("#nx",()=>ficheCle(CL[(CL.indexOf(c)+1)%CL.length]));
 }
 /* --- les modes de jeu --- */
 function dechHub(){
-  const g=(n,f)=>()=>train(n,()=>mix(f()),dechHub),vus=Object.values(st.hz).filter(n=>n>=3).length,lu=()=>HL.filter(h=>!/^\(/.test(h.fr));
-  hub("Déchiffrer les caractères",vus?`Maîtrisés : ${vus}. Ceux que tu rates reviennent plus souvent.`:"Choisis un jeu. Les caractères que tu rates reviennent plus souvent.",[
+  const g=(n,f)=>()=>train(n,()=>mix(f()),dechHub),vus=HL.filter(h=>st.hz[h.z]>=2).length,lu=()=>HL.filter(h=>!/^\(/.test(h.fr));
+  hub("Déchiffrer les caractères",vus?`Caractères retenus : ${vus}. Ceux à revoir aujourd’hui passent en premier.`:"Choisis un jeu. Chaque caractère revient quelques jours plus tard, pour vérifier que tu t’en souviens.",[
   ["义","Sens","Que veut dire ce caractère ?",g("Sens",()=>faible(lu(),10).map(h=>qCar(h,"sens")))],
   ["找","Retrouver","Quel caractère correspond au sens ?",g("Retrouver",()=>faible(lu(),10).map(h=>qCar(h,"inv")))],
   ["拼","Assembler","日 + 月, ça donne quoi ?",g("Assembler",()=>faible(AS,10).map(h=>qCar(h,"asm")))],
@@ -1810,7 +1825,7 @@ function tracer(z,back){
   <div class="two"><button class="alt" id="pv" type="button">Précédent</button><button id="sv2" type="button">Suivant</button></div>
   <div class="links"><button class="txt" id="ec" type="button">Écouter</button></div>
   <div class="rg"><p><b>Dans quel ordre ?</b></p><p>De haut en bas : 三. De gauche à droite : 林.</p><p>Le trait couché avant le trait debout : 十. Celui qui penche à gauche avant celui de droite : 人.</p><p>Le tour d’abord, puis l’intérieur, et on ferme : 国. Le centre avant les côtés : 小.</p></div>`,true);
-  tower.draw(st.fl);
+  
   const cv=$("canvas"),cx=cv.getContext("2d");let d=null;
   const r0=cv.getBoundingClientRect(),dp=devicePixelRatio||1;cv.width=r0.width*dp;cv.height=r0.height*dp;cx.scale(dp,dp);cx.lineCap=cx.lineJoin="round";cx.strokeStyle=cx.fillStyle="#20303a";
   const ps=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*r0.width/r.width,(e.clientY-r.top)*r0.height/r.height]},ep=r0.width/24;
@@ -1834,7 +1849,7 @@ function askDic(it){
   const w=it.w;show(`<p class="ask">Écris ce que tu entends, en pinyin</p><button class="hp" type="button" aria-label="Réécouter">${HP}</button><p class="warn" id="lw" hidden></p>
   <form id="f"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Ta réponse en pinyin" placeholder="ni3 hao3"><p class="mute c" style="margin-top:8px">Un chiffre après chaque syllabe pour le ton : ni3 hao3. Rien pour le ton léger. Pour ü, écris v.</p></form>
   <div class="foot"><button id="nx" type="button">Vérifier</button><button class="txt" id="dk" type="button">Je ne sais pas</button></div>`,true);
-  S.h=0;tower.draw(st.fl);const pl=async()=>{const r=await play(w),b=$("#lw");if(b){b.hidden=r==="ok";b.textContent=r==="touch"?"Touche le haut-parleur pour entendre.":"Le son ne se charge pas. Vérifie ta connexion internet."}};
+  const pl=async()=>{const r=await play(w),b=$("#lw");if(b){b.hidden=r==="ok";b.textContent=r==="touch"?"Touche le haut-parleur pour entendre.":"Le son ne se charge pas. Vérifie ta connexion internet."}};
   on(".hp",pl);pl();
   const fin=v=>{const a=lisPy(v),e=lisPy(sylls(w).join(" ")),ok=a.l===e.l&&(a.t===e.t||a.t===e.t.replace("33","23"));
     resQ({...it,snd:w.a,z:w.z,ok:`${hz(w)}${pyHTML(w)}${toneLine(w)}<p class="fr" style="font-size:24px">${w.fr}</p>${!ok&&v?`<p class="note">${a.l===e.l?"Les lettres sont justes, ce sont les tons qui changent.":a.t===e.t?"Les tons sont justes, regarde les lettres.":"Réécoute-le en le lisant."}</p>`:""}`},ok,v?esc(v):"")};
@@ -1850,9 +1865,9 @@ function planPage(){
   const pr=PLAN.findIndex((x,i)=>!st.pl.includes(i));if(jourOuvert===-1)jourOuvert=Math.max(0,pr);
   show(`<h2>Le programme en 21 jours</h2><p>Une étape à la fois, à ton rythme : rien ne se perd si tu sautes un jour.</p><div class="bar" style="flex:none"><i style="width:${st.pl.length/21*100}%"></i></div><p class="mute c">${st.pl.length} sur 21</p>
   ${PLAN.map((x,i)=>`${i%7?"":`<h3>${["Semaine 1 : les tons et les sons simples","Semaine 2 : les sons qui piègent","Semaine 3 : lire des mots entiers"][i/7]}</h3>`}<button class="cours ${st.pl.includes(i)?"ok":""}" type="button" data-i="${i}" aria-expanded="${i===jourOuvert}"><span class="kz" style="font-family:var(--fun);font-weight:400">${i+1}</span><span><b>${x.n}</b><small>${st.pl.includes(i)?"Fait ✓":i===pr?"À faire maintenant":""}</small></span></button>${i===jourOuvert?`<div class="rg" id="jo"><p>${x.t}</p><div class="cmp" style="justify-content:flex-start">${x.a.map(a=>`<button type="button" data-a="${a}">${actNom[a]}</button>`).join("")}</div><button class="alt" type="button" id="jf">${st.pl.includes(i)?"Remettre à faire":"J’ai fini cette étape"}</button></div>`:""}`).join("")}`,true);
-  tower.draw(st.fl);const b=$("#jo");if(b&&jourOuvert>1)b.previousElementSibling.scrollIntoView();
+  const b=$("#jo");if(b&&jourOuvert>1)b.previousElementSibling.scrollIntoView();
   on(".cours",e=>{const i=+e.dataset.i;jourOuvert=i===jourOuvert?-2:i;planPage()});on("[data-a]",e=>actSon[e.dataset.a](planPage));
-  on("#jf",()=>{const i=jourOuvert;if(st.pl.includes(i))st.pl=st.pl.filter(x=>x!==i);else{st.pl.push(i);up();jourOuvert=-1}save();planPage()});
+  on("#jf",()=>{const i=jourOuvert;if(st.pl.includes(i))st.pl=st.pl.filter(x=>x!==i);else{st.pl.push(i);save();jourOuvert=-1}save();planPage()});
 }
 function sonsHub(){hub("Pinyin en 21 jours","Les quatre tons, puis les sons qui piègent les francophones. Suis le programme ou pioche.",[
   ["廿","Le programme, jour par jour",st.pl.length?`${st.pl.length} sur 21`:"21 étapes d’environ 20 minutes",planPage],
@@ -1867,12 +1882,12 @@ const exBtn=e=>`<button class="alt" type="button" data-z="${e.z}" data-p="${e.py
 function sonsPage(b){
   S=null;turn++;player.pause();head(true);backTo(typeof b==="function"?b:sonsHub);
   show(`<h2>Les sons qui piègent</h2><p>Touche un exemple, écoute, puis répète en plaçant bien ta bouche.</p><p class="warn" id="lw" hidden></p>${SONS.map(s=>`<div class="rg"><p><b style="font:700 24px 'Noto Sans',sans-serif">${s.k}</b><br><b>${s.t}</b></p><p>${s.d}</p><div class="cmp" style="justify-content:flex-start">${s.e.map(exBtn).join("")}</div></div>`).join("")}`,true);
-  tower.draw(st.fl);on("[data-p]",e=>dire(e.dataset.z,e.dataset.p));
+  on("[data-p]",e=>dire(e.dataset.z,e.dataset.p));
 }
 function deuxPage(b){
   S=null;turn++;player.pause();head(true);backTo(typeof b==="function"?b:sonsHub);
   show(`<h2>Les tons par deux</h2><p>On entend rarement un ton seul. Touche chaque case et répète la mélodie.</p>${DEUX.map((r,i)=>`<h3>Ton ${i+1}, puis…</h3><div class="two">${r.map((x,j)=>{const z=x.slice(0,2),p=x.slice(3);return `<button class="alt" type="button" data-z="${z}" data-p="${p}" style="font-family:Rubik,'Noto Sans',sans-serif;font-size:17px;padding:8px"><span style="display:flex;justify-content:center;gap:4px;background:var(--paper);border-radius:8px;padding:2px;margin-bottom:4px">${[i+1,j+1].map(t=>curve(t,"mini")).join("")}</span>${zz(z,1.4)}<br>${zPy(p.replace("shuí","shuǐ"))}</button>`}).join("")}</div>`).join("")}<h3>Les tons qui changent</h3><div class="rg"><p><b>Deux tons 3 de suite</b> : le premier se dit comme un ton 2. 你好 se dit ní hǎo.</p><p><b>Un ton 3 devant un autre ton</b> reste grave et ne remonte pas : 北京, 你们.</p><p><b>不</b> devient bú devant un ton 4 : 不是. Sinon il reste bù : 不好.</p><p><b>一</b> devient yí devant un ton 4 (一个) et yì devant les autres (一天). Seul ou quand on compte, il reste yī.</p></div>`,true);
-  tower.draw(st.fl);on("[data-p]",e=>dire(e.dataset.z,e.dataset.p));
+  on("[data-p]",e=>dire(e.dataset.z,e.dataset.p));
 }
 
 /* ---------- les mots ---------- */
@@ -1909,7 +1924,7 @@ function repeter(c0,back){
   <div class="two"><button class="alt" id="vp" type="button">Cacher le pinyin</button><button class="alt" id="vf" type="button">Cacher le français</button></div>
   <div class="two"><button class="alt" id="vi" type="button">Voix ${st.slow?"lente":"normale"}</button><button class="alt" id="fo" type="button">${fois} fois chacune</button></div>
   <div class="foot"><button id="nx" type="button">Commencer</button><div class="two"><button class="alt" id="pv" type="button">Précédente</button><button class="alt" id="sv2" type="button">Suivante</button></div></div>`,true);
-  tower.draw(st.fl);const ici=$("#br");
+  const ici=$("#br");
   if(!c.p.length){$("#et").textContent="Pas de son pour cette série sur cet appareil.";$("#nx").disabled=$("#pv").disabled=$("#sv2").disabled=true;return}
   const barre=ms=>{const b=$("#br");b.style.transition="none";b.style.width="0";b.offsetWidth;if(ms){b.style.transition=`width ${ms}ms linear`;b.style.width="100%"}};
   const voir=()=>{const p=c.p[i];$("#ct").textContent=`${i+1} sur ${c.p.length}`;$("#sh").innerHTML=`<p class="ph" lang="zh-CN">${phZ(p)}</p>${py?phPy(p):""}${fr?`<p>${p.fr}</p>`:""}`};
@@ -1937,7 +1952,7 @@ function list(){
   head(true);
   show(`<h2>Tous les mots</h2><p>Les 300 mots du HSK 1, plus ${W.length-300} mots utiles. Touche un mot pour l’entendre. Les six barres se remplissent à mesure que tu le retiens.</p><p class="warn" id="lw" hidden></p>
   <div class="th">${THEMES.map(t=>`<h3>${t.n}</h3>${t.w.map(w=>{const p=st.w[w.z]?st.w[w.z].p:0;return `<button class="w" type="button" data-z="${w.z}"><span class="z" lang="zh-CN">${w.z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span class="pl" role="img" aria-label="${p} sur 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?"on":""}"></i>`).join("")}</span></button>`}).join("")}`).join("")}</div>`,true);
-  tower.draw(st.fl);
+  
   on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w&&r!=="ok"){w.hidden=false;w.textContent="Pas de son disponible pour ce mot sur cet appareil.";w.scrollIntoView({block:"center"})}});
 }
 function backup(){
@@ -1947,7 +1962,7 @@ function backup(){
   <textarea id="cd" readonly aria-label="Code de ta progression">${code}</textarea><button id="cp" type="button">Copier le code</button>
   <h3>Reprendre une progression</h3><p>Colle ici le code copié ailleurs. Il remplacera la progression de cet appareil.</p>
   <textarea id="pt" aria-label="Code à reprendre"></textarea><button class="alt" id="rs" type="button">Remplacer ma progression</button><p class="c" id="ms" role="status"></p>`,true);
-  tower.draw(st.fl);
+  
   on("#cp",async()=>{$("#cd").select();try{await navigator.clipboard.writeText(code);$("#ms").textContent="Code copié."}catch(e){$("#ms").textContent="Le code est sélectionné : copie-le avec le menu de ton appareil."}});
   let sure=false;
   on("#rs",e=>{let o;try{o=JSON.parse(decodeURIComponent(escape(atob($("#pt").value.trim()))))}catch(x){}
@@ -1961,9 +1976,10 @@ function about(){
   <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin vient de ce document. Les traductions et les remarques en français ont été écrites pour cette page. Les thèmes « En plus du HSK 1 » ne font pas partie du programme officiel.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
-  <div><h3>Le rythme des révisions</h3><p>Un mot réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. Un mot raté revient pendant la séance, puis le lendemain.</p></div>
-  <div><h3>Ta progression</h3><p>La page retient tout : les mots vus, leur prochaine révision, ton niveau dans les tons et tes leçons. Tout est gardé dans ce navigateur, sans compte, et n’est envoyé à personne. La page est hébergée par GitHub et charge ses polices depuis Google.</p></div></div>`,true);
-  tower.draw(st.fl);
+  <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>
+  <div><h3>Ta tour</h3><p>Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour. Ceux que tu viens de découvrir sont en chantier. Si tu en oublies un, son étage repasse en chantier jusqu’à ce que tu le retrouves.</p></div>
+  <div><h3>Ta progression</h3><p>La page retient tout : les mots et les caractères vus, leur prochaine révision, ton niveau dans les tons et tes leçons. Tout est gardé dans ce navigateur, sans compte, et n’est envoyé à personne. La page est hébergée par GitHub et charge ses polices depuis Google.</p></div></div>`,true);
+  
 }
 st=clean(read());home();
 </script>

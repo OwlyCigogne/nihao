@@ -9,6 +9,8 @@ Cinq minutes de mandarin par jour, en français, pour grands débutants : les to
 - **Écouter et répéter** : chaque phrase est lue, puis la page laisse le temps de la redire.
 - **Leçons, mots et jeu des tons** : quatorze leçons, des mots à choisir par thème, une séance quotidienne.
 
+Les mots et les caractères reviennent après 1, 3, 7, 14, 30 puis 90 jours ; chaque étage de la tour est un mot ou un caractère dont on s’est souvenu un autre jour.
+
 La page retient la progression dans le navigateur, sans compte.
 
 Aux 300 mots officiels s’ajoutent 23 mots utiles, rangés à part.

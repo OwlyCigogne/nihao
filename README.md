@@ -2,9 +2,16 @@
 
 Cinq minutes de mandarin par jour, en français, pour grands débutants : les tons à l'oreille et les 300 mots du HSK 1.
 
-On choisit ses mots par thème, on suit des leçons courtes avec des phrases à remettre dans l’ordre, et on lit de petits textes. La page retient la progression dans le navigateur, sans compte.
+- **Pinyin en 21 jours** : les tons, les sons qui piègent les francophones, la dictée, un programme par étapes.
+- **Cahier de hanzi** : 179 caractères expliqués par leurs briques, 18 clés, tracé au doigt.
+- **Déchiffrer les caractères** : neuf jeux (sens, assembler, décomposer, écoute…).
+- **Déchiffrer le chinois** : douze petits textes aux mots cliquables, avec des questions.
+- **Écouter et répéter** : chaque phrase est lue, puis la page laisse le temps de la redire.
+- **Leçons, mots et jeu des tons** : quatorze leçons, des mots à choisir par thème, une séance quotidienne.
 
-Aux 300 mots officiels s’ajoutent 17 mots utiles, rangés à part.
+La page retient la progression dans le navigateur, sans compte.
+
+Aux 300 mots officiels s’ajoutent 23 mots utiles, rangés à part.
 
 ## Sources
 

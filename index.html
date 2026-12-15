@@ -1873,7 +1873,7 @@ function home(){
   tower.draw(st.fl);
   on("#ap",()=>lessonPage(pl));on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-m]",e=>{st.mn=+e.dataset.m;save();home();$(`[data-m="${st.mn}"]`).focus({preventScroll:true})});on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
 }
-const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>examPage()]]]];
+const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>examPage()]]],["Jouer",[["茶","La maison de thé",()=>{location.href="the/"}],["街","La rue des jeux",()=>{location.href="rue/"}]]]];
 function reglages(){
   const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
   hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],

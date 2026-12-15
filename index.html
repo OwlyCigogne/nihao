@@ -882,7 +882,7 @@ function home(){
   show(`${saveWarn()}
   <div class="stats"><div><b>${st.fl}</b><span>étage${st.fl>1?"s":""}</span></div><div><b>${known()}</b><span>mots sur ${tot}</span></div><div><b>${st.lv+1}/5</b><span>niveau des tons</span></div></div>
   <button class="big" id="go" type="button">${done?"Encore une séance":st.days.length?"La séance du jour":"Commencer"}</button>
-  <p class="mute c">${done?"La séance d’aujourd’hui est faite, bravo. ":"Environ 5 minutes : 10 tons"+(nw?`, ${nw} mot${nw>1?"s":""} nouveau${nw>1?"x":""}`:"")+(d?`, ${Math.min(d,12)} à revoir`:"")+". "}${markText()}</p>
+  <p class="mute c">${done?"La séance d’aujourd’hui est faite, bravo. ":"5 à 10 minutes : 6 tons"+(nw?`, ${nw} mot${nw>1?"s":""} nouveau${nw>1?"x":""}`:"")+(d?`, ${Math.min(d,12)} à revoir`:"")+". "}${markText()}</p>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Choisir mes mots ».</p>':""}
   ${st.days.length||known()?`<p class="c">Mots bien retenus : ${mine().filter(w=>st.w[w.z]&&st.w[w.z].p>=4).length}.</p>`:""}
   <div class="two"><button class="alt" id="gt"
@@ -911,7 +911,7 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.ran
 function start(mode){
   if(!st.seen&&mode!=="mots"&&!st.quiet)return lesson(()=>start(mode));
   const q=[];
-  if(mode!=="mots")for(let i=0;i<10;i++)q.push({k:"ton"});
+  if(mode!=="mots")for(let i=0;i<(mode==="tons"?10:3);i++)q.push({k:"ton"});
   if(mode!=="tons"){
     let dl=due();
     if(mode==="mots"&&dl.length<10)dl=dl.concat(mix(mine().filter(w=>st.w[w.z]&&!dl.includes(w))).sort((a,b)=>st.w[a.z].p-st.w[b.z].p).slice(0,10-dl.length).map(w=>w));
@@ -920,10 +920,11 @@ function start(mode){
     const a=[];
     nw.forEach((w,i)=>{a.push({k:"neuf",w});if(i)a.push({k:"mot",w:nw[i-1],first:true})});
     if(nw.length)a.push({k:"mot",w:nw[nw.length-1],first:true});
-    nw.forEach(w=>a.push({k:"mot",w,free:true,rev:true}));
+    mix(nw).forEach((w,i)=>a.push({k:"mot",w,free:true,m:["son","py","rev"][i%3]}));
     const gap=rv.length?(a.length+1)/rv.length:0;rv.forEach((r,i)=>a.splice(Math.min(a.length,Math.round(i*gap)+i),0,r));
+    if(mode==="jour")a.splice(Math.ceil(a.length/2),0,{k:"ton"},{k:"ton"},{k:"ton"});
     q.push(...a);
-    if(mode==="jour")q.push(...mix(CO.filter(c=>!c.t).flatMap(c=>c.p).filter(p=>p.t.length>3&&p.t.every(z=>!BY[z]||st.w[z]))).slice(0,2).map(p=>({k:"phr",p})));
+    if(mode==="jour")q.push(...mix(CO.filter(c=>!c.t).flatMap(c=>c.p).filter(p=>p.t.length>3&&p.t.every(z=>!BY[z]||st.w[z]))).slice(0,3).map((p,i)=>({k:["sens","trou","phr"][i],p})));
   }
   launch(mode,q);
 }
@@ -942,7 +943,7 @@ function next(){
   if(!S.q.length)return finish();
   const it=S.q.shift();S.done++;
   if(!S.noAudio)S.q.slice(0,4).forEach(n=>n.w&&n.w.a.forEach(f=>load(f).catch(()=>{})));
-  ({ton:askTone,neuf:newWord,mot:askWord,phr:askPh})[it.k](it);
+  ({ton:askTone,neuf:newWord,mot:askWord,phr:askPh,sens:askSens,trou:askTrou})[it.k](it);
 }
 function go(label="Continuer"){return `<div class="foot"><button id="nx" type="button">${label}</button></div>`}
 function armNext(){on("#nx",next);const b=$("#nx");b.focus({preventScroll:true});keys=e=>{if(e.key==="r"&&$(".hp"))$(".hp").click()}}
@@ -1036,17 +1037,27 @@ function newWord
   on("#kn",()=>{S.q.forEach(q=>{if(q.w===w&&q.first)q.sure=true});next()});armNext();
 }
 /* mots trop proches pour être proposés ensemble */
-const NEAR=["会 能 可以","要 想","元 块","日 号 天","二 两","看 见","说 叫","也 还 再 都","多少 几","一些 些 有些 有的 一点儿","商店 店 超市 书店","房间 家","没关系 不客气 没事","喜欢 爱","小时 点 分 分钟 时间 时候","学习 读书 上学","睡 休息 睡觉","工作 上班","漂亮 好看","很 非常 真 太","哪儿 哪里","这儿 这里 这边","那儿 那里 那边","这 这个","那 那个","哪 哪个 哪些","他 她 它 他们 她们 它们","汉语 中文 汉字 字","女 女士","男 先生","知道 认识 会","饭 米饭","边 外 外边","上 下","个 本 件 只 口"].map(s=>s.split(" "));
+const NEAR=["会 能 可以","要 想","元 块","日 号 天","二 两","看 见","说 叫","也 还 再 都","多少 几","一些 些 有些 有的 一点儿","商店 店 超市 书店","房间 家","没关系 不客气 没事","喜欢 爱","小时 点 分 分钟 时间 时候","学习 读书 上学","睡 休息 睡觉","工作 上班","漂亮 好看","很 非常 真 太","哪儿 哪里","这儿 这里 这边","那儿 那里 那边","这 这个","那 那个","哪 哪个 哪些","他 她 它 他们 她们 它们","汉语 中文 汉字 字","女 女士","男 先生","知道 认识 会","饭 米饭","边 外 外边","上 下","个 本 件 只 口","你 您","不 没有 没事","这 那 这个 那个","去 来 到 回"].map(s=>s.split(" "));
 const clash=(a,b)=>a.fr===b.fr||[...a.z].some(c=>b.z.includes(c))||NEAR.some(g=>g.includes(a.z)&&g.includes(b.z));
 function wrongs(w,rev){
-  const ok=W.filter(x=>x!==w&&!clash(w,x)&&!x.fr.startsWith("(")),out=[];
+  const ok=W.filter(x=>x!==w&&x.py!==w.py&&!clash(w,x)&&!x.fr.startsWith("(")),out=[];
   const near=mix(ok.filter(x=>(st.w[x.z]||Math.abs(x.i-w.i)<40)&&(!rev||x.z.length===w.z.length))).concat(mix(ok));
   for(const x of near){if(out.length===3)break;if(!out.includes(x)&&!out.some(y=>clash(x,y)))out.push(x)}
   return out;
 }
+/* le même mot avec d’autres tons */
+function fauxPinyin(w){
+  const t=w.num.map(s=>s.slice(-1)),out=new Set();
+  w.num.forEach((s,i)=>{if(t[i]!=="5")for(const k of "1234"){if(k===t[i]||(k==="2"&&t[i]==="3"&&t[i+1]==="3"))continue;out.add(sylls({py:w.py,num:w.num.map((x,j)=>j===i?x.slice(0,-1)+k:x)}).join(""))}});
+  return mix([...out]).slice(0,3);
+}
+/* m : "sens" (lire), "rev" (retrouver le caractère), "son" (à l’oreille), "py" (retrouver les tons) */
 function askWord(it){
-  const w=it.w,rev=it.rev!==undefined?it.rev:(!it.first&&st.w[w.z]&&st.w[w.z].p>=2&&Math.random()<.5);
-  it.rev=rev;const op=mix([w,...wrongs(w,rev)]);
+  const w=it.w,snd=!S.noAudio&&w.a.length>0;
+  if(!it.m)it.m=it.first||!st.w[w.z]?"sens":rnd(st.w[w.z].p>=2?["sens","rev","son","py"]:["sens","son","py"]);
+  if(it.m==="son"&&!snd||it.m==="py"&&fauxPinyin(w).length<3)it.m="rev";
+  if(it.m==="son"||it.m==="py"){it.rev=false;return askEar(it)}
+  const rev=it.m==="rev";it.rev=rev;const op=mix([w,...wrongs(w,rev)]);
   show(rev?`<p class="ask">Comment ça s’écrit ?</p><p class="fr" style="padding:14px 0">${w.fr}</p><div class="opts g2">${op.map(x=>`<button type="button" lang="zh-CN" data-z="${x.z}">${x.z}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`
   :`<p class="ask">Que veut dire ce mot ?</p>${hz(w)}<div class="cmp" style="min-height:56px;align-items:center">${hasSound(w)?hpBtn(w):""}<button class="txt" id="hint" type="button">Voir le pinyin</button></div><div class="opts">${op.map(x=>`<button type="button" data-z="${x.z}">${x.fr}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
   if(document.getElementById("scene").clientHeight!==S.h){tower.draw(st.fl);S.h=document.getElementById("scene").clientHeight}
@@ -1054,6 +1065,20 @@ function askWord(it){
   let sent=false;const ans=z=>{if(!sent){sent=true;wordResult(it,z)}};
   on(".opts button",e=>ans(e.dataset.z));on("#dk",()=>ans(""));
   keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(op[n-1].z);if(e.key==="r"&&!rev)play(w)};
+}
+function askEar(it){
+  const w=it.w,son=it.m==="son",ok=sylls(w).join(""),snd=!S.noAudio&&w.a.length>0;
+  const op=son?mix([w,...wrongs(w,false)]).map(x=>[x.z,x.fr]):mix([ok,...fauxPinyin(w)]).map(x=>[x===ok?w.z:"",x]);
+  show(`<p class="ask">${son?"Écoute : que veut dire ce mot ?":snd?"Écoute : comment ça se prononce ?":"Comment ça se prononce ?"}</p>${son?`<button class="hp" type="button" aria-label="Réécouter">${HP}</button>`:`${hz(w)}<p class="c">${w.fr}</p>${snd?`<button class="hp sm" type="button" aria-label="Réécouter">${HP}</button>`:""}`}<p class="warn" id="lw" hidden></p>
+  <div class="opts ${son?"":"g2"}">${op.map(([,t],i)=>`<button type="button" data-i="${i}" ${son?"":`lang="zh-Latn-pinyin" style="font:500 24px/1.2 'Noto Sans',system-ui,sans-serif;min-height:64px"`}>${t}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
+  if(document.getElementById("scene").clientHeight!==S.h){tower.draw(st.fl);S.h=document.getElementById("scene").clientHeight}
+  const me=S,pl=async()=>{const r=await play(w),b=$("#lw");if(S!==me||!b)return;b.hidden=r==="ok";
+    if(r==="touch")b.textContent="Touche le haut-parleur pour entendre le mot.";
+    if(r==="ko"){b.innerHTML='Le son ne se charge pas. <button class="txt" type="button" id="ns">Continuer sans le son</button>';on("#ns",()=>{S.noAudio=true;it.m="sens";askWord(it)})}};
+  if(snd){on(".hp",pl);pl()}
+  let sent=false;const ans=i=>{if(!sent){sent=true;it.mien=!son&&i>=0&&!op[i][0]?op[i][1]:"";wordResult(it,i<0?"":op[i][0])}};
+  on(".opts button",e=>ans(+e.dataset.i));on("#dk",()=>ans(-1));
+  keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(n-1);if(e.key==="r"&&snd)pl()};
 }
 function wordResult(it,z){
   const w=it.w,ok=z===w.z,c=st.w[w.z],isNew=!c;let msg;
@@ -1066,16 +1091,16 @@ function wordResult(it,z){
   }else{
     st.w[w.z]={p:1,d:day(1),x:(c?c.x:0)+1};save();S.rate.add(w.z);
     it.n=(it.n||0)+1;
-    if(it.n<4)S.q.splice(Math.min(3,S.q.length),0,{k:"mot",w,again:true,n:it.n,rev:it.rev});
+    if(it.n<4)S.q.splice(Math.min(3,S.q.length),0,{k:"mot",w,again:true,n:it.n,m:it.m});
     msg="Ce mot va revenir dans un instant, et encore demain.";
   }
   bar();
   const bad=!ok&&z?BY[z]:null;
   show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"À retenir"}</p>${sheet(w,!ok)}
-  ${bad?`<p class="c">Ton choix : ${it.rev?`<span lang="zh-CN" style="font-size:24px">${bad.z}</span> veut dire « ${bad.fr} ».`:`« ${bad.fr} » se dit <span lang="zh-CN" style="font-size:24px">${bad.z}</span> (${bad.py}).`}</p>`:""}
+  ${bad?`<p class="c">Ton choix : ${it.rev?`<span lang="zh-CN" style="font-size:24px">${bad.z}</span> veut dire « ${bad.fr} ».`:`« ${bad.fr} » se dit <span lang="zh-CN" style="font-size:24px">${bad.z}</span> (${bad.py}).`}</p>`:!ok&&it.mien?`<p class="c">Ton choix : <span style="font:500 22px 'Noto Sans',sans-serif">${it.mien}</span>. Regarde bien les accents.</p>`:""}
   <p class="mute c">${msg}</p>${go()}`,true);
   live(ok?"Juste":"La réponse était "+w.fr);
-  on(".hp",()=>play(w));if(!S.noAudio&&(it.rev||!ok))play(w);armNext();
+  on(".hp",()=>play(w));if(!S.noAudio&&(it.rev||it.m==="py"||!ok))play(w);armNext();
 }
 /* --- phrases à remettre dans l'ordre --- */
 function askPh(it){
@@ -1093,13 +1118,30 @@ function askPh(it){
   on("#nx",()=>phResult(it,pick.map(i=>T[i]).join(" ")===T.join(" "),pick.map(i=>T[i]).join("")));
   on("#dk",()=>phResult(it,false,""));
 }
+const PHR=CO.filter(c=>!c.t).flatMap(c=>c.p);
+function askSens(it){
+  const p=it.p,snd=phSound(p),fr=[...new Set(PHR.filter(x=>x!==p&&x.fr!==p.fr).sort((a,b)=>b.t.filter(z=>p.t.includes(z)).length-a.t.filter(z=>p.t.includes(z)).length).slice(0,8).map(x=>x.fr))],op=mix([p.fr,...mix(fr).slice(0,2)]);
+  show(`<p class="ask">Que veut dire cette phrase ?</p><p class="ph" lang="zh-CN">${phZ(p)}</p><div class="cmp" style="min-height:56px;align-items:center">${snd?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:""}<button class="txt" id="hint" type="button">Voir le pinyin</button></div>
+  <div class="opts">${op.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
+  S.h=0;tower.draw(st.fl);on("#hint",e=>{e.outerHTML=phPy(p)});on(".hp",()=>sayPh(p));if(snd&&!S.noAudio)sayPh(p);
+  const ans=i=>phResult(it,op[i]===p.fr,i<0?"":op[i]);on(".opts button",e=>ans(+e.dataset.i));on("#dk",()=>ans(-1));
+  keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(n-1);if(e.key==="r"&&snd)sayPh(p)};
+}
+function askTrou(it){
+  const p=it.p,c=p.t.map((z,i)=>i).filter(i=>BY[p.t[i]]),k=rnd(c),w=BY[p.t[k]],op=mix([w,...wrongs(w,true)]);
+  show(`<p class="ask">Quel mot manque ?</p><p class="fr">${p.fr}</p><p class="ph" lang="zh-CN">${p.t.map((z,i)=>i===k?'<span style="display:inline-block;min-width:1.6em;border-bottom:4px solid var(--go)" aria-label="mot manquant">&nbsp;</span>':z).join("")}</p>
+  <div class="opts g2">${op.map(x=>`<button type="button" lang="zh-CN" data-z="${x.z}">${x.z}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
+  S.h=0;tower.draw(st.fl);
+  const ans=z=>phResult(it,z===w.z,z?p.t.map((x,i)=>i===k?z:x).join(""):"");on(".opts button",e=>ans(e.dataset.z));on("#dk",()=>ans(""));
+  keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(op[n-1].z)};
+}
 function phResult(it,ok,mien){
   const p=it.p;if(!it.again){S.pN++;if(ok)S.pOk++}
-  if(ok)up();else if((it.n||0)<2)S.q.push({k:"phr",p,again:true,n:(it.n||0)+1});
+  if(ok)up();else if((it.n||0)<2)S.q.push({k:it.k,p,again:true,n:(it.n||0)+1});
   bar();
   show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"La bonne phrase"}</p>
   <div class="sheet"><p class="ph" lang="zh-CN">${phZ(p)}</p>${phPy(p)}<p style="font-size:22px;font-weight:700">${p.fr}</p>${phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:`<p class="mute" style="color:var(--t5)">Pas de son pour cette phrase sur cet appareil.</p>`}</div>
-  ${!ok&&mien?`<p class="c">Ta phrase : <span lang="zh-CN" style="font-size:24px">${mien}</span></p>`:""}<p class="mute c">${ok?"Répète-la à voix haute.":(it.n||0)<2?"Elle va revenir à la fin.":"Tu la retrouveras une autre fois."}</p>${go()}`,true);
+  ${!ok&&mien?`<p class="c">${it.k==="sens"?`Ton choix : « ${mien} »`:`Ta phrase : <span lang="zh-CN" style="font-size:24px">${mien}</span>`}</p>`:""}<p class="mute c">${ok?"Répète-la à voix haute.":(it.n||0)<2?"Elle va revenir à la fin.":"Tu la retrouveras une autre fois."}</p>${go()}`,true);
   live(ok?"Juste":"La bonne phrase : "+phZ(p));
   on(".hp",()=>sayPh(p));if(!S.noAudio&&phSound(p))sayPh(p);armNext();
 }
@@ -1110,13 +1152,14 @@ function finish(){
   if(s.mode==="jour"&&first){st.days.push(day());st.days.sort()}
   save();
   const passed=MARKS.filter(m=>m[0]>s.fl0&&m[0]<=st.fl).pop(),dm=mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day(1)).length;
+  const nl=s.mode==="jour"||s.co?CO.find(c=>!c.t&&!st.le.includes(c.i)):null;
   S=null;head();
   show(`<h2 class="c">${s.co?"Leçon terminée !":s.mode==="jour"?"Séance terminée !":"Entraînement terminé !"}</h2>
-  <div class="stats"><div><b>+${won}</b><span>étage${won>1?"s":""}</span></div><div><b>${s.co?s.pOk+"/"+s.pN:s.tN?s.tOk+"/"+s.tN:s.rate.size}</b><span>${s.co?"phrases justes du premier coup":s.tN?"tons justes":"mots à retravailler"}</span></div><div><b>${known()}</b><span>mot${known()>1?"s":""} appris</span></div></div>
+  <div class="stats"><div><b>+${won}</b><span>étage${won>1?"s":""}</span></div><div><b>${s.co?s.pOk+"/"+s.pN:s.tN?s.tOk+"/"+s.tN:s.rate.size}</b><span>${s.co?"réponses justes du premier coup":s.tN?"tons justes":"mots à retravailler"}</span></div><div><b>${known()}</b><span>mot${known()>1?"s":""} appris</span></div></div>
   ${passed?`<p class="warn c"><b>Ta tour a dépassé ${passed[1]} !</b></p>`:`<p class="c">Ta tour compte ${st.fl} étage${st.fl>1?"s":""}. ${markText()}</p>`}
   ${s.rate.size?`<p class="c">À revoir demain : ${[...s.rate].map(z=>`<span lang="zh-CN" style="font-size:24px">${z}</span> (${BY[z].fr})`).join(", ")}</p>`:""}
   ${s.mode==="jour"||s.mode==="mots"?`<p class="mute c">Demain, ${dm} mot${dm>1?"s":""} à revoir.</p>`:""}${saveWarn()}
-  <div class="foot"><button id="hm" type="button">Terminer</button></div>`);
+  <div class="foot">${nl?`<button class="alt" id="nl" type="button">Continuer : « ${nl.n} »</button>`:""}<button id="hm" type="button">Terminer</button></div>`);if(nl)on("#nl",()=>lessonPage(nl));
   tower.draw(st.fl);on("#hm",s.co?lessons:home);
 }
 addEventListener("keydown",e=>{if(keys&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/TEXTAREA|INPUT/.test(e.target.tagName))keys(e)});
@@ -1147,7 +1190,7 @@ function choose(then){
 function lessons(){
   S=null;turn++;player.pause();head(true);
   const li=c=>`<button class="cours ${st.le.includes(c.i)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${c.n}</b><small>${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${st.le.includes(c.i)?", faite ✓":""}</small></span></button>`;
-  show(`<h2>Leçons et phrases</h2><p>Une petite règle, puis des phrases à remettre dans l’ordre. À suivre dans l’ordre ou à piocher.</p><div>${CO.filter(c=>!c.t).map(li).join("")}</div>
+  show(`<h2>Leçons et phrases</h2><p>Une petite règle, puis des phrases à comprendre, à compléter et à remettre dans l’ordre. À suivre dans l’ordre ou à piocher.</p><div>${CO.filter(c=>!c.t).map(li).join("")}</div>
   <h3 style="font-size:21px">Textes à lire et à écouter</h3><div>${CO.filter(c=>c.t).map(li).join("")}</div>`,true);
   tower.draw(st.fl);on(".cours",e=>{const c=CO[e.dataset.i];c.t?readText(c):lessonPage(c)});
 }
@@ -1159,11 +1202,11 @@ function lessonPage(c){
   show(`<h2>${c.n}</h2><div class="rg">${c.r.map(r=>`<p>${zTag(r)}</p>`).join("")}</div>
   <p class="warn" id="lw" hidden></p><h3>Les mots</h3><div>${c.m.map(z=>{const w=BY[z];return `<button class="w" type="button" data-z="${z}"><span class="z" lang="zh-CN">${z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span aria-hidden="true" style="width:26px">${HP}</span></button>`}).join("")}</div>
   <button class="alt" id="pl" type="button">${!st.pool?"Réviser seulement ces mots":all?"Ces mots sont dans ta liste ✓":"Ajouter ces mots à ma liste"}</button>
-  <div class="foot"><button id="nx" type="button">${c.p.length?"Construire les phrases":"C’est compris"}</button></div>`,true);
+  <div class="foot"><button id="nx" type="button">${c.p.length?"Faire les exercices":"C’est compris"}</button></div>`,true);
   tower.draw(st.fl);
   on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w){w.hidden=r==="ok";w.textContent="Le son ne se charge pas. Vérifie ta connexion internet."}});
   on("#pl",e=>{if(!st.pool){st.pool=[...c.m];e.textContent="C’est fait : ta liste ne contient que ces mots ✓"}else{st.pool=[...new Set([...st.pool,...c.m])];e.textContent="Ces mots sont dans ta liste ✓"}st.pk=true;save()});
-  on("#nx",()=>{if(c.p.length)return launch("lec",c.p.map(p=>({k:"phr",p})),c);if(!st.le.includes(c.i))st.le.push(c.i);save();lessons()});
+  on("#nx",()=>{if(c.p.length)return launch("lec",[...c.p.map(p=>({k:"sens",p})),...mix(c.p).slice(0,3).map(p=>({k:"trou",p})),...mix(c.p).map(p=>({k:"phr",p}))],c);if(!st.le.includes(c.i))st.le.push(c.i);save();lessons()});
 }
 function readText(c){
   turn++;player.pause();head(true);backTo(lessons);

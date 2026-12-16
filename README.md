@@ -27,3 +27,7 @@ Aux 300 mots officiels s’ajoutent 23 mots utiles, rangés à part.
 - Structure de l’examen (parties, durées, barème) : [site officiel des tests de chinois](https://www.chinesetest.cn/HSK/1). Les questions sont écrites pour cette page.
 - Sons du dossier `sons/` : [Audio-CMN](https://github.com/hugolpz/audio-cmn/), 2015, Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Fichiers renommés, contenu inchangé.
 - Ordre et sens des traits (dossier `traits/`) : [Make Me a Hanzi](https://github.com/skishore/makemeahanzi), repris sans changement du paquet `hanzi-writer-data` 2.0.1, seuls les noms de fichiers diffèrent ; licence publique Arphic, voir `traits/ARPHICPL.TXT`.
+
+## Le style
+
+Les personnages et le décor viennent de `outils/bande.js` et `outils/ciel.js`. Après un changement, `bash outils/bande.sh` les recopie dans les pages.

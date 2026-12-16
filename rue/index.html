@@ -3,44 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#123c4a">
+<meta name="theme-color" content="#0f3a4a">
 <title>La rue Nihao</title>
 <meta name="description" content="Apprendre le mandarin et jouer avec : toutes les applications au même endroit.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2v8M32 50v12' stroke='%23ffc53d' stroke-width='6'/%3E%3Cpath fill='%23ff5a3c' stroke='%23082028' stroke-width='5' stroke-linejoin='round' d='M16 10h32q18 20 0 40H16q-18-20 0-40z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 22 116 116'%3E%3Cg stroke='%23082028' stroke-width='7' stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath fill='%23fff3d9' d='M12 102Q8 64 40 53Q50 47 52 38Q60 26 68 38Q70 47 80 53Q112 64 108 102Q107 130 80 130H40Q13 130 12 102z'/%3E%3Cpath fill='%23c8281c' d='M44 98H76Q74 118 60 118T44 98z'/%3E%3C/g%3E%3Ccircle cx='40' cy='82' r='9' fill='%23082028'/%3E%3Ccircle cx='80' cy='82' r='9' fill='%23082028'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--line:#082028;--go:#ffc53d;--fun:"Lilita One",Rubik,system-ui,sans-serif}
+:root{color-scheme:dark;--line:#082028;--zh:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;--go:#ffc53d;--fun:"Lilita One",Rubik,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-html{background:#123c4a}
-body{margin:0;color:#fff6e4;font:18px/1.4 Rubik,system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#123c4a,#4f5a68 60%,#d9705a) fixed;-webkit-tap-highlight-color:transparent}
+html{background:#0f3a4a}.sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%}.nua{animation:nua 70s ease-in-out infinite alternate}.nua.b{animation-duration:100s;animation-direction:alternate-reverse}.lam{animation:lam 14s ease-in-out infinite alternate}@keyframes nua{from{transform:translateX(-40px)}to{transform:translateX(50px)}}@keyframes lam{from{transform:translateY(26px)}to{transform:translateY(-40px)}}@media(prefers-reduced-motion:reduce){.nua,.lam{animation:none}}.lg{display:inline-flex;align-items:center;white-space:nowrap}.lg i{font-style:normal;display:inline-block;margin-right:1px;text-shadow:-2px -2px 0 var(--line),2px -2px 0 var(--line),-2px 2px 0 var(--line),2px 2px 0 var(--line),0 -3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line),0 5px 0 var(--line)}.lg i:nth-child(1){color:#ff6b4a;transform:rotate(-7deg)}.lg i:nth-child(2){color:#ffc53d;transform:translateY(2px) rotate(5deg)}.lg i:nth-child(3){color:#6fdc94;transform:rotate(-4deg)}.lg i:nth-child(4){color:#6fc4ff;transform:translateY(2px) rotate(5deg)}.lg i:nth-child(5){color:#ff9db0;transform:rotate(-5deg)}.lg em{font:700 .4em/1.02 var(--zh);font-style:normal;background:#d8301f;color:#fff3d9;border:3px solid var(--line);border-radius:7px;padding:3px 4px;margin-left:9px;transform:rotate(6deg);writing-mode:vertical-rl;text-shadow:none}
+body{margin:0;color:#fff6e4;font:18px/1.4 Rubik,system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 h1,h2,p{margin:0}h1,h2{font-family:var(--fun);font-weight:400}
-header{text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 4px}h1{font-size:38px;line-height:1.1;text-shadow:0 3px 0 var(--line)}h1 b{font-weight:400;color:var(--go)}
+header{text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 4px}h1{font-size:38px;line-height:1.1;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}h1>b{font-weight:400;text-shadow:0 3px 0 var(--line)}.m{position:relative}.m{display:flex!important;flex-direction:column}.m>svg{order:0}.m>div{order:2}.ami{order:1;align-self:flex-end;width:74px;height:0;margin-right:2px;position:relative;z-index:1}.ami svg{position:absolute;bottom:-4px;left:0}.ami.g{align-self:flex-start;margin:0 0 0 2px}
 main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:16px 16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px 18px;align-items:end;align-content:end}
 .m{display:block;color:inherit;text-decoration:none;max-width:360px;width:100%;margin:0 auto;transition:transform .15s}a.m:active{transform:translateY(3px)}@media(hover:hover){a.m:hover{transform:translateY(-5px)}}a.m:focus-visible{outline:4px solid #fff;outline-offset:4px;border-radius:20px}
 .m svg{display:block;width:100%;height:auto;margin-bottom:-4px}
-.m div{background:#fff3d9;color:#20303a;border:4px solid var(--line);border-radius:0 0 20px 20px;padding:12px 16px 14px;position:relative}
+.m>div{background:#fff3d9;color:#20303a;border:4px solid var(--line);border-radius:0 0 20px 20px;padding:12px 16px 14px;position:relative}
 .m h2{font-size:25px;line-height:1.15}.m small{display:block;margin-top:6px;font:500 16px/1.3 Rubik,system-ui,sans-serif;color:#8a4b00}
 .vide div{background:#1b5060;color:#fff6e4}
-footer{height:calc(34px + env(safe-area-inset-bottom));margin-top:-4px;background:#0c2c37;border-top:4px solid var(--line)}
+footer{position:relative;height:calc(34px + env(safe-area-inset-bottom));margin-top:-4px;background:#2f8a6b;border-top:4px solid var(--line)}
 </style>
 </head>
 <body>
-<header><h1>La rue <b>Nihao</b></h1><p>Où veux-tu aller ?</p></header>
+<svg class="sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<header><h1><b>La rue</b><span class="lg" role="img" aria-label="Nihao"><i>N</i><i>i</i><i>h</i><i>a</i><i>o</i><em lang="zh-CN" aria-hidden="true">你好</em></span></h1><p>Où veux-tu aller ?</p></header>
 <main>
 <a class="m" href="../">
 <svg viewBox="0 0 320 170" aria-hidden="true"><g stroke="#082028" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M160 6v18" fill="none"/><circle cx="160" cy="8" r="6" fill="#ffc53d"/><path d="M92 58q40-4 54-34h28q14 30 54 34v10H92z" fill="#ff7a59"/><path d="M116 68h88v30h-88z" fill="#fff3d9"/><path d="M54 112q40-2 56-22h100q16 20 56 22v12H54z" fill="#ff7a59"/><path d="M78 124h164v48H78z" fill="#fff3d9"/><path d="M140 136h40v36h-40z" fill="#b92c1b"/><path d="M94 136h28v20H94zM198 136h28v20h-28zM148 76h24v14h-24z" fill="#ffc53d"/><path d="M160 136v36" fill="none"/></g></svg>
-<div><h2>Nihao</h2><p>L’école : leçons, révisions, caractères et examen blanc.</p><small id="n1"></small></div></a>
+<span class="ami g" data-p="panda"></span><span class="ami" data-p="bao"></span><div><h2>Nihao</h2><p>L’école : leçons, révisions, caractères et examen blanc.</p><small id="n1"></small></div></a>
 <a class="m" href="../the/">
-<svg viewBox="0 0 320 170" aria-hidden="true"><g stroke="#082028" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70q44-4 56-40h152q12 36 56 40v14H28z" fill="#5a8f86"/><path d="M48 84h224v88H48z" fill="#a4552f"/><path d="M66 100h112v48H66z" fill="#ffe08a"/><path d="M206 98h46v74h-46z" fill="#7c3b34"/><circle cx="215" cy="136" r="3" fill="#ffc53d"/><path d="M122 100v48" fill="none"/><path d="M78 148q2-24 18-24t18 24z" fill="#ff7a59"/><circle cx="96" cy="118" r="10" fill="#f6d2a8"/><path d="M138 128h28q-1 16-14 16t-14-16z" fill="#8ce99a"/><path d="M147 120q-4-5 0-9M157 120q-4-5 0-9" fill="none" stroke-width="3"/><path d="M128 36h64v34h-64z" fill="#fff3d9"/><path d="M60 148h124" fill="none"/><path d="M40 84v10M280 84v10" fill="none"/><path d="M32 94h16q8 10 0 20H32q-8-10 0-20zM272 94h16q8 10 0 20h-16q-8-10 0-20z" fill="#ff5a3c"/></g><text x="160" y="63" text-anchor="middle" font-size="29" font-weight="700" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif" fill="#20303a">茶</text></svg>
-<div><h2>La maison de thé</h2><p>Le jeu : écoute les clients et sers la bonne commande.</p><small id="n2"></small></div></a>
+<svg viewBox="0 0 320 170" aria-hidden="true"><g stroke="#082028" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70q44-4 56-40h152q12 36 56 40v14H28z" fill="#5a8f86"/><path d="M48 84h224v88H48z" fill="#a4552f"/><path d="M66 100h112v48H66z" fill="#ffe08a"/><path d="M206 98h46v74h-46z" fill="#7c3b34"/><circle cx="215" cy="136" r="3" fill="#ffc53d"/><path d="M122 100v48" fill="none"/><path d="M78 148q2-18 18-18t18 18z" fill="#fffaf0"/><circle cx="84" cy="112" r="4" fill="#082028"/><circle cx="108" cy="112" r="4" fill="#082028"/><circle cx="96" cy="122" r="13" fill="#fffaf0"/><circle cx="91" cy="121" r="1" /><circle cx="101" cy="121" r="1"/><path d="M138 128h28q-1 16-14 16t-14-16z" fill="#8ce99a"/><path d="M147 120q-4-5 0-9M157 120q-4-5 0-9" fill="none" stroke-width="3"/><path d="M128 36h64v34h-64z" fill="#fff3d9"/><path d="M60 148h124" fill="none"/><path d="M40 84v10M280 84v10" fill="none"/><path d="M32 94h16q8 10 0 20H32q-8-10 0-20zM272 94h16q8 10 0 20h-16q-8-10 0-20z" fill="#ff5a3c"/></g><text x="160" y="63" text-anchor="middle" font-size="29" font-weight="700" font-family="PingFang SC,Microsoft YaHei,Noto Sans SC,sans-serif" fill="#20303a">茶</text></svg>
+<span class="ami" data-p="the"></span><div><h2>La maison de thé</h2><p>Le jeu : écoute les clients et sers la bonne commande.</p><small id="n2"></small></div></a>
 <div class="m vide" style="background:none;border:0;padding:0">
 <svg viewBox="0 0 320 110" aria-hidden="true"><g stroke="#082028" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M30 112V60h30v52M72 112V60h30v52M218 112V60h30v52M260 112V60h30v52" fill="#cf7a43"/><path d="M20 78h280" fill="none"/><path d="M160 112V70" fill="none" stroke-width="9"/><path d="M106 18h108v52H106z" fill="#ffc53d"/><path d="M106 18h108v52H106z" fill="none"/></g><text x="160" y="56" text-anchor="middle" font-size="34" font-family="Lilita One,Rubik,sans-serif" fill="#20303a">?</text></svg>
-<div><h2>Bientôt un autre jeu</h2><p>Le terrain est encore vide.</p></div></div>
+<span class="ami g" data-p="tigre"></span><span class="ami" data-p="dragon"></span><div><h2>Bientôt un autre jeu</h2><p>Le terrain est encore vide.</p></div></div>
 </main>
 <footer></footer>
 <script>
+/*BANDE : les personnages. Source : outils/bande.js, recopié dans les pages par outils/bande.sh */
+const BANDE=(()=>{
+  const K='stroke="#082028" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',p=(d,f,x="")=>`<path d="${d}" fill="${f||"none"}" ${K} ${x}/>`,ombre=d=>`<path d="${d}" fill="#082028" opacity=".16"/>`;
+  const joues=(y,c="#ff7f6b")=>`<ellipse cx="27" cy="${y}" rx="8" ry="5.500" fill="${c}" opacity=".75"/><ellipse cx="93" cy="${y}" rx="8" ry="5.500" fill="${c}" opacity=".75"/>`;
+  const feston=[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,b=(i+1)*Math.PI/6,q=t=>(60+46*Math.sin(t)).toFixed(1)+" "+(84-46*Math.cos(t)).toFixed(1);return (i?"":"M"+q(a))+`A13 13 0 0 1 ${q(b)}`}).join("")+"z";
+  /* z mot, py pinyin, fr sens, a son ; b corps, av devant le visage, y hauteur des yeux, o air habituel, br couleur des bras */
+  const L={
+  bao:{z:"包子",py:"bāozi",fr:"petit pain farci",y:82,o:"rit",j:1,b:p("M12 102Q8 64 40 53Q50 47 52 38Q60 26 68 38Q70 47 80 53Q112 64 108 102Q107 130 80 130H40Q13 130 12 102z","#fff3d9")+ombre("M14.500 104Q18 120 42 120H78Q102 120 105.500 104Q105 127.500 80 127.500H40Q15 127.500 14.500 104z")+p("M52 41Q49 54 36 60M60 37V54M68 41Q71 54 84 60","","style=\"stroke-width:4\"")},
+  panda:{z:"熊猫",py:"xióngmāo",fr:"panda",y:78,o:"dodo",br:"#20303a",b:`<circle cx="27" cy="46" r="15" fill="#20303a" ${K}/><circle cx="93" cy="46" r="15" fill="#20303a" ${K}/><rect x="11" y="38" width="98" height="92" rx="42" fill="#fffaf0" ${K}/>`+ombre("M15 98Q20 119 54 119H66Q100 119 105 98Q103 127.500 66 127.500H54Q17 127.500 15 98z")+`<ellipse cx="40" cy="79" rx="17" ry="20" fill="#20303a" transform="rotate(22 40 79)"/><ellipse cx="80" cy="79" rx="17" ry="20" fill="#20303a" transform="rotate(-22 80 79)"/>`+p("M62 40Q58 22 70 8","","style=\"stroke:#2f8a4e;stroke-width:6\"")+p("M66 20Q82 8 96 16Q84 28 66 20z","#6cc466")+p("M64 26Q50 14 38 20Q48 32 64 26z","#6cc466"),av:`<ellipse cx="60" cy="92" rx="6" ry="4" fill="#20303a"/>`},
+  dragon:{z:"龙",py:"lóng",fr:"dragon",y:70,o:"croc",b:p("M100 118Q126 122 122 100l10 2-8-20-14 14 6 2q2 12-12 8z","#4dbb6a")+p("M36 46Q18 38 20 12Q28 22 34 20Q34 34 48 42z","#ffc53d")+p("M84 46Q102 38 100 12Q92 22 86 20Q86 34 72 42z","#ffc53d")+`<rect x="13" y="38" width="94" height="92" rx="32" fill="#5fd07c" ${K}/>`+ombre("M15.500 102Q20 119 45 119H75Q100 119 104.500 102Q104 127.500 75 127.500H45Q16 127.500 15.500 102z")+p("M46 40L50 22 57 32 60 16 64 32 71 22 75 40Q60 48 46 40z","#ff5a3c"),av:`<ellipse cx="60" cy="99" rx="31" ry="18" fill="#b9f0b4" ${K}/><circle cx="51" cy="91" r="2.800" fill="#082028"/><circle cx="69" cy="91" r="2.800" fill="#082028"/>`+p("M30 96Q14 92 10 78M90 96Q106 92 110 78","","style=\"stroke-width:4\""),my:7},
+  lanterne:{z:"灯笼",py:"dēnglong",fr:"lanterne",y:78,o:"star",b:p("M60 28V14Q60 4 68 4")+p("M36 42H84Q126 86 84 126H36Q-6 86 36 42z","#ff5a3c")+`<path d="M46 44Q16 86 46 124M74 44Q104 86 74 124" fill="none" stroke="#b92c1b" stroke-width="4" opacity=".6"/>`+ombre("M19 98Q26 114 60 114T101 98Q97 112 83 123.500H37Q23 112 19 98z")+p("M38 28H82V42H38zM40 122H80V132H40z","#ffc53d")},
+  the:{z:"茶",py:"chá",fr:"thé",y:80,o:"lunettes",b:p("M102 66Q126 62 122 84Q118 102 98 100","","style=\"stroke-width:15\"")+`<path d="M102 66Q126 62 122 84Q118 102 98 100" fill="none" stroke="#eaf6ff" stroke-width="6" stroke-linecap="round"/>`+p("M14 50H106Q108 130 76 130H44Q12 130 14 50z","#eaf6ff")+`<path d="M21 108Q27 127.500 44 127.500H76Q93 127.500 99 108Q92 100 85 108T72 108 60 108 47 108 34 108 21 108z" fill="#3f86d8"/>`+`<ellipse cx="60" cy="50" rx="46" ry="11" fill="#9ed36a" ${K}/>`+p("M46 30Q38 22 46 14T46-2M66 32Q58 24 66 16T66 0","","style=\"stroke:#fff6e4;opacity:.75\"")},
+  lune:{z:"月饼",py:"yuèbing",fr:"gâteau de lune",y:78,o:"moustache",b:p(feston,"#f2a93b")+`<circle cx="60" cy="84" r="38" fill="#ffc869" stroke="#b86f16" stroke-width="3"/>`+ombre("M17 98Q60 134 103 98Q96 133 60 133T17 98z")+`<g fill="none" stroke="#b86f16" stroke-width="3.500" stroke-linecap="round"><path d="M60 62V52M52 60l-5-7M68 60l5-7M47 65H73"/></g>`},
+  peche:{z:"桃",py:"táo",fr:"pêche",y:82,o:"clin",j:1,b:p("M60 46Q30 26 13 64Q4 104 44 128Q60 134 76 128Q116 104 107 64Q90 26 60 46z","#ffa7b5")+ombre("M13 88Q28 116 60 116T107 88Q102 114 75 126Q60 131.500 45 126Q18 114 13 88z")+p("M60 46Q66 54 62 62")+p("M58 44Q54 30 62 20","","style=\"stroke:#6b3a1e\"")+p("M61 36Q72 14 98 20Q90 42 61 36z","#6cc466")+p("M57 38Q44 18 22 26Q32 46 57 38z","#6cc466")},
+  tigre:{z:"老虎",py:"lǎohǔ",fr:"tigre",y:80,o:"fier",b:p("M100 118Q124 116 118 92","","style=\"stroke-width:15\"")+`<path d="M100 118Q124 116 118 92" fill="none" stroke="#ff9a3c" stroke-width="6" stroke-linecap="round"/>`+p("M16 62Q8 28 24 28Q38 30 46 44zM104 62Q112 28 96 28Q82 30 74 44z","#ff9a3c")+`<rect x="12" y="38" width="96" height="92" rx="36" fill="#ff9a3c" ${K}/>`+ombre("M15 100Q20 119 48 119H72Q100 119 105 100Q104 127.500 72 127.500H48Q16 127.500 15 100z")+p("M50 48H70M52 55H68M49 62H71M60 48V62M14 88H24M16 99H25M106 88H96M104 99H95","","style=\"stroke-width:4.500\""),av:`<path d="M38 104Q42 92 60 94Q78 92 82 104Q80 118 60 118T38 104z" fill="#fff3d9"/><path d="M55 93h10l-5 6z" fill="#082028" ${K} style="stroke-width:3"/>`,my:6}};
+  const arcs=(y,s)=>p(`M30 ${y+3*s}q11 ${-13*s} 22 0M68 ${y+3*s}q11 ${-13*s} 22 0`);
+  const oeil=(x,y)=>`<circle cx="${x}" cy="${y}" r="12" fill="#fff" ${K}/><circle cx="${x+1}" cy="${y+2}" r="5.500" fill="#082028"/>`;
+  const rire=y=>p(`M46 ${y-2}H74Q73 ${y+15} 60 ${y+15}T46 ${y-2}z`,"#7c1420")+`<path d="M52 ${y+10}q8-7 16 0-3 4-8 4t-8-4z" fill="#ff8fa3"/>`;
+  const visage=(q,h)=>{const y=q.y,m=y+20+(q.my||0),o=h||q.o,pd=q===L.panda,lg=(a)=>pd?a.replace(/#082028/g,"#fffaf0"):a;
+    if(h==="ok")return lg(arcs(y,1))+rire(m);
+    if(h==="ko")return oeil(41,y)+oeil(79,y)+(pd?lg(p(`M28 ${y-19}l22 8M92 ${y-19}l-22 8`)):p(`M28 ${y-17}l22 8M92 ${y-17}l-22 8`))+p(`M49 ${m+7}q11-11 22 0`);
+    const s=p(`M49 ${m}q11 10 22 0`);
+    return {rit:()=>oeil(41,y)+oeil(79,y)+rire(m),dodo:()=>lg(arcs(y+4,-1))+s,
+      croc:()=>oeil(41,y)+oeil(79,y)+p(`M42 ${m-2}Q60 ${m+14} 78 ${m-2}`)+p(`M48 ${m+2}l3 7 5-4M72 ${m+2}l-3 7-5-4`,"#fff","style=\"stroke-width:3\""),
+      star:()=>p(`M22 ${y-10}H98L94 ${y+6}Q80 ${y+16} 66 ${y+4}L62 ${y-3}H58L54 ${y+4}Q40 ${y+16} 26 ${y+6}z`,"#082028")+`<path d="M34 ${y-4}l8 7M74 ${y-4}l8 7" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+p(`M48 ${m}q14 11 26-4`),
+      lunettes:()=>`<circle cx="40" cy="${y}" r="14" fill="#fff" ${K}/><circle cx="80" cy="${y}" r="14" fill="#fff" ${K}/><circle cx="41" cy="${y+1}" r="5" fill="#082028"/><circle cx="79" cy="${y+1}" r="5" fill="#082028"/>`+p(`M54 ${y}h12`)+p(`M51 ${m}q9 7 18 0`),
+      moustache:()=>oeil(41,y)+oeil(79,y)+p(`M60 ${m-3}Q48 ${m-10} 34 ${m+6}Q48 ${m+10} 60 ${m+2}Q72 ${m+10} 86 ${m+6}Q72 ${m-10} 60 ${m-3}z`,"#6b3a1e","style=\"stroke-width:4\""),
+      clin:()=>oeil(41,y)+p(`M69 ${y+2}q10-10 21 0`)+p(`M49 ${m-2}q11 12 22 0`)+`<path d="M55 ${m+4}q5 10 11 0z" fill="#b92c1b" ${K} style="stroke-width:3"/>`,
+      fier:()=>oeil(41,y)+oeil(79,y)+p(`M28 ${y-16}l20 6M92 ${y-16}l-20 6`)+p(`M60 ${m-3}V${m+1}M48 ${m+1}q6 7 12 0 6 7 12 0`)}[o]()};
+  /* dessin d'un personnage dans un cadre 132 × 166 (les pieds en bas) ; humeur : "", "ok" ou "ko" */
+  const corps=(n,h)=>{const q=L[n],c=q.br||"#082028";return `<path d="M42 126v11M78 126v11" ${K} style="stroke-width:11;stroke:#082028"/><path d="${h==="ok"?"M15 92L3 76M105 92L117 76":"M16 96L5 108M104 96L115 108"}" ${K} style="stroke-width:9;stroke:${c}"/>${q.b}${q.j?joues(q.y+16):""}${q.av||""}${visage(q,h)}`};
+  return {L,svg:(n,h,c="-8 -20 136 164",x="")=>`<svg viewBox="${c}" ${x} aria-hidden="true">${corps(n,h)}</svg>`};
+})();
+/*FIN BANDE*/
+/*CIEL : le décor (lune, nuages porte-bonheur, pics, Grande Muraille, pagodes). Source : outils/ciel.js */
+const CIEL=(()=>{
+  const pag=(x,y,n,s,c)=>{let o="";for(let i=0;i<n;i++){const w=34-i*4.5,yy=-i*30;o+=`<path d="M${-w} ${yy}v-20H${w}v20z"/><path d="M${-w-18} ${yy-14}Q${-w-2} ${yy-18} ${-w+6} ${yy-32}H${w-6}Q${w+2} ${yy-18} ${w+18} ${yy-14}z"/><path d="M-5 ${yy-1}v-8a5 5 0 0 1 10 0v8z" fill="#ffc53d" opacity=".95"/>`}return `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}">${o}<path d="M-3 ${-n*30}h6l-3-26z"/></g>`};
+  const nua=(x,y,s,k="")=>`<g class="nua ${k}"><g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#fff6e4" stroke-width="7" stroke-linecap="round"><path d="M0 60H150q22 0 22-19t-20-19q-4 0-8 2 0-30-32-30-22 0-29 20-9-10-23-7-18 4-16 22-16-4-22 6t2 14q9 2 12-5"/><path d="M112 14q18 0 17 15t-15 13q-9-2-8-10"/><path d="M-40 60h22M-22 78h96M172 78h30"/></g></g>`;
+  const lam=(x,y,s,d)=>`<g class="lam" style="animation-delay:${d}s"><g transform="translate(${x} ${y}) scale(${s})"><circle cy="4" r="34" fill="#ffc53d" opacity=".16"/><path d="M-13-18Q0-25 13-18L10 18H-10z" fill="#ff8a3c"/><path d="M-10 6L10 6 10 18H-10z" fill="#ffd75e"/></g></g>`;
+  const mur=pts=>{let o="",f="#8f3350";for(let i=0;i<pts.length-1;i++){const [a,b]=pts[i],[c,d]=pts[i+1];o+=`<path d="M${a} ${b}L${c} ${d}V${d+20}L${a} ${b+20}z"/><path d="M${a} ${b-3}L${c} ${d-3}" fill="none" stroke="${f}" stroke-width="8" stroke-dasharray="8 7"/>`}pts.forEach(([a,b],i)=>{if(i%2)o+=`<path d="M${a-15} ${b+26}v-46h-4v-12h8v6h7v-6h8v6h7v-6h8v12h-4v46z"/><path d="M${a-3} ${b-2}v-6a3 3 0 0 1 6 0v6z" fill="#ffc53d"/>`});return `<g fill="${f}">${o}</g>`};
+  return `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a4a"/><stop offset=".36" stop-color="#54395f"/><stop offset=".66" stop-color="#d9493f"/><stop offset=".88" stop-color="#ffad4d"/></linearGradient></defs><rect x="-1200" y="-1200" width="3600" height="1201" fill="#0f3a4a"/><rect x="-1200" width="3600" height="800" fill="url(#cg)"/>
+ <g fill="#fff"><circle cx="420" cy="80" r="3" opacity=".7"/><circle cx="520" cy="190" r="2.500" opacity=".5"/><circle cx="655" cy="90" r="3" opacity=".6"/><circle cx="745" cy="210" r="2" opacity=".5"/><circle cx="140" cy="120" r="3" opacity=".5"/><circle cx="270" cy="60" r="2" opacity=".6"/><circle cx="900" cy="70" r="3" opacity=".6"/><circle cx="1110" cy="150" r="3" opacity=".5"/><circle cx="330" cy="230" r="2.500" opacity=".6"/></g>
+ <circle cx="880" cy="262" r="104" fill="#ffe6a8" opacity=".14"/><circle cx="880" cy="262" r="76" fill="#ffe6a8"/><g fill="#f0c878"><circle cx="856" cy="238" r="14"/><circle cx="906" cy="284" r="20"/><circle cx="914" cy="226" r="8"/></g>
+ <g opacity=".38">${nua(215,270,.95)}${nua(800,330,.8,"b")}${nua(40,130,.7,"b")}${nua(1010,150,.75)}</g>
+ <path fill="#b8404c" d="M-1200 800V560H0Q30 420 78 412T150 540Q176 360 232 352T318 530Q350 440 392 446T470 560Q520 480 560 490T640 570Q690 420 742 410T826 540Q850 452 892 456T960 560Q990 372 1046 366T1130 540Q1160 470 1200 480H2400V800z"/>
+ ${mur([[-60,600],[90,560],[200,606],[330,566],[450,616],[590,590],[700,624],[830,574],[950,612],[1080,566],[1260,610]])}
+ <path fill="#8f3350" d="M-1200 800V620H0Q110 560 220 616T450 626 700 636 950 620 1200 606H2400V800z"/>
+ ${pag(236,700,5,1.15,"#4a2340")}${pag(978,706,6,1.1,"#4a2340")}${pag(60,716,3,.9,"#4a2340")}${pag(1140,712,4,.95,"#4a2340")}
+ <path fill="#4a2340" d="M-1200 800V690H0Q160 650 330 694T640 704 900 690 1200 700H2400V800z"/>
+ ${lam(330,380,1,0)}${lam(470,300,.7,-6)}${lam(700,420,.85,-3)}${lam(1070,320,1,-9)}${lam(120,330,.8,-12)}${lam(590,190,.5,-4)}`;
+})();
+/*FIN CIEL*/
+document.querySelector('.sky').innerHTML=CIEL;
+document.querySelectorAll('[data-p]').forEach(e=>{e.innerHTML=BANDE.svg(e.dataset.p,e.dataset.h||'')});
 /* la progression de chaque maison, si elle existe sur cet appareil */
 const lu=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
 const montre=()=>{const n=(lu("mandarin-v1").le||[]).length,e=Object.values(lu("maison-the-v2").et||{}).reduce((a,b)=>a+(+b||0),0);

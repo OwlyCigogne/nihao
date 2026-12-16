@@ -1,18 +1,13 @@
-/*CIEL : le décor (lune, nuages porte-bonheur, pics, Grande Muraille, pagodes). Source : outils/ciel.js */
+/*CIEL : le décor (lune, montagnes, une pagode, deux lanternes). Source : outils/ciel.js */
 const CIEL=(()=>{
   const pag=(x,y,n,s,c)=>{let o="";for(let i=0;i<n;i++){const w=34-i*4.5,yy=-i*30;o+=`<path d="M${-w} ${yy}v-20H${w}v20z"/><path d="M${-w-18} ${yy-14}Q${-w-2} ${yy-18} ${-w+6} ${yy-32}H${w-6}Q${w+2} ${yy-18} ${w+18} ${yy-14}z"/><path d="M-5 ${yy-1}v-8a5 5 0 0 1 10 0v8z" fill="#ffc53d" opacity=".95"/>`}return `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}">${o}<path d="M-3 ${-n*30}h6l-3-26z"/></g>`};
-  const nua=(x,y,s,k="")=>`<g class="nua ${k}"><g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#fff6e4" stroke-width="7" stroke-linecap="round"><path d="M0 60H150q22 0 22-19t-20-19q-4 0-8 2 0-30-32-30-22 0-29 20-9-10-23-7-18 4-16 22-16-4-22 6t2 14q9 2 12-5"/><path d="M112 14q18 0 17 15t-15 13q-9-2-8-10"/><path d="M-40 60h22M-22 78h96M172 78h30"/></g></g>`;
   const lam=(x,y,s,d)=>`<g class="lam" style="animation-delay:${d}s"><g transform="translate(${x} ${y}) scale(${s})"><circle cy="4" r="34" fill="#ffc53d" opacity=".16"/><path d="M-13-18Q0-25 13-18L10 18H-10z" fill="#ff8a3c"/><path d="M-10 6L10 6 10 18H-10z" fill="#ffd75e"/></g></g>`;
-  const mur=pts=>{let o="",f="#8f3350";for(let i=0;i<pts.length-1;i++){const [a,b]=pts[i],[c,d]=pts[i+1];o+=`<path d="M${a} ${b}L${c} ${d}V${d+20}L${a} ${b+20}z"/><path d="M${a} ${b-3}L${c} ${d-3}" fill="none" stroke="${f}" stroke-width="8" stroke-dasharray="8 7"/>`}pts.forEach(([a,b],i)=>{if(i%2)o+=`<path d="M${a-15} ${b+26}v-46h-4v-12h8v6h7v-6h8v6h7v-6h8v12h-4v46z"/><path d="M${a-3} ${b-2}v-6a3 3 0 0 1 6 0v6z" fill="#ffc53d"/>`});return `<g fill="${f}">${o}</g>`};
   return `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a4a"/><stop offset=".36" stop-color="#54395f"/><stop offset=".66" stop-color="#d9493f"/><stop offset=".88" stop-color="#ffad4d"/></linearGradient></defs><rect x="-1200" y="-1200" width="3600" height="1201" fill="#0f3a4a"/><rect x="-1200" width="3600" height="800" fill="url(#cg)"/>
- <g fill="#fff"><circle cx="420" cy="80" r="3" opacity=".7"/><circle cx="520" cy="190" r="2.500" opacity=".5"/><circle cx="655" cy="90" r="3" opacity=".6"/><circle cx="745" cy="210" r="2" opacity=".5"/><circle cx="140" cy="120" r="3" opacity=".5"/><circle cx="270" cy="60" r="2" opacity=".6"/><circle cx="900" cy="70" r="3" opacity=".6"/><circle cx="1110" cy="150" r="3" opacity=".5"/><circle cx="330" cy="230" r="2.500" opacity=".6"/></g>
- <circle cx="880" cy="262" r="104" fill="#ffe6a8" opacity=".14"/><circle cx="880" cy="262" r="76" fill="#ffe6a8"/><g fill="#f0c878"><circle cx="856" cy="238" r="14"/><circle cx="906" cy="284" r="20"/><circle cx="914" cy="226" r="8"/></g>
- <g opacity=".38">${nua(215,270,.95)}${nua(800,330,.8,"b")}${nua(40,130,.7,"b")}${nua(1010,150,.75)}</g>
- <path fill="#b8404c" d="M-1200 800V560H0Q30 420 78 412T150 540Q176 360 232 352T318 530Q350 440 392 446T470 560Q520 480 560 490T640 570Q690 420 742 410T826 540Q850 452 892 456T960 560Q990 372 1046 366T1130 540Q1160 470 1200 480H2400V800z"/>
- ${mur([[-60,600],[90,560],[200,606],[330,566],[450,616],[590,590],[700,624],[830,574],[950,612],[1080,566],[1260,610]])}
- <path fill="#8f3350" d="M-1200 800V620H0Q110 560 220 616T450 626 700 636 950 620 1200 606H2400V800z"/>
- ${pag(236,700,5,1.15,"#4a2340")}${pag(978,706,6,1.1,"#4a2340")}${pag(60,716,3,.9,"#4a2340")}${pag(1140,712,4,.95,"#4a2340")}
+ <g fill="#fff"><circle cx="420" cy="90" r="3" opacity=".5"/><circle cx="640" cy="170" r="2.500" opacity=".4"/><circle cx="180" cy="130" r="3" opacity=".4"/><circle cx="1080" cy="110" r="3" opacity=".4"/></g>
+ <circle cx="880" cy="262" r="76" fill="#ffe6a8"/><g fill="#f0c878"><circle cx="856" cy="238" r="14"/><circle cx="906" cy="284" r="20"/><circle cx="914" cy="226" r="8"/></g>
+ <path fill="#b8404c" d="M-1200 800V600H0Q120 430 260 560 360 440 500 590 640 520 740 570 900 400 1040 560 1130 500 1200 560H2400V800z"/>
+ ${pag(178,704,5,1,"#4a2340")}
  <path fill="#4a2340" d="M-1200 800V690H0Q160 650 330 694T640 704 900 690 1200 700H2400V800z"/>
- ${lam(330,380,1,0)}${lam(470,300,.7,-6)}${lam(700,420,.85,-3)}${lam(1070,320,1,-9)}${lam(120,330,.8,-12)}${lam(590,190,.5,-4)}`;
+ ${lam(400,330,1,0)}${lam(1040,330,.8,-6)}`;
 })();
 /*FIN CIEL*/

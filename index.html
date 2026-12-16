@@ -187,6 +187,20 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:56px;pad
 .cons{min-height:3.1em}.tz .trt path{stroke:none;stroke-dasharray:none;fill:#e9e4da}.tz .trt .ici{fill:#ffe1a0}.tz .trt .fait{fill:#20303a}.tz .trt .fl{fill:none;stroke:#cf3426;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}.tz .trt .enc{fill:none;stroke:#20303a;stroke-width:220;stroke-linecap:butt;stroke-linejoin:round}.trt .dep{fill:#cf3426}.trt text{fill:#fff;font:700 48px Rubik,system-ui,sans-serif;text-anchor:middle}
 @media(max-height:640px) and (max-width:899px){.opts button.tn{min-height:92px}.hp:not(.sm){width:96px!important;height:96px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+/* mêmes mesures que l'application coréenne : largeur, marges, hauteur du décor et des boutons */
+:root{--sc:clamp(190px,calc(100svh - 525px),400px)}
+header{max-width:680px;min-height:66px}header h1{font-size:37px}header .rt~h1{font-size:27px}
+body main,body:not(.vt) main{display:flex;flex-direction:column;max-width:680px;padding:0;gap:0}
+body.vt .scene{height:var(--sc);position:relative;top:0;align-self:stretch;z-index:0}.scene svg{overflow:hidden}body.vt .sky{position:absolute;height:calc(66px + var(--sc))}
+body.vt .scene>svg{width:100vw;position:absolute;left:50%;transform:translateX(-50%)}
+body.vt #app,body:not(.vt) #app{flex:1;align-self:stretch;margin:0;min-height:0;justify-content:flex-start;border:0;border-radius:0;padding:12px 16px calc(18px + env(safe-area-inset-bottom));border-image:linear-gradient(var(--card),var(--card)) fill 0//0 100vw 100vh}
+body.vt #app{padding-top:30px}
+body.vt .toit::before{box-sizing:border-box;left:50%;right:auto;width:100vw;transform:translateX(-50%)}
+@media(min-width:700px){body.vt #app,body:not(.vt) #app{padding-left:26px;padding-right:26px}body:not(.vt) #app{padding-top:22px}}
+button{border-radius:18px;min-height:54px}#app .big{min-height:82px;font-size:27px;padding:10px 14px 16px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.deux button{position:relative}.deux .nb{position:absolute;top:-10px;right:-6px;border:3px solid var(--line);box-sizing:content-box;min-width:26px;height:26px;padding:0 4px;border-radius:17px;background:var(--go);color:var(--pink);font:400 16px/26px var(--fun);text-align:center}
+.jx{background:var(--deep);border:4px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:9px}.jx p{text-align:center}.jx h3{text-align:center;font-size:21px;line-height:1.2}.duo{display:flex;justify-content:center;gap:10px;height:92px}.duo svg{height:100%;width:auto;flex:none}
+@media(max-width:350px){.deux button{padding-left:4px;padding-right:4px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -1854,6 +1868,7 @@ const FH=46,HUE=["#ff7a59","#ffc53d","#57c79a","#6fb7e8","#d98ad6"];
 const floorSVG=k=>{const y=-FH*(k+1);return `<g transform="translate(0 ${y})"><g class="f" data-k="${k}"><rect x="-58" y="15" width="116" height="${FH-13}" fill="#fff3d9" stroke="#082028" stroke-width="4"/><path d="M-9 ${FH}V29a9 9 0 0 1 18 0v${FH-29}z" fill="#20303a"/><path d="M-41 25h15v12h-15zM26 25h15v12H26z" fill="#e8a13a" stroke="#082028" stroke-width="3"/><path d="M-94 12Q-70 13-56 -3H56Q70 13 94 12 88 22 74 22H-74Q-88 22-94 12z" fill="${HUE[k%5]}" stroke="#082028" stroke-width="4" stroke-linejoin="round"/></g></g>`};
 const tower={n:-1,draw(n,anim){
   const el=document.getElementById("scene"),from=Math.max(0,n-16),g=chantier()||!n?1:0;let s="";document.body.classList.add("vt");
+  {const c=document.querySelector(".sky"),r=c.clientWidth/(c.clientHeight||1),h=Math.min(800,3600/r);c.setAttribute("viewBox",`${600-h*r/2} ${800-h} ${h*r} ${h}`)} // sur un écran large, tout le ciel reste visible
   for(let k=from;k<n;k++)s+=floorSVG(k);
   if(g)s+=`<g opacity=".5">${floorSVG(n)}</g>`; // l'étage en chantier
   const top=-FH*(n+g); // le sommet reste à hauteur fixe, sauf pour les premiers étages
@@ -1921,13 +1936,20 @@ function home(){
   dou=home;S=null;turn++;player.pause();head();accueil=true;
   const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length,pl=prochaine();
   show(`${saveWarn()}
-  ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}${st.fl<10?'<p class="mute c">Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour.</p>':""}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
+  ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
   ${pl?`<button class="big" id="ap" type="button">Apprendre<small>${st.lp[pl.i]?"Continuer":"Leçon "+(PARC.indexOf(pl)+1)} · ${pl.n}</small></button>`:'<p class="warn c">Tu as fait toutes les leçons, bravo ! Garde-les en tête avec les révisions.</p>'}
   <button class="big ${pl?"alt":""}" id="go" type="button">${done?"Réviser encore":"Réviser"}<small>${done&&!av&&!nw?`${st.mn} min · tout est à jour ✓`:[`${st.mn} min`,av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes : « Tout le reste », « Les mots », puis « Choisir mes mots ».</p>':""}
-  <div class="hub"><button class="alt" type="button" id="jo"><span class="kz" lang="zh-CN" aria-hidden="true">玩</span><b>Jouer</b></button><button class="alt" type="button" id="re"><span class="kz" lang="zh-CN" aria-hidden="true">全</span><b>Tout le reste</b>${nd?`<span class="nb" aria-label="${nd} difficulté${nd>1?"s":""}">${nd}</span>`:""}</button></div>`);
+  <div class="deux"><button class="alt" type="button" id="jo">Jouer</button><button class="alt" type="button" id="re">Tout le reste${nd?`<span class="nb" aria-label="${nd} difficulté${nd>1?"s":""}">${nd}</span>`:""}</button></div>`);
   tower.draw(st.fl);
-  on("#ap",()=>lessonPage(pl));on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("#jo",()=>{location.href="rue/"});on("#re",toutReste);
+  on("#ap",()=>lessonPage(pl));on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("#jo",jeux);on("#re",toutReste);
+}
+/* les jeux ; la maison de thé est une page à part, qui revient ici par « ../#jouer » */
+function jeux(){
+  dou=home;S=null;turn++;player.pause();head(true);let n=0;try{n=Object.values((JSON.parse(localStorage.getItem("maison-the-v2"))||{}).et||{}).filter(x=>+x>0).length}catch(e){}
+  show(`<h2>Jouer</h2><div class="jx"><div class="duo">${BANDE.svg("dragon","ok")}${BANDE.svg("panda")}</div><h3>La maison de thé</h3><p>Une petite boutique à la lueur des lanternes. Écoute les commandes et sers les clients, de plus en plus pressés.</p><button id="g1" type="button">Jouer${n?` · ${n}/8 niveaux`:""}</button></div>
+  <div class="jx"><div class="duo">${BANDE.svg("peche","ok")}</div><h3>Le jeu des tons</h3><p>Dix mots à l’oreille : la voix monte, descend ou reste droite ?</p><button id="g2" type="button">Jouer</button></div>`);
+  on("#g1",()=>{location.href="the/"});on("#g2",()=>start("tons",jeux));
 }
 function toutReste(){
   dou=home;S=null;turn++;player.pause();head(true);dou=toutReste;const nd=mesDif().length;
@@ -2896,7 +2918,7 @@ function about(){
   <div><h3>Ta progression</h3><p>La page retient tout : les mots et les caractères vus, leur prochaine révision, ton niveau dans les tons et tes leçons. Tout est gardé dans ce navigateur, sans compte, et n’est envoyé à personne. La page est hébergée par GitHub et charge ses polices depuis Google.</p></div></div>`,true);
   
 }
-st=clean(read());home();
+st=clean(read());home();if(location.hash==="#jouer"){history.replaceState(null,"",location.pathname);jeux()}
 </script>
 </body>
 </html>

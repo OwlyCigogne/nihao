@@ -59,6 +59,16 @@ label.sw{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer
 dialog{border:4px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:20px;max-width:min(360px,90vw)}dialog::backdrop{background:#082028b0}dialog>*+*{margin-top:14px}
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+/* mêmes mesures que le stand coréen */
+header{padding:calc(10px + env(safe-area-inset-top)) 16px 6px;gap:12px;min-height:66px}header button,header a{min-height:48px;border-radius:18px;padding:6px 14px 8px}header .ic{width:52px;padding:0;display:grid;place-items:center}header svg{width:26px;height:26px;display:block}header .rt{gap:5px;padding-left:9px}header .rt svg{width:20px;height:20px}header h1{font-size:27px;text-align:right;text-shadow:none}
+button{border-radius:18px;min-height:54px}main{padding:12px 16px calc(18px + env(safe-area-inset-bottom));gap:14px}main>*{width:100%;max-width:560px;margin-left:auto;margin-right:auto}main.jeu{gap:10px;padding-top:6px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}@media(min-width:700px){main{padding-left:26px;padding-right:26px;padding-top:22px}}
+.shop{flex:1 1 230px}.shop.fixe{flex:none;height:222px;min-height:0}.fixe .cls{height:134px}.fixe .ct{min-height:44px}.fixe .cl{width:26%;max-width:108px;cursor:default;animation:none}
+.bu{min-height:124px}.bu .co button,.bu.long .co button:first-child{width:84px;min-height:54px;height:54px;border-radius:17px}.bu .co button svg{width:30px;height:30px}.bu .co .ai,.bu.long .co .ai{width:84px;min-height:42px;height:42px}.bu.long .co button:first-child{width:56px}.bu .p{font-size:16px}.bu .f{font-size:16px;line-height:1.35}.bu.long+.shop,.bu.ok+.shop,.bu.ko+.shop{min-height:170px}
+.et{gap:6px}.et.dix,.et{grid-template-columns:repeat(5,minmax(0,1fr))}.et.l{grid-template-columns:repeat(4,minmax(0,1fr))}.et svg{width:100%;max-width:58px;height:58px}.et.l svg{width:100%;height:54px}
+.nv button{border-radius:18px;min-height:70px}#zo{gap:10px!important}.go{min-height:62px;font-size:23px}
+.su{align-items:center}.su b{font-size:20px;font-weight:400}.pg{background:none;border:0;border-radius:0;padding:0}
+@media(max-height:740px){.shop{min-height:186px}.bu.long+.shop,.bu.ok+.shop{min-height:150px}.cls{height:138px}.cl{width:25%;max-width:98px}.ct{min-height:64px;padding-top:12px}.et button{min-height:62px}.et svg{height:48px}.et.l{grid-template-columns:repeat(6,minmax(0,1fr))}.et.l button{min-height:60px}.et.l svg{height:46px}.go{min-height:54px}.bu{min-height:112px;padding:7px 10px}}
+.lg{display:inline-flex;align-items:center;white-space:nowrap}.lg i{font-style:normal;display:inline-block;margin-right:1px;text-shadow:-2px -2px 0 var(--line),2px -2px 0 var(--line),-2px 2px 0 var(--line),2px 2px 0 var(--line),0 -3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line),0 5px 0 var(--line)}.lg i:nth-child(1){color:#ff6b4a;transform:rotate(-7deg)}.lg i:nth-child(2){color:#ffc53d;transform:translateY(2px) rotate(5deg)}.lg i:nth-child(3){color:#6fdc94;transform:rotate(-4deg)}.lg i:nth-child(4){color:#6fc4ff;transform:translateY(2px) rotate(5deg)}.lg i:nth-child(5){color:#ff9db0;transform:rotate(-5deg)}.lg em{font:700 .4em/1.02 var(--zh);font-style:normal;background:#d8301f;color:#fff3d9;border:3px solid var(--line);border-radius:7px;padding:3px 4px;margin-left:9px;transform:rotate(6deg);writing-mode:vertical-rl;text-shadow:none}
 </style>
 </head>
 <body>
@@ -298,11 +308,13 @@ const GENS=["panda","dragon","lanterne","lune","peche","tigre"],tete=c=>BANDE.sv
 
 /* ---------- les pages ---------- */
 let G=null,ici="menu";
+const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,RET=ico("M15 4l-8 8 8 8")+"Retour";
+const LOGO='<span class="lg" role="img" aria-label="Nihao"><i>N</i><i>i</i><i>h</i><i>a</i><i>o</i><em lang="zh-CN" aria-hidden="true">你好</em></span>';
 const entete=h=>{$("#hd").innerHTML=h},aller=p=>{if(p!=="menu"&&ici==="menu")history.pushState({},"");ici=p;scrollTo(0,0)};
 function menu(){
-  G=null;silence();ici="menu";entete('<a href="../rue/">‹ La rue</a><h1>La maison de thé</h1>');
+  G=null;silence();ici="menu";entete(`<a class="rt" href="../#jouer">${RET}</a><h1>${LOGO}</h1>`);app.className="";
   const s=NV.findIndex((_,i)=>!sv.et[i]),n=reussis();
-  app.innerHTML=`<div class="shop" style="flex:none;height:214px">${salle()}<div class="cls" style="height:128px">${[{g:0,hu:""},{g:1,hu:""},{g:5,hu:""}].map(c=>`<div class="cl sel" style="animation:none;cursor:default">${tete(c)}</div>`).join("")}</div><div class="ct" style="min-height:44px"></div></div>
+  app.innerHTML=`<div class="shop fixe">${salle()}<div class="cls">${[{g:0,hu:""},{g:1,hu:""},{g:5,hu:""}].map(c=>`<div class="cl">${tete(c)}</div>`).join("")}</div><div class="ct"></div></div>
   <div class="pg"><p>Les clients commandent en chinois. <b>Écoute, pose la commande sur le comptoir et sers.</b>${n?"":" Chaque niveau réussi ajoute un objet à ta boutique."}</p>
   <div class="nv">${NV.map((v,i)=>`<button type="button" data-i="${i}" class="${i===s?"su1":""}"><i>${i+1}</i><span>${v.n}<small>${i===7&&sv.rec?`Ton record : ${sv.rec} client${sv.rec>1?"s":""}`:v.s}</small></span><span class="st" aria-label="${sv.et[i]||0} étoile${sv.et[i]>1?"s":""} sur 3">${etoiles(sv.et[i]||0)}</span></button>`).join("")}</div>
   <label class="sw"><input type="checkbox" id="ca" ${sv.calme?"checked":""}><span>Clients patients : pas de chronomètre</span></label></div>
@@ -310,7 +322,7 @@ function menu(){
   on("[data-i]",e=>intro(+e.dataset.i));$("#ca").onchange=e=>{sv.calme=e.target.checked;save()};
 }
 function intro(i){
-  silence();G=null;aller("intro");const v=NV[i];entete('<button type="button" id="rt">‹ Retour</button><h1></h1>');$("#rt").onclick=()=>history.back();
+  silence();G=null;aller("intro");const v=NV[i];app.className="";entete(`<button type="button" class="rt" id="rt">${RET}</button><h1>${LOGO}</h1>`);$("#rt").onclick=()=>history.back();
   const ex=i===7?null:v.g(v.e,["水","包子","面包"]);
   app.innerHTML=`<div class="pg"><h2>${i+1}. ${v.n}</h2>${v.m.length?`<p>Touche les mots pour les entendre.</p><div class="mo">${v.m.map(z=>`<button type="button" data-z="${z}">${C[z]?img(z):"<span></span>"}<b lang="zh-CN">${z}</b><span><em>${M[z].py}</em><small>${M[z].fr}</small></span>${HP.replace("<svg",'<svg class="hp"')}</button>`).join("")}</div>`:"<p>Il n’y a plus de mots nouveaux. Jusqu’à trois clients attendent en même temps, et ils sont de plus en plus pressés. Au troisième client déçu, la boutique ferme.</p>"}
   ${v.prix?"<p>Une fois servi, le client demande <span lang='zh-CN'>多少钱？</span> Tu calcules le prix avec les étiquettes, puis tu écoutes combien il te donne et tu rends la monnaie.</p>":""}${v.stock?"<p>Le client demande d’abord si tu as un produit. Regarde l’étagère : ce qui est barré est épuisé.</p>":""}${i===1?"<p class='mute'>Pour une boisson glacée, tu entendras aussi souvent 冰 bīng en Chine.</p>":""}
@@ -323,8 +335,8 @@ const carte=(o,i)=>`<div class="ph"><div><p class="z" lang="zh-CN">${zh(o.t)}</p
 function jouer(i){
   const v=NV[i];aller("jeu");
   G={i,v,reste:v.nb,cl:[],sel:null,pl:{},or:0,max:0,notes:[],rates:[],att:0,ry:1,se:0,pts:0,out:v.stock?paire(v.e.filter(k=>k!=="米饭"),v.stock):[],arret:false,total:0,tristes:0,der:""};
-  entete(`<button type="button" id="rt" aria-label="Fermer la boutique">✕</button><div class="su" id="su"></div><div class="or">${PIECE}<span id="or">0</span></div>`);$("#rt").onclick=demander;
-  app.innerHTML=`<div class="bu" id="bu"></div><div class="shop">${salle()}<div class="cls" id="cls"></div><div class="ct" id="ct"></div></div><div id="zo" style="display:grid;gap:10px"></div>`;
+  entete(`<button type="button" class="ic" id="rt" aria-label="Fermer la boutique">${ico("M6 6l12 12M18 6L6 18")}</button><div class="su" id="su"></div><div class="or">${PIECE}<span id="or">0</span></div>`);$("#rt").onclick=demander;
+  app.className="jeu";app.innerHTML=`<div class="bu" id="bu"></div><div class="shop">${salle()}<div class="cls" id="cls"></div><div class="ct" id="ct"></div></div><div id="zo" style="display:grid;gap:10px"></div>`;
   etagere();venir();suivi();
 }
 const suivi=()=>{$("#or").textContent=G.or;$("#su").innerHTML=G.i===7?[0,1,2].map(k=>`<i class="${k<G.tristes?"r":""}"></i>`).join("")+`<b class="fun" style="margin-left:8px">${G.notes.filter(x=>x!=="r").length}</b>`:Array.from({length:G.v.nb},(_,k)=>`<i class="${G.notes[k]||""}"></i>`).join("")};
@@ -423,7 +435,7 @@ function bilan(){
   const {i,v,pts,notes,rates}=G,ok=notes.filter(x=>x!=="r").length;silence();G=null;aller("fin");
   const r=pts/(v.nb*3),e=i===7?ok>=25?3:ok>=12?2:ok>=5?1:0:r>=.9?3:r>=.65?2:r>=.35?1:0,av=reussis(),neuf=i===7&&ok>sv.rec;
   if(neuf)sv.rec=ok;if(e>(sv.et[i]||0))sv.et[i]=e;save();const d=reussis()>av?DECO[av]:"";
-  entete('<button type="button" id="rt">‹ Les niveaux</button><h1></h1>');$("#rt").onclick=()=>history.back();
+  app.className="";entete(`<button type="button" class="rt" id="rt">${RET}</button><h1>${LOGO}</h1>`);$("#rt").onclick=()=>history.back();
   const vus=new Set(),l=rates.filter(o=>!vus.has(zh(o.t))&&vus.add(zh(o.t))).slice(0,6);
   app.innerHTML=`<div class="pg"><h2 class="c">${e===3?"Quel service !":e?"Boutique fermée, bravo !":"La prochaine fois sera la bonne"}</h2><p class="gr" role="img" aria-label="${e} étoile${e>1?"s":""} sur 3">${etoiles(e)}</p><p class="c">${ok} client${ok>1?"s":""} content${ok>1?"s":""}${i<7?` sur ${v.nb}`:""}${neuf?". <b>Nouveau record !</b>":""}</p>${d?`<div class="shop" style="flex:none;height:200px;min-height:0">${salle()}</div><p class="c"><b>Ta boutique gagne ${d} !</b></p>`:""}
   ${l.length?`<h3>À réécouter</h3>${l.map(carte).join("")}`:'<p class="c">Tu as tout compris du premier coup.</p>'}</div><div class="two"><button class="alt" id="rj" type="button">Rejouer</button><button id="sv" type="button">${i<7?"Niveau suivant":"Les niveaux"}</button></div>`;

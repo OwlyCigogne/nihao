@@ -175,7 +175,7 @@ button.cours[aria-expanded]::after{transform:rotate(135deg)}button.cours[aria-ex
 input.ch{font-size:19px;text-align:left;min-height:54px;padding:6px 16px}
 dialog{border:4px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:22px 20px;width:min(92vw,400px);text-align:center}
 dialog::backdrop{background:rgba(8,32,40,.72)}dialog p{margin:8px 0 18px}dialog button{width:100%;margin-top:10px}
-.mn{display:flex;gap:6px;align-items:center}.mn span{flex:1.4;font-size:16px}.mn button{flex:1;min-width:0;min-height:48px;padding:4px 0 8px;font-size:18px}.mn button[aria-pressed=true]{background:var(--paper);color:var(--pink);box-shadow:inset 0 -5px 0 #e0c998}#tp{flex:none;font-weight:600}#tp:empty{display:none}
+.seg.c5{grid-template-columns:repeat(5,1fr)}.seg.c5 button{padding:8px 0 12px}#tp{flex:none;font-weight:600}#tp:empty{display:none}
 .hub button:only-child{grid-column:1/-1}.im{font-size:64px;line-height:1.15;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-style:normal}.sheet .fr .im,.c>.im{font-size:30px}.xq{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.xq>.im{font-size:104px;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:12px 26px}.lz{display:flex;flex-direction:column;align-items:center;gap:2px}.opts.g3{grid-template-columns:repeat(3,1fr)}.opts.ims .im{font-size:52px}.opts.ims button{padding:8px 0 12px}.oz{font:500 24px/1.2 var(--zh)}.mi .ppy{text-transform:lowercase}.opts:has(.oz){gap:8px}.opts:has(.oz) button{min-height:0;padding:6px 8px 11px}.opts .ppy{font-size:17px}.opts button[aria-pressed=true]{background:var(--go);box-shadow:inset 0 -5px 0 var(--go2)}.tr{display:inline-block;width:1.6em;border-bottom:4px solid var(--go)}.hp:disabled{opacity:1}.lim{position:relative}.lim::after{content:"";position:absolute;left:60%;top:-2px;bottom:-2px;width:4px;background:var(--ink)}.mon{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #app>.opts+.foot{margin-top:0}
 a.btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:var(--paper);color:var(--pink);font-weight:500;text-align:center;text-decoration:none}
@@ -1896,7 +1896,7 @@ addEventListener("popstate",()=>{
 });
 document.getElementById("dqn").onclick=()=>dq.close();
 document.getElementById("dqo").onclick=()=>{dq.close();quitter()};
-function quitter(){const f=S?S.back:home;S=null;turn++;player.pause();f()}
+function quitter(){const f=S?S.back:dou;S=null;turn++;player.pause();f()}
 /* un double toucher ne doit pas répondre à la question suivante */
 app.addEventListener("click",e=>{if(S&&e.isTrusted&&performance.now()-tShow<300){e.stopPropagation();e.preventDefault()}},true);
 
@@ -1906,7 +1906,7 @@ function head(back){
   accueil=false;
   topEl.innerHTML=back?`<button class="alt rt" id="bk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>Retour</button><h1>${LOGO}</h1>`
   :`<h1>${LOGO}</h1><button class="alt ic" id="sn" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg></button>`;
-  if(back)backTo(home);else document.getElementById("sn").onclick=reglages;
+  if(back)backTo(dou);else document.getElementById("sn").onclick=reglages;
 }
 const saveWarn=()=>canSave?"":`<p class="warn">Ce navigateur refuse de garder ta progression. Elle sera perdue en fermant la page (souvent à cause de la navigation privée).</p>`;
 
@@ -1915,26 +1915,32 @@ function jalon(){
   const i=MARKS.findIndex(m=>m[0]>st.fl);if(i<0)return `<p class="mute c">${markText()}</p>`;
   const a=i?MARKS[i-1][0]:0;return `<div class="jal"><div class="bar"><i style="width:${Math.max(4,(st.fl-a)/(MARKS[i][0]-a)*100)}%"></i></div><p>${markText()}</p></div>`;
 }
+/* d'où l'on vient : l'accueil ou « Tout le reste » */
+let dou=()=>home();
 function home(){
-  S=null;turn++;player.pause();head();accueil=true;
+  dou=home;S=null;turn++;player.pause();head();accueil=true;
   const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length,pl=prochaine();
   show(`${saveWarn()}
   ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}${st.fl<10?'<p class="mute c">Un étage, c’est un mot ou un caractère dont tu t’es souvenue un autre jour.</p>':""}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
   ${pl?`<button class="big" id="ap" type="button">Apprendre<small>${st.lp[pl.i]?"Continuer":"Leçon "+(PARC.indexOf(pl)+1)} · ${pl.n}</small></button>`:'<p class="warn c">Tu as fait toutes les leçons, bravo ! Garde-les en tête avec les révisions.</p>'}
   <button class="big ${pl?"alt":""}" id="go" type="button">${done?"Réviser encore":"Réviser"}<small>${done&&!av&&!nw?`${st.mn} min · tout est à jour ✓`:[`${st.mn} min`,av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
-  <div class="mn" role="group" aria-label="Durée de la révision, en minutes"><span>Minutes</span>${MN.map(n=>`<button type="button" class="alt" data-m="${n}" aria-pressed="${n===st.mn}">${n}</button>`).join("")}</div>
-  ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes avec « Les mots », puis « Choisir mes mots ».</p>':""}
-  ${HOME.map(([g,l],i)=>`<div class="grp"><h3>${g}</h3><div class="hub">${l.map(([k,t],j)=>`<button class="alt" type="button" data-h="${i}${j}"><span class="kz" lang="zh-CN" aria-hidden="true">${k}</span><b>${t}</b>${k==="难"&&nd?`<span class="nb">${nd}</span>`:""}</button>`).join("")}</div></div>`).join("")}`);
+  ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes : « Tout le reste », « Les mots », puis « Choisir mes mots ».</p>':""}
+  <div class="hub"><button class="alt" type="button" id="jo"><span class="kz" lang="zh-CN" aria-hidden="true">玩</span><b>Jouer</b></button><button class="alt" type="button" id="re"><span class="kz" lang="zh-CN" aria-hidden="true">全</span><b>Tout le reste</b>${nd?`<span class="nb" aria-label="${nd} difficulté${nd>1?"s":""}">${nd}</span>`:""}</button></div>`);
   tower.draw(st.fl);
-  on("#ap",()=>lessonPage(pl));on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("[data-m]",e=>{st.mn=+e.dataset.m;save();home();$(`[data-m="${st.mn}"]`).focus({preventScroll:true})});on("[data-h]",e=>HOME[e.dataset.h[0]][1][e.dataset.h[1]][2]());
+  on("#ap",()=>lessonPage(pl));on("#go",()=>st.pk||known()?start("jour"):choose(()=>start("jour")));on("#jo",()=>{location.href="rue/"});on("#re",toutReste);
 }
-const HOME=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>examPage()]]],["Jouer",[["茶","La maison de thé",()=>{location.href="the/"}],["街","La rue des jeux",()=>{location.href="rue/"}]]]];
+function toutReste(){
+  dou=home;S=null;turn++;player.pause();head(true);dou=toutReste;const nd=mesDif().length;
+  show(`<h2>Tout le reste</h2>${RESTE.map(([g,l],i)=>`<div class="grp"><h3>${g}</h3><div class="hub">${l.map(([k,t],j)=>`<button class="alt" type="button" data-h="${i}${j}"><span class="kz" lang="zh-CN" aria-hidden="true">${k}</span><b>${t}</b>${k==="难"&&nd?`<span class="nb">${nd}</span>`:""}</button>`).join("")}</div></div>`).join("")}`,true);
+  on("[data-h]",e=>RESTE[e.dataset.h[0]][1][e.dataset.h[1]][2]());
+}
+const RESTE=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>examPage()]]]];
 function reglages(){
   const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
   hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],
-  `<h3>Le son</h3>${seg("quiet",[["false","Avec"],["true","Sans"]],st.quiet,"d")}<p class="mute">Sans le son, les mots ne sont plus lus tout seuls.</p><h3>La voix</h3>${seg("slow",[["false","Normale"],["true","Lente"]],st.slow,"d")}<h3>Mots nouveaux par jour</h3>${seg("nj",[[3,3],[5,5],[10,10]],st.nj)}`);
+  `<h3>Durée d’une révision, en minutes</h3>${seg("mn",MN.map(n=>[n,n]),st.mn,"c5")}<h3>Le son</h3>${seg("quiet",[["false","Avec"],["true","Sans"]],st.quiet,"d")}<p class="mute">Sans le son, les mots ne sont plus lus tout seuls.</p><h3>La voix</h3>${seg("slow",[["false","Normale"],["true","Lente"]],st.slow,"d")}<h3>Mots nouveaux par jour</h3>${seg("nj",[[3,3],[5,5],[10,10]],st.nj)}`);
   const c=[...app.children],p=c.find(x=>x.querySelector(".cours"));app.append(p);
-  on("[data-r]",e=>{const k=e.dataset.r;st[k]=k==="nj"?+e.dataset.v:e.dataset.v==="true";save();app.querySelectorAll(`[data-r="${k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===e))});
+  on("[data-r]",e=>{const k=e.dataset.r;st[k]=k==="nj"||k==="mn"?+e.dataset.v:e.dataset.v==="true";save();app.querySelectorAll(`[data-r="${k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===e))});
 }
 
 const LES=[[1,"bā","La voix reste haute et droite, comme une note tenue."],[2,"bá","La voix monte, comme quand tu t’étonnes : « Quoi ? »"],[3,"bǎ","La voix descend dans le grave, puis remonte un peu."],[4,"bà","La voix tombe d’un coup, comme un « Non ! » sec."]];
@@ -2598,8 +2604,8 @@ function difPage(){
   show(`<h2>Mes difficultés</h2>${l.length?`<p>Ce que tu rates arrive ici tout seul. Pour le faire sortir : deux bonnes réponses, un peu plus si tu l’as raté plusieurs fois.</p>
   <button id="ex" type="button">Travailler mes difficultés</button><p class="warn" id="lw" hidden></p>
   ${["Les mots","Les caractères et les clés","Les tons","Les sons"].map((n,g)=>{const m=l.filter(x=>x.g===g);return m.length?`<h3>${n}</h3><div>${m.map(x=>`<button class="dif" type="button" data-k="${x.k}"><span class="dt">${x.t}</span><span class="ds">${x.s}</span><span class="dn">encore ${x.n}</span></button>`).join("")}</div>`:""}).join("")}`
-  :`<p>Rien pour l’instant. Quand tu te trompes sur un mot, un caractère, un ton ou un son, il arrive ici tout seul, et tu peux le retravailler à part.</p><button class="alt" id="hm" type="button">Retour à l’accueil</button>`}`,true);
-  on("#ex",serieDif);on("#hm",home);on(".dif",async e=>{const r=await dif(e.dataset.k).son(),w=$("#lw");if(w){w.hidden=r!=="ko";w.textContent="Pas de son pour celui-ci sur cet appareil."}});
+  :`<p>Rien pour l’instant. Quand tu te trompes sur un mot, un caractère, un ton ou un son, il arrive ici tout seul, et tu peux le retravailler à part.</p><button class="alt" id="hm" type="button">Retour</button>`}`,true);
+  on("#ex",serieDif);on("#hm",()=>dou());on(".dif",async e=>{const r=await dif(e.dataset.k).son(),w=$("#lw");if(w){w.hidden=r!=="ko";w.textContent="Pas de son pour celui-ci sur cet appareil."}});
 }
 
 /* ---------- examen blanc ----------

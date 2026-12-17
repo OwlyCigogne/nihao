@@ -31,3 +31,5 @@ Aux 300 mots officiels s’ajoutent 23 mots utiles, rangés à part.
 ## Le style
 
 Les personnages et le décor viennent de `outils/bande.js` et `outils/ciel.js`. Après un changement, `bash outils/bande.sh` les recopie dans les pages.
+
+L’image de partage (`partage.png`) et l’icône d’écran d’accueil (`icone-180.png`) se refont avec `outils/partage/rendu.py`, lancé par le Python fourni avec Calibre (`calibre-debug -e rendu.py <dossier outils/partage> <dossier de la police Lilita One> <dossier de sortie>`). `cigogne.svg` est l’icône de la page d’accueil https://owlycigogne.github.io/, où mène la cigogne de l’accueil.

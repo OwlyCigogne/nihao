@@ -6,6 +6,16 @@
 <meta name="theme-color" content="#0f3a4a">
 <title>Nihao</title>
 <meta name="description" content="Réviser le mandarin en français : le pinyin, les caractères et les 300 mots du HSK 1.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nihao">
+<meta property="og:description" content="Apprendre le chinois pas à pas, en français : le pinyin, les caractères et les mots du HSK 1. Gratuit, sans compte.">
+<meta property="og:url" content="https://owlycigogne.github.io/nihao/">
+<meta property="og:image" content="https://owlycigogne.github.io/nihao/partage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logo Nihao, une pagode et des petits personnages au coucher du soleil">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 22 116 116'%3E%3Cg stroke='%23082028' stroke-width='7' stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath fill='%23fff3d9' d='M12 102Q8 64 40 53Q50 47 52 38Q60 26 68 38Q70 47 80 53Q112 64 108 102Q107 130 80 130H40Q13 130 12 102z'/%3E%3Cpath fill='%23c8281c' d='M44 98H76Q74 118 60 118T44 98z'/%3E%3C/g%3E%3Ccircle cx='40' cy='82' r='9' fill='%23082028'/%3E%3Ccircle cx='80' cy='82' r='9' fill='%23082028'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,7 +162,7 @@ header{position:sticky;top:0;z-index:5;background:var(--sky1);padding-bottom:6px
 body.vt header{position:static;background:none}
 header .rt{display:flex;align-items:center;gap:6px;padding-left:10px}header .rt svg{width:20px;height:20px}
 header .rt~h1{text-align:right;font-size:24px}
-header .ic{width:52px;padding:0;display:grid;place-items:center}header .ic svg{width:28px;height:28px}
+.cg{flex:none;display:block;width:48px;height:48px;border:3px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 3px 0 var(--line)}.cg img{display:block;width:100%;height:100%}.cg:active{transform:translateY(2px)}.cg:focus-visible{outline:4px solid #fff;outline-offset:2px}header .ic{width:52px;padding:0;display:grid;place-items:center}header .ic svg{width:28px;height:28px}
 button:disabled{opacity:1;background:#2a6272;color:#a9c6ca;box-shadow:none}
 #app>h3{margin-top:10px}
 .tot{font-size:18px;text-align:center}.tot b{font:400 34px/1 var(--fun);color:var(--go);margin-right:7px}.tot span{color:var(--mute);margin-left:8px;white-space:nowrap}
@@ -1920,7 +1930,7 @@ function live(t){document.getElementById("live").textContent=t}
 function head(back){
   accueil=false;
   topEl.innerHTML=back?`<button class="alt rt" id="bk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>Retour</button><h1>${LOGO}</h1>`
-  :`<h1>${LOGO}</h1><button class="alt ic" id="sn" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg></button>`;
+  :`<h1>${LOGO}</h1><a class="cg" href="https://owlycigogne.github.io/" aria-label="Mes autres applications"><img src="cigogne.svg" alt="" width="44" height="44"></a><button class="alt ic" id="sn" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg></button>`;
   if(back)backTo(dou);else document.getElementById("sn").onclick=reglages;
 }
 const saveWarn=()=>canSave?"":`<p class="warn">Ce navigateur refuse de garder ta progression. Elle sera perdue en fermant la page (souvent à cause de la navigation privée).</p>`;

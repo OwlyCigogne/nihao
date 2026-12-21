@@ -157,7 +157,7 @@ const LOIN="https://raw.githubusercontent.com/hugolpz/audio-cmn/master/64k/",url
 const prendre=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),player=new Audio(),bufs=new Map(),colles=new Map();let turn=0,unlocked=false;
 const load=f=>{if(!bufs.has(f))bufs.set(f,prendre(urlOf(f)).catch(()=>prendre(urlLoin(f))).catch(e=>{bufs.delete(f);throw e}));return bufs.get(f)};
 const wav=(o,F)=>{const v=new DataView(new ArrayBuffer(44+o.length*2)),w=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));w(0,"RIFF");v.setUint32(4,36+o.length*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,F,true);v.setUint32(28,F*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,o.length*2,true);o.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));return URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"}))};
-addEventListener("click",()=>{if(unlocked)return;unlocked=true;if(!player.src){player.src=wav(new Float32Array(400),8000);const p=player.play();p&&p.catch(()=>{unlocked=false})}},true); // les téléphones n'autorisent le son qu'après un toucher
+addEventListener("click",()=>{if(unlocked)return;unlocked=true;if(player.paused){player.src=wav(new Float32Array(400),8000);const p=player.play();p&&p.catch(e=>{if(e.name==="NotAllowedError")unlocked=false})}},true); // les téléphones n'autorisent le son qu'après un toucher
 const zhVoice=()=>window.speechSynthesis?speechSynthesis.getVoices().find(v=>/^(zh[-_]CN|cmn)/i.test(v.lang)):null;if(window.speechSynthesis)speechSynthesis.getVoices();
 function colle(t){
   const k=zh(t);
@@ -170,13 +170,35 @@ function colle(t){
   })().catch(e=>{colles.delete(k);throw e}));
   return colles.get(k);
 }
+/* Comme dans Nihao : la voix de l'iPhone se tait parfois sans prévenir, surtout quand cancel() précède de peu speak().
+   On ne coupe donc que si elle parle, on laisse un temps après la coupure, et on vérifie qu'elle démarre. */
+let dite=null,coupee=0,panne=0; // dite : garde la phrase en mémoire, sinon ses événements peuvent se perdre
+const voixSure=()=>!!zhVoice()&&Date.now()-panne>3e5; // après une panne, cinq minutes d'enregistrements
+const chut=()=>{const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){s.cancel();coupee=Date.now()}};
+/* rend "ok" dès que la voix parle, "touch" ou "ko" si elle reste muette */
+async function voix(z,vite){
+  const v=zhVoice(),s=window.speechSynthesis,me=turn;if(!v)return "ko";
+  chut();const att=coupee+120-Date.now();
+  if(att>0){await new Promise(r=>setTimeout(r,att));if(me!==turn)return "ok"}
+  if(s.paused)s.resume();
+  return new Promise(r=>{
+    const u=dite=new SpeechSynthesisUtterance(z);let t0=Date.now(),tm;
+    const rendre=x=>{clearTimeout(tm);u.onstart=u.onend=u.onerror=null;r(me===turn?x:"ok")};
+    const muette=()=>{if(me===turn){panne=coupee=Date.now();s.cancel()}rendre("ko")};
+    u.voice=v;u.lang=v.lang;u.rate=.85*vite;
+    u.onstart=()=>{t0=Date.now();clearTimeout(tm);tm=setTimeout(()=>rendre("ok"),250)};
+    u.onend=()=>Date.now()-t0<150?muette():rendre("ok"); // finie aussitôt commencée : rien n'est sorti
+    u.onerror=e=>e.error==="not-allowed"?rendre("touch"):muette();
+    tm=setTimeout(muette,1500);s.speak(u);
+  });
+}
 /* rend "ok", ou "ko" si rien ne peut être joué */
 async function dire(t,vite=1){
-  const me=++turn;player.pause();const v=zhVoice();
-  if(v){const u=new SpeechSynthesisUtterance(zh(t));u.voice=v;u.lang=v.lang;u.rate=.85*vite;speechSynthesis.cancel();speechSynthesis.speak(u);return "ok"}
+  const me=++turn;player.pause();chut();
+  if(voixSure()&&await voix(zh(t),vite)==="ok")return "ok";
   try{const u=await colle(t);if(me!==turn)return "ok";player.src=u;player.playbackRate=vite;await player.play();return "ok"}catch(e){return me!==turn||e.name==="AbortError"?"ok":"ko"}
 }
-const silence=()=>{turn++;player.pause();window.speechSynthesis&&speechSynthesis.cancel()};
+const silence=()=>{turn++;player.pause();chut()};
 
 /* ---------- la carte : dessin, prix, français ---------- */
 const L='stroke="#082028" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';

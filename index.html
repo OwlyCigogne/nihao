@@ -1789,7 +1789,9 @@ if(window.speechSynthesis)speechSynthesis.getVoices();
 /* La voix de l'iPhone se tait parfois sans prévenir, surtout quand cancel() précède de peu speak().
    On ne coupe donc que si elle parle, on laisse un temps après la coupure, et on vérifie qu'elle démarre. */
 let dite=null,coupee=0,panne=0; // dite : garde la phrase en mémoire, sinon ses événements peuvent se perdre
-const voixSure=()=>!!zhVoice()&&Date.now()-panne>3e5; // après une panne, cinq minutes d'enregistrements
+/* sur iPhone et iPad, la voix peut annoncer qu'elle parle sans qu'on entende rien : les enregistrements passent en premier */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const voixSure=()=>!IOS&&!!zhVoice()&&Date.now()-panne>3e5; // après une panne, cinq minutes d'enregistrements
 const chut=()=>{const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){s.cancel();coupee=Date.now()}};
 /* rend "ok" dès que la voix parle (ou à la fin de la phrase si fin), "touch" ou "ko" si elle reste muette */
 async function voix(z,fin){
@@ -2889,7 +2891,7 @@ async function direTout(p){
   let t0=Date.now();
   const f=phFiles(p);
   if(voixSure()||!f.length){turn++;player.pause();if(await voix(phZ(p),true)==="ok")return Date.now()-t0;if(!f.length)return -1;t0=Date.now()}
-  const r=await say(f,"",phTrous(p));if(r!=="ok")return -1;
+  const r=await say(f,"",phTrous(p));if(r!=="ok")return r==="ko"&&await voix(phZ(p),true)==="ok"?Date.now()-t0:-1;
   if(f.length===1)await new Promise(r=>{player.onended=r;setTimeout(r,2500)});
   return Date.now()-t0;
 }

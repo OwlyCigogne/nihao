@@ -173,7 +173,9 @@ function colle(t){
 /* Comme dans Nihao : la voix de l'iPhone se tait parfois sans prévenir, surtout quand cancel() précède de peu speak().
    On ne coupe donc que si elle parle, on laisse un temps après la coupure, et on vérifie qu'elle démarre. */
 let dite=null,coupee=0,panne=0; // dite : garde la phrase en mémoire, sinon ses événements peuvent se perdre
-const voixSure=()=>!!zhVoice()&&Date.now()-panne>3e5; // après une panne, cinq minutes d'enregistrements
+/* sur iPhone et iPad, la voix peut annoncer qu'elle parle sans qu'on entende rien : les enregistrements passent en premier */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+const voixSure=()=>!IOS&&!!zhVoice()&&Date.now()-panne>3e5; // après une panne, cinq minutes d'enregistrements
 const chut=()=>{const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){s.cancel();coupee=Date.now()}};
 /* rend "ok" dès que la voix parle, "touch" ou "ko" si elle reste muette */
 async function voix(z,vite){
@@ -195,8 +197,8 @@ async function voix(z,vite){
 /* rend "ok", ou "ko" si rien ne peut être joué */
 async function dire(t,vite=1){
   const me=++turn;player.pause();chut();
-  if(voixSure()&&await voix(zh(t),vite)==="ok")return "ok";
-  try{const u=await colle(t);if(me!==turn)return "ok";player.src=u;player.playbackRate=vite;await player.play();return "ok"}catch(e){return me!==turn||e.name==="AbortError"?"ok":"ko"}
+  const sure=voixSure();if(sure&&await voix(zh(t),vite)==="ok")return "ok";
+  try{const u=await colle(t);if(me!==turn)return "ok";player.src=u;player.playbackRate=vite;await player.play();return "ok"}catch(e){return me!==turn||e.name==="AbortError"||!sure&&e.name!=="NotAllowedError"&&await voix(zh(t),vite)==="ok"?"ok":"ko"}
 }
 const silence=()=>{turn++;player.pause();chut()};
 

@@ -1714,7 +1714,22 @@ const phFiles=p=>{const L=analyse(p).filter(m=>!m.ponc);return L.some(m=>!m.a.le
 const phSound=p=>!!zhVoice()||phFiles(p).length>0;
 /* la voix de l'appareil dit la phrase d'un trait ; sinon on enchaîne les mots enregistrés */
 const phTrous=p=>analyse(p).filter(m=>!m.ponc).flatMap(m=>m.a.map((_,i)=>i?0:.07)); // un petit souffle entre les mots, rien dans un mot
-const sayPh=p=>zhVoice()?say([],phZ(p)):say(phFiles(p),phZ(p),phTrous(p));
+/* si la voix reste muette (fréquent sur iPhone), on passe aux enregistrements */
+async function sayPh(p){
+  const f=phFiles(p),z=phZ(p);
+  if(!f.length)return say([],z);
+  if(!voixSure())return say(f,z,phTrous(p));
+  const r=await say([],z);
+  return r==="ok"?r:say(f,"",phTrous(p));
+}
+/* le haut-parleur d'une phrase : la dit, et prévient si rien ne peut sortir */
+async function ecoute(p){
+  const h=$(".hp"),r=await sayPh(p);if(!h||!h.isConnected)return r;
+  let w=$("#lw");
+  if(!w){if(r==="ok")return r;w=document.createElement("p");w.className="warn";w.id="lw";h.closest(".sheet,.cmp").after(w)}
+  w.hidden=r==="ok";w.textContent=r==="touch"?"Touche le haut-parleur pour entendre.":"Le son ne se charge pas. Vérifie ta connexion internet.";
+  return r;
+}
 
 /* ---------- mémoire ---------- */
 
@@ -1766,12 +1781,33 @@ function unlock(){ // les téléphones n'autorisent le son qu'après un premier 
   const n=400,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),s=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
   s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);
   const u=URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
-  if(!player.src){player.src=u;const p=player.play();p&&p.catch(()=>{unlocked=false})}
+  if(player.paused){player.src=u;const p=player.play();p&&p.catch(e=>{if(e.name==="NotAllowedError")unlocked=false})}
 }
 addEventListener("click",unlock,true);
 const zhVoice=()=>window.speechSynthesis?speechSynthesis.getVoices().find(v=>/^(zh[-_]CN|cmn)/i.test(v.lang)):null;
 if(window.speechSynthesis)speechSynthesis.getVoices();
-function speak(z){const v=zhVoice();if(!v)return false;const u=new SpeechSynthesisUtterance(z);u.voice=v;u.lang=v.lang;u.rate=st.slow?.55:.8;speechSynthesis.cancel();speechSynthesis.speak(u);return true}
+/* La voix de l'iPhone se tait parfois sans prévenir, surtout quand cancel() précède de peu speak().
+   On ne coupe donc que si elle parle, on laisse un temps après la coupure, et on vérifie qu'elle démarre. */
+let dite=null,coupee=0,panne=0; // dite : garde la phrase en mémoire, sinon ses événements peuvent se perdre
+const voixSure=()=>!!zhVoice()&&Date.now()-panne>3e5; // après une panne, cinq minutes d'enregistrements
+const chut=()=>{const s=window.speechSynthesis;if(s&&(s.speaking||s.pending)){s.cancel();coupee=Date.now()}};
+/* rend "ok" dès que la voix parle (ou à la fin de la phrase si fin), "touch" ou "ko" si elle reste muette */
+async function voix(z,fin){
+  const v=zhVoice(),s=window.speechSynthesis,me=turn;if(!v)return "ko";
+  chut();const att=coupee+120-Date.now();
+  if(att>0){await new Promise(r=>setTimeout(r,att));if(me!==turn)return "ok"}
+  if(s.paused)s.resume();
+  return new Promise(r=>{
+    const u=dite=new SpeechSynthesisUtterance(z);let t0=Date.now(),tm;
+    const rendre=x=>{clearTimeout(tm);u.onstart=u.onend=u.onerror=null;r(me===turn?x:"ok")};
+    const muette=()=>{if(me===turn){panne=coupee=Date.now();s.cancel()}rendre("ko")};
+    u.voice=v;u.lang=v.lang;u.rate=fin?(st.slow?.6:.85):st.slow?.55:.8;
+    u.onstart=()=>{t0=Date.now();clearTimeout(tm);tm=setTimeout(()=>rendre("ok"),fin?2500+z.length*700:250)};
+    u.onend=()=>Date.now()-t0<150?muette():rendre("ok"); // finie aussitôt commencée : rien n'est sorti
+    u.onerror=e=>e.error==="not-allowed"?rendre("touch"):muette();
+    tm=setTimeout(muette,1500);s.speak(u);
+  });
+}
 /* Les mots absents des enregistrements sont montés à partir de plusieurs fichiers : on enlève le silence
    autour de chaque morceau et on en fait un seul son. trous[i] = secondes avant le morceau i. */
 const colles=new Map();
@@ -1796,8 +1832,8 @@ function colle(files,trous){
 }
 /* rend "ok", "touch" (il faut toucher le bouton) ou "ko" (son introuvable) */
 async function say(files,z,trous){
-  const me=++turn;player.pause();
-  if(!files.length)return z&&speak(z)?"ok":"ko";
+  const me=++turn;player.pause();chut();
+  if(!files.length)return z?voix(z):"ko";
   try{
     const urls=files.length>1?await colle(files,trous):[await load(files[0])];
     for(const u of urls){
@@ -1809,7 +1845,7 @@ async function say(files,z,trous){
   }catch(e){
     if(me!==turn||e.name==="AbortError")return "ok";
     if(e.name==="NotAllowedError")return "touch";
-    return z&&speak(z)?"ok":"ko";
+    return z?voix(z):"ko";
   }
 }
 const hasSound=w=>w.a.length>0||!!zhVoice();
@@ -2236,9 +2272,9 @@ function askSens(it){
   const p=it.p,snd=phSound(p),fr=[...new Set(PHR.filter(x=>x!==p&&x.fr!==p.fr).sort((a,b)=>b.t.filter(z=>p.t.includes(z)).length-a.t.filter(z=>p.t.includes(z)).length).slice(0,8).map(x=>x.fr))],op=mix([p.fr,...mix(fr).slice(0,2)]);
   show(`<p class="ask">Que veut dire cette phrase ?</p><p class="ph" lang="zh-CN">${phZ(p)}</p><div class="cmp" style="min-height:56px;align-items:center">${snd?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:""}<button class="txt" id="hint" type="button">Voir le pinyin</button></div>
   <div class="opts">${op.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join("")}</div><button class="txt" id="dk" type="button">Je ne sais pas</button>`,true);
-  on("#hint",e=>{e.outerHTML=phPy(p)});on(".hp",()=>sayPh(p));if(snd&&!S.noAudio)sayPh(p);
+  on("#hint",e=>{e.outerHTML=phPy(p)});on(".hp",()=>ecoute(p));if(snd&&!S.noAudio)ecoute(p);
   const ans=i=>phResult(it,op[i]===p.fr,i<0?"":op[i]);on(".opts button",e=>ans(+e.dataset.i));on("#dk",()=>ans(-1));
-  keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(n-1);if(e.key==="r"&&snd)sayPh(p)};
+  keys=e=>{const n=+e.key;if(n>=1&&n<=op.length)ans(n-1);if(e.key==="r"&&snd)ecoute(p)};
 }
 function askTrou(it){
   const p=it.p,c=p.t.map((z,i)=>i).filter(i=>BY[p.t[i]]),k=rnd(c),w=BY[p.t[k]],op=mix([w,...wrongs(w,true)]);
@@ -2256,7 +2292,7 @@ function phResult(it,ok,mien){
   <div class="sheet">${ok?`<p class="ph" lang="zh-CN">${phZ(p)}</p>${phPy(p)}`:deco(p)}<p style="font-size:22px;font-weight:700">${p.fr}</p>${!ok&&p.pt?formule(p.pt.f):""}${phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:`<p class="mute" style="color:var(--t5)">Pas de son pour cette phrase sur cet appareil.</p>`}</div>
   ${!ok&&mien?`<p class="c">${it.k==="sens"?`Ton choix : « ${mien} »`:`Ta phrase : <span lang="zh-CN" style="font-size:24px">${mien}</span>`}</p>`:""}<p class="mute c">${ok?"Répète-la à voix haute.":(it.n||0)<2?"Elle va revenir à la fin.":"Tu la retrouveras une autre fois."}</p>${go()}`,true);
   armDeco();live(ok?"Juste":"La bonne phrase : "+phZ(p));
-  on(".hp",()=>sayPh(p));if(!S.noAudio&&phSound(p))sayPh(p);armNext();
+  on(".hp",()=>ecoute(p));if(!S.noAudio&&phSound(p))ecoute(p);armNext();
 }
 const aFaire=(m,c)=>[m?`${m} mot${m>1?"s":""}`:"",c?`${c} caractère${c>1?"s":""}`:""].filter(Boolean).join(" et ")||"rien";
 function finish(){
@@ -2325,7 +2361,7 @@ function readText(c){
   on(".mini",async e=>{stop();const r=await sayPh(c.p[e.dataset.i]);warn(r==="ok")});
   on(".wd",e=>{stop();const m=infoMot(e.dataset.z),b=$("#bu");vus.add(m.z);app.querySelectorAll(".wd").forEach(x=>x.classList.toggle("v",vus.has(x.dataset.z)));b.hidden=false;b.innerHTML=`${zz(m.z,1.6)} <span><b>${zPy(m.py)}</b><br>${m.fr}</span>`;$("#nt").textContent=`Mots touchés : ${vus.size}`;if(m.a.length||zhVoice())say(m.a,m.z)});
   on("#lt",async e=>{
-    if(e.textContent==="Arrêter"){turn++;player.pause();window.speechSynthesis&&speechSynthesis.cancel();return stop()}
+    if(e.textContent==="Arrêter"){turn++;player.pause();chut();return stop()}
     const id=++lit,fini=()=>id!==lit||!ici.isConnected;e.textContent="Arrêter";let ko=0;
     for(let i=0;i<c.p.length;i++){marque(i);const d=await direTout(c.p[i]);if(fini())return;if(d<0)ko++;await new Promise(r=>setTimeout(r,500));if(fini())return}
     stop();warn(!ko)});
@@ -2780,7 +2816,7 @@ function askRegle(it){
 function askDeco(it){
   const p=it.p,me=S;
   show(`<p class="ask">${p.t.length<2?"Écoute bien":"La phrase, mot à mot"}</p><div class="sheet">${deco(p)}<p class="fr" style="font-size:24px">${p.fr}</p>${hpPh(p)}</div>${p.pt?formule(p.pt.f):""}<p class="mute c">Écoute, puis répète à voix haute.</p>${go()}`,true);
-  on(".hp",()=>sayPh(p));if(!S.noAudio&&phSound(p))sayPh(p).then(r=>{if(r==="ko"&&S===me)S.noAudio=true});armDeco();armNext();
+  on(".hp",()=>ecoute(p));if(!S.noAudio&&phSound(p))ecoute(p).then(r=>{if(r==="ko"&&S===me)S.noAudio=true});armDeco();armNext();
 }
 function askPq(it){show(`<p class="ask">Pourquoi ?</p><div class="rg">${it.pt.pq.map(t=>`<p>${zi(t)}</p>`).join("")}</div>${go("J’ai compris")}`,true);armNext()}
 /* une faute fréquente, ou une question sur la règle : on choisit, puis on explique pourquoi */
@@ -2790,7 +2826,7 @@ function askRai(it){
   let f=false;const rep=i=>{
     if(f)return;f=true;const ok=o[i]===l[0];if(!it.again){S.pN++;if(ok)S.pOk++;else S.q.splice(Math.min(3,S.q.length),0,{...it,again:true})}bar();
     show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"Regarde bien"}</p><div class="sheet">${e?`<p class="non" lang="zh-CN">✗ <s>${phZ(e.non)}</s></p><p class="oui" lang="zh-CN">✓ ${phZ(e.oui)}</p>${phPy(e.oui)}<p>${e.oui.fr}</p>${hpPh(e.oui)}`:`<p class="c">${zi(x.q)}</p><p class="fr" style="font-size:24px">${zi(x.o[0])}</p>`}<p class="ast"><b>Pourquoi ?</b> ${zi(e?e.r:x.r)}</p></div>${go()}`,true);
-    live(ok?"Juste":"Faux");if(e){on(".hp",()=>sayPh(e.oui));if(!S.noAudio&&phSound(e.oui))sayPh(e.oui)}armNext()};
+    live(ok?"Juste":"Faux");if(e){on(".hp",()=>ecoute(e.oui));if(!S.noAudio&&phSound(e.oui))ecoute(e.oui)}armNext()};
   on(".opts button",b=>rep(+b.dataset.i));keys=k=>{const n=+k.key;if(n>=1&&n<=o.length)rep(n-1)};
 }
 function askEtape(c,n){
@@ -2850,10 +2886,9 @@ function echoHub(){
 const attendre=(ms,me)=>new Promise(r=>setTimeout(()=>r(me===turn),ms));
 /* dit la phrase et ne rend la main qu'une fois finie */
 async function direTout(p){
-  const t0=Date.now();
-  if(zhVoice()){const u=new SpeechSynthesisUtterance(phZ(p));u.voice=zhVoice();u.lang=u.voice.lang;u.rate=st.slow?.6:.85;speechSynthesis.cancel();
-    await new Promise(r=>{u.onend=u.onerror=r;setTimeout(r,2500+phZ(p).length*700);speechSynthesis.speak(u)});return Date.now()-t0}
-  const f=phFiles(p);if(!f.length)return -1;
+  let t0=Date.now();
+  const f=phFiles(p);
+  if(voixSure()||!f.length){turn++;player.pause();if(await voix(phZ(p),true)==="ok")return Date.now()-t0;if(!f.length)return -1;t0=Date.now()}
   const r=await say(f,"",phTrous(p));if(r!=="ok")return -1;
   if(f.length===1)await new Promise(r=>{player.onended=r;setTimeout(r,2500)});
   return Date.now()-t0;
@@ -2870,7 +2905,7 @@ function repeter(c0,back){
   if(!c.p.length){$("#et").textContent="Pas de son pour cette série sur cet appareil.";$("#nx").disabled=$("#pv").disabled=$("#sv2").disabled=true;return}
   const barre=ms=>{const b=$("#br");b.style.transition="none";b.style.width="0";b.offsetWidth;if(ms){b.style.transition=`width ${ms}ms linear`;b.style.width="100%"}};
   const voir=()=>{const p=c.p[i];$("#ct").textContent=`${i+1} sur ${c.p.length}`;$("#sh").innerHTML=`<p class="ph" lang="zh-CN">${phZ(p)}</p>${py?phPy(p):""}${fr?`<p>${p.fr}</p>`:""}`};
-  const stop=m=>{run=false;boucles++;turn++;player.pause();window.speechSynthesis&&speechSynthesis.cancel();barre(0);$("#nx").textContent="Commencer";$("#et").textContent=m};
+  const stop=m=>{run=false;boucles++;turn++;player.pause();chut();barre(0);$("#nx").textContent="Commencer";$("#et").textContent=m};
   const boucle=async()=>{
     const id=++boucles,fini=()=>id!==boucles||!run||!ici.isConnected;
     while(!fini()){

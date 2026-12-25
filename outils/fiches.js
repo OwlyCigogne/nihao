@@ -1,6 +1,6 @@
 /* Fabrique les fiches A4 à imprimer à partir des leçons de index.html.
    Lancé par fiches.sh : ce script est ajouté à la fin de la page, avec les traits dans TR.
-   #3 = la leçon 3, #tout = le cahier complet. */
+   #3 = la leçon 3 du HSK 1, #tout = son cahier complet ; #hsk2-3 et #hsk2-tout pour le HSK 2. */
 {
 document.querySelectorAll("style").forEach(s=>s.remove());
 document.head.insertAdjacentHTML("beforeend",`<style>
@@ -58,10 +58,10 @@ const uniq=l=>l.filter((p,i)=>l.findIndex(x=>phZ(x)===phZ(p))===i);
 const out=document.createElement("main");document.body.replaceChildren(out);
 let noP=0;
 function lecon(k){
-  const c=PARC[k],no=k+1,id=s=>`l${no}${s}`,SEC=[["a","Leçon"],["b","Mots"],["c","Écrire"],["d","Exercices"],["e","Corrigé"]];
+  const c=PARC[k],no=numero(c),id=s=>`l${k+1}${s}`,SEC=[["a","Leçon"],["b","Mots"],["c","Écrire"],["d","Exercices"],["e","Corrigé"]];
   const nav=`<nav>${SEC.map(([s,n])=>`<a href="#${id(s)}">${n}</a>`).join("")}</nav>`;
   let bd,fin;
-  const page=(titre,gd,anc)=>{noP++;out.insertAdjacentHTML("beforeend",`<section class="page" ${anc?`id="${anc}"`:""}>${GRILLE}<header class="hd ${gd?"gd":""}">${gd?`<small>Nihao · HSK 1 · Leçon ${no} sur ${PARC.length}</small>`:""}<b>${titre}</b>${nav}</header><div class="bd"></div><footer class="ft"><span>owlycigogne.github.io/nihao · ordre des traits : Make Me a Hanzi (Arphic)</span><span>${noP}</span></footer></section>`);
+  const page=(titre,gd,anc)=>{noP++;out.insertAdjacentHTML("beforeend",`<section class="page" ${anc?`id="${anc}"`:""}>${GRILLE}<header class="hd ${gd?"gd":""}">${gd?`<small>Nihao · HSK ${c.lv} · Leçon ${no} sur ${parcDe(c.lv).length}</small>`:""}<b>${titre}</b>${nav}</header><div class="bd"></div><footer class="ft"><span>owlycigogne.github.io/nihao · ordre des traits : Make Me a Hanzi (Arphic)</span><span>${noP}</span></footer></section>`);
     bd=out.lastElementChild.querySelector(".bd");fin=out.lastElementChild.querySelector(".ft").getBoundingClientRect().top-8};
   let T="";
   const bloc=h=>{bd.insertAdjacentHTML("beforeend",`<div class="k">${h}</div>`);const e=bd.lastElementChild;if(e.getBoundingClientRect().bottom>fin&&bd.children.length>1){page(T+" (suite)");bd.append(e)}if(bd.lastElementChild.getBoundingClientRect().bottom>fin)console.error("bloc trop haut",T)};
@@ -101,9 +101,9 @@ function lecon(k){
   T="Corrigé · "+c.n;page(T,false,id("e"));
   cor.forEach(([l,r])=>r.forEach((x,i)=>{bloc(`${i?"":`<h2>${l}</h2>`}<p class="co">${i+1}. ${x}</p>`);bd.lastElementChild.style.paddingBottom=i===r.length-1?"4mm":"0"}));
 }
-const q=location.hash.slice(1);
+const [,nv,q]=location.hash.match(/^#(?:hsk(\d)-)?(.+)$/),lot=parcDe(+nv||1);
 document.fonts.ready.then(async()=>{
   await Promise.all(["400 12pt Rubik","500 12pt Rubik","700 12pt Rubik",'500 12pt "Noto Sans"'].map(f=>document.fonts.load(f,"aé1ǎ")));
-  try{q==="tout"?PARC.forEach((_,k)=>lecon(k)):lecon(q-1);document.title=q==="tout"?"Nihao, le cahier complet":`Nihao, leçon ${q} : ${PARC[q-1].n}`}catch(e){out.innerHTML="<h1>ERREUR "+e.message+"</h1>"}
+  try{(q==="tout"?lot:[lot[q-1]]).forEach(c=>lecon(PARC.indexOf(c)));document.title=q==="tout"?`Nihao, le cahier complet${nv?" du HSK "+nv:""}`:`Nihao${nv?" HSK "+nv:""}, leçon ${q} : ${lot[q-1].n}`}catch(e){out.innerHTML="<h1>ERREUR "+e.message+"</h1>"}
 });
 }

@@ -2942,7 +2942,7 @@ er|La langue s’enroule|Un « eu » pendant que la langue se recourbe vers l’
 <script>
 /* À partir du HSK 3, chaque niveau a son fichier (niveaux/3.js…), chargé seulement quand on l'a ouvert une fois :
    la page reste légère. FICHIERS : les niveaux prêts et leur version, à changer quand le fichier change. 7 = HSK 7 à 9. */
-const LIVRES={},FICHIERS={3:"1",4:"1",5:"1",6:"1"},VOULUS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem("mandarin-v1"))}catch(e){}
+const LIVRES={},FICHIERS={3:"1",4:"1",5:"1",6:"1",7:"1"},VOULUS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem("mandarin-v1"))}catch(e){}
   const m=o?Math.max(+o.nx||1,+o.nv||1):1;return Object.keys(FICHIERS).map(Number).filter(n=>n<=m)})();
 VOULUS.forEach(n=>document.write(`<script src="niveaux/${n}.js?v=${FICHIERS[n]}"><\/script>`));
 </script>
@@ -3320,7 +3320,7 @@ function home(){
   const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length,pl=prochaine();
   show(`${saveWarn()}
   ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
-  ${pl?`<button class="big" id="ap" type="button">Apprendre<small>${st.lp[pl.i]?"Continuer":(pl.lv>1?`HSK ${pl.lv}, leçon `:"Leçon ")+numero(pl)} · ${pl.n}</small></button>`:'<p class="warn c">'+(PRETS.includes(st.nv+1)?`Tu as fait toutes les leçons du HSK ${st.nv}, bravo ! La suite t’attend dans « Tout le reste », « Les niveaux du HSK ».`:"Tu as fait toutes les leçons, bravo ! Garde-les en tête avec les révisions.")+"</p>"}
+  ${pl?`<button class="big" id="ap" type="button">Apprendre<small>${st.lp[pl.i]?"Continuer":(pl.lv>1?`HSK ${nomNiv(pl.lv)}, leçon `:"Leçon ")+numero(pl)} · ${pl.n}</small></button>`:'<p class="warn c">'+(PRETS.includes(st.nv+1)?`Tu as fait toutes les leçons du HSK ${nomNiv(st.nv)}, bravo ! La suite t’attend dans « Tout le reste », « Les niveaux du HSK ».`:"Tu as fait toutes les leçons, bravo ! Garde-les en tête avec les révisions.")+"</p>"}
   <button class="big ${pl?"alt":""}" id="go" type="button">${done?"Réviser encore":"Réviser"}<small>${done&&!av&&!nw?`${st.mn} min · tout est à jour ✓`:[`${st.mn} min`,av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes : « Tout le reste », « Les mots », puis « Choisir mes mots ».</p>':""}
   <div class="deux"><button class="alt" type="button" id="jo">Jouer</button><button class="alt" type="button" id="re">Tout le reste${nd?`<span class="nb" aria-label="${nd} difficulté${nd>1?"s":""}">${nd}</span>`:""}</button></div>`);
@@ -3531,11 +3531,13 @@ function newWord
 }
 /* mots trop proches pour être proposés ensemble */
 const NEAR=[...CHARGES.flatMap(n=>decoupe(LIVRES[n].near||"")),"外面 出去","里面 里","上面 上","下面 下","进来 进去 进","出来 出去 出 出门","上来 上去","下来 下去","回来 回去 回","过来 过去","机票 票 门票","路 路上","班 教室","错 不错","这么 这样","那么 那样","帮 帮忙","爷爷 奶奶","孩子 小孩儿","画 花","网上 上网","事情 事","姓名 名字 名","饭馆 饭店","但 但是","还是 还","不好意思 对不起","有时 经常","药 药店","包 书包","有意思 没意思 意思","会 能 可以","要 想","元 块","日 号 天","二 两","看 见","说 叫","也 还 再 都","多少 几","一些 些 有些 有的 一点儿","商店 店 超市 书店","房间 家","没关系 不客气 没事","喜欢 爱","小时 点 分 分钟 时间 时候","学习 读书 上学","睡 休息 睡觉","工作 上班","漂亮 好看","很 非常 真 太","哪儿 哪里","这儿 这里 这边","那儿 那里 那边","这 这个","那 那个","哪 哪个 哪些","他 她 它 他们 她们 它们","汉语 中文 汉字 字","女 女士","男 先生","知道 认识 会","饭 米饭","边 外 外边","上 下 上面 下面","进 进来 进去 来 去 回来 回去 过来 过去","从 离 往","经常 有时 已经","快 快要","饭馆 饭店 酒店","商场 商店 超市","周 星期","名 个 位","时 时候","但 但是 虽然","因为 所以","跟 和 一起","丈夫 先生","词 字","坏 错","让 要","正 正在 着","个 本 件 只 口","你 您","不 没有 没事","这 那 这个 那个","去 来 到 回"].map(s=>s.split(" "));
-const clash=(a,b)=>a.fr===b.fr||[...a.z].some(c=>b.z.includes(c))||NEAR.some(g=>g.includes(a.z)&&g.includes(b.z));
+const PROCHES=new Map();NEAR.forEach(g=>g.forEach(z=>{const e=PROCHES.get(z)||new Set();g.forEach(x=>e.add(x));PROCHES.set(z,e)}));
+const clash=(a,b)=>a.fr===b.fr||[...a.z].some(c=>b.z.includes(c))||!!PROCHES.get(a.z)?.has(b.z);
 function wrongs(w,rev){
-  const ok=W.filter(x=>x!==w&&(ouvert(x)||x.lv<=w.lv)&&x.py!==w.py&&!clash(w,x)&&!x.fr.startsWith("(")),out=[];
-  const near=mix(ok.filter(x=>(st.w[x.z]||Math.abs(x.i-w.i)<40)&&(!rev||x.z.length===w.z.length))).concat(mix(ok));
-  for(const x of near){if(out.length===3)break;if(!out.includes(x)&&!out.some(y=>clash(x,y)))out.push(x)}
+  /* on mélange d'abord, on vérifie ensuite : avec 11 000 mots, tout vérifier ralentissait le téléphone */
+  const va=x=>x!==w&&(ouvert(x)||x.lv<=w.lv)&&x.py!==w.py&&!x.fr.startsWith("(")&&!clash(w,x),out=[];
+  const near=mix(W.filter(x=>(st.w[x.z]||Math.abs(x.i-w.i)<40)&&(!rev||x.z.length===w.z.length))).concat(mix(W));
+  for(const x of near){if(out.length===3)break;if(!out.includes(x)&&va(x)&&!out.some(y=>clash(x,y)))out.push(x)}
   return out;
 }
 /* le même mot avec d’autres tons */
@@ -3688,7 +3690,7 @@ function lessons(){
   S=null;turn++;player.pause();head(true);
   const li=c=>`<button class="cours ${st.le.includes(c.i)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${c.n}</b><small>${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${st.le.includes(c.i)?", faite ✓":""}</small></span></button>`;
   show(`<h2>Toutes les leçons</h2><p>Chaque leçon explique quelques règles, pas à pas, avec des exemples et les erreurs à éviter. À suivre dans l’ordre ou à piocher.</p>${NIVEAUX.map(n=>`<h3>HSK ${nomNiv(n)}</h3>${n>2?"":`<a class="btn" href="fiches/nihao-${n>1?`hsk${n}-`:""}cahier-complet.pdf" download>Télécharger les leçons et exercices du HSK ${n} (PDF)</a>`}<button class="alt pn" type="button" data-n="${n}">Télécharger le cahier d’écriture du HSK ${nomNiv(n)} (PDF)</button><div>${parcDe(n).map(li).join("")}</div>`).join("")}`,true);
-  on(".pn",e=>{const n=+e.dataset.n;telecharge(e,`nihao-hsk${n}-cahier-ecriture.pdf`,{titre:`Cahier d’écriture · HSK ${n}`,sous:"Tous les caractères du niveau",car:carDe(motsDe(n).map(w=>w.z)).filter(z=>!W.some(w=>w.lv<n&&w.z.includes(z)))})});
+  on(".pn",e=>{const n=+e.dataset.n;telecharge(e,`nihao-hsk${n}-cahier-ecriture.pdf`,{titre:`Cahier d’écriture · HSK ${nomNiv(n)}`,sous:"Tous les caractères du niveau",car:carDe(motsDe(n).map(w=>w.z)).filter(z=>!W.some(w=>w.lv<n&&w.z.includes(z)))})});
   on(".cours",e=>{const c=COI[e.dataset.i];c.t?readText(c):lessonPage(c)});
 }
 function backTo(fn){document.getElementById("bk").onclick=()=>{revient=true;fn()}}
@@ -4109,6 +4111,7 @@ const examen4=(B,lv,n)=>{const l={},pioche=(k,i,a,b)=>{if(!l[k]||!l[k][i]){const
 if(LIVRES[4])EXAMENS[4]={p:examen4(banque(decoupe(LIVRES[4].exam)),4,[14,10,8,10,15,7,5,1]),c:[3,3,2],s:[["Écoute",32,25],["Lecture",32,30],["Écriture",6,25]],ok:180,cent:true,vrai:"Le vrai examen demande un petit texte à rédiger."};
 if(LIVRES[5])EXAMENS[5]={p:examen4(banque(decoupe(LIVRES[5].exam)),5,[12,12,11,10,15,10,5,5]),c:[3,3,2],s:[["Écoute",35,30],["Lecture",35,35],["Écriture",10,40]],ok:180,cent:true,vrai:"Le vrai examen demande deux textes à rédiger."};
 if(LIVRES[6])EXAMENS[6]={p:examen4(banque(decoupe(LIVRES[6].exam)),6,[14,14,12,10,20,10,5,5]),c:[3,3,2],s:[["Écoute",40,35],["Lecture",40,40],["Écriture",10,45]],ok:180,cent:true,vrai:"Le vrai examen demande deux textes à rédiger."};
+if(LIVRES[7])EXAMENS[7]={p:examen4(banque(decoupe(LIVRES[7].exam)),7,[10,14,16,10,25,5,5,5]),c:[3,3,2],s:[["Écoute",40,35],["Lecture",40,50],["Écriture",10,45]],ok:180,cent:true,but:"Le vrai examen ne dit pas combien de points il faut : il te classe HSK 7, 8 ou 9. Ici, vise 180 points",vrai:"Le vrai examen demande deux textes à rédiger, quatre traductions et cinq réponses à l’oral."};
 let exLv=1;const exam=()=>EXAMENS[exLv],PARTIES=()=>exam().p,nbQ=e=>e.s.reduce((n,x)=>n+x[1],0),debut=i=>exam().s.slice(0,i).reduce((n,x)=>n+x[1],0),
   /* cent : chaque section compte pour 100, sinon 5 points par question */
   total=E=>E.cent?E.s.length*100:nbQ(E)*5,ptsDe=(E,i,n)=>E.cent?Math.round(n/E.s[i][1]*100):n*5,
@@ -4123,7 +4126,7 @@ function arret(){ // la question posée par « Arrêter »
   dq.querySelector("p").textContent=ex?"Il ne sera pas noté.":"Tes réponses sont déjà gardées.";dq.showModal()}
 function examPage(){
   const E=exam(),n=nbQ(E),pts=exLv===1?st.ex.map(x=>x[1]+x[2]):st.xn.filter(x=>x[1]===exLv).map(x=>x[2]),mins=E.s.reduce((t,x)=>t+x[2],0);
-  hub("Examen blanc",`Le format du nouveau HSK ${exLv} : ${E.s.map(x=>`${x[1]} questions ${x[0]==="Écoute"?"d’écoute":x[0]==="Lecture"?"de lecture":"d’écriture"}`).join(", ").replace(/, ([^,]*)$/," et $1")}. Il faut ${E.ok} points sur ${total(E)}. Les questions changent à chaque fois.</p>${Object.keys(EXAMENS).filter(l=>+l<=st.nv).length>1?`<div class="seg d">${Object.keys(EXAMENS).filter(l=>+l<=st.nv).map(l=>`<button type="button" data-x="${l}" aria-pressed="${+l===exLv}">HSK ${l}</button>`).join("")}</div>`:""}${pts.length?`<p><b>Meilleur score : ${Math.max(...pts)} sur ${total(E)}.</b> Le dernier : ${pts[pts.length-1]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>${n} questions · ${mins} minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
+  hub("Examen blanc",`Le format du nouveau HSK ${nomNiv(exLv)} : ${E.s.map(x=>`${x[1]} questions ${x[0]==="Écoute"?"d’écoute":x[0]==="Lecture"?"de lecture":"d’écriture"}`).join(", ").replace(/, ([^,]*)$/," et $1")}. ${E.but||`Il faut ${E.ok} points`} sur ${total(E)}. Les questions changent à chaque fois.</p>${Object.keys(EXAMENS).filter(l=>+l<=st.nv).length>1?`<div class="seg d">${Object.keys(EXAMENS).filter(l=>+l<=st.nv).map(l=>`<button type="button" data-x="${l}" aria-pressed="${+l===exLv}">HSK ${nomNiv(+l)}</button>`).join("")}</div>`:""}${pts.length?`<p><b>Meilleur score : ${Math.max(...pts)} sur ${total(E)}.</b> Le dernier : ${pts[pts.length-1]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>${n} questions · ${mins} minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
   E.p.map(([k,n,d],i)=>[k,n,`${E.s[sectionDe(i)][0]} · ${d}`,()=>entrainer(i)]),
   `<h3>Le pinyin sous les caractères</h3><div class="seg d">${[[true,"Avec"],[false,"Sans"]].map(([v,t])=>`<button type="button" data-y="${v}" aria-pressed="${v===st.epy}">${t}</button>`).join("")}</div><p class="mute">Sans le pinyin, c’est plus difficile.</p>`);
   on("#xg",examIntro);on("[data-x]",e=>{exLv=+e.dataset.x;examPage()});on("[data-y]",e=>{st.epy=e.dataset.y==="true";save();app.querySelectorAll("[data-y]").forEach(x=>x.setAttribute("aria-pressed",x===e))});
@@ -4193,7 +4196,7 @@ function bilan(){
   const sec=E.s.map((x,i)=>ptsDe(E,i,n(Q.slice(debut(i),debut(i)+x[1])))),t=sec.reduce((a,b)=>a+b,0);
   if(ex){Q.forEach(q=>q.e&&rat(q.e,ok(q)));if(exLv===1){st.ex.push([day(),...sec]);st.ex=st.ex.slice(-20)}else{st.xn.push([day(),exLv,t]);st.xn=st.xn.slice(-60)}save()}
   head();show(`<h2 class="c">${ex?t>=E.ok?"Examen réussi !":"Pas encore, mais tu avances":"Partie terminée !"}</h2>
-  ${ex?`<p class="tot c" style="justify-content:center"><b>${t}</b>sur ${max}</p><div class="bar lim" style="flex:none"><i style="width:${t/max*100}%"></i></div><p class="mute c">Il faut ${E.ok} points. Le vrai barème peut être un peu différent.</p>
+  ${ex?`<p class="tot c" style="justify-content:center"><b>${t}</b>sur ${max}</p><div class="bar lim" style="flex:none"><i style="width:${t/max*100}%"></i></div><p class="mute c">${E.but||`Il faut ${E.ok} points`}. Le vrai barème peut être un peu différent.</p>
   <div class="stats" style="grid-template-columns:repeat(${sec.length},1fr)">${E.s.map((x,i)=>`<div><b>${sec[i]}</b><span>${x[0].toLowerCase()}, sur ${E.cent?100:x[1]*5}</span></div>`).join("")}</div>
   <div class="rg">${E.p.map((p,i)=>`<p style="display:flex;justify-content:space-between;gap:12px"><span>${p[1]}</span><b>${n(Q.filter(q=>q.p===i))} sur ${Q.filter(q=>q.p===i).length}</b></p>`).join("")}</div>`
   :`<p class="tot c" style="justify-content:center"><b>${n(Q)}</b>sur ${Q.length}</p>`}
@@ -4410,7 +4413,7 @@ async function telecharge(b,nom,o){
   b.disabled=false}
 const carDe=m=>[...new Set(m.join(""))].filter(hanS);
 const ecritBtn='<button class="alt" id="pe" type="button">Télécharger les pages d’écriture (PDF)</button>';
-const armEcrit=c=>on("#pe",e=>telecharge(e,`nihao-hsk${c.lv}-lecon-${String(numero(c)).padStart(2,"0")}-ecriture.pdf`,{titre:`Écriture · HSK ${c.lv}, leçon ${numero(c)}`,sous:coupe(c.n,10,260),car:carDe(c.m),mots:c.m,phrases:[...c.p,...c.pt.flatMap(p=>p.ex)].filter((p,i,l)=>p.t.filter(z=>!PONC[z]).length>2&&l.findIndex(x=>phZ(x)===phZ(p))===i).slice(0,5)}));
+const armEcrit=c=>on("#pe",e=>telecharge(e,`nihao-hsk${c.lv}-lecon-${String(numero(c)).padStart(2,"0")}-ecriture.pdf`,{titre:`Écriture · HSK ${nomNiv(c.lv)}, leçon ${numero(c)}`,sous:coupe(c.n,10,260),car:carDe(c.m),mots:c.m,phrases:[...c.p,...c.pt.flatMap(p=>p.ex)].filter((p,i,l)=>p.t.filter(z=>!PONC[z]).length>2&&l.findIndex(x=>phZ(x)===phZ(p))===i).slice(0,5)}));
 /* ---------- les mots ---------- */
 function motsHub(){const n=known();hub("Les mots",`${n} mot${n>1?"s":""} appris sur ${mine().length}.`,[
   ...(n?[["复","Réviser mes mots","Lire, écouter, retrouver le caractère et les tons",()=>start("mots",motsHub)]]:[]),
@@ -4497,7 +4500,7 @@ function about(){
   show(`<div class="abt"><h2>À propos</h2>
   <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 et les mots du niveau 2 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin suit ce document. Les traductions et les remarques en français ont été écrites pour cette page. À partir du niveau 2, la liste vient d’une copie du même programme (<a href="https://www.npmjs.com/package/hsk3.1-syllabus" target="_blank" rel="noopener">hsk3.1-syllabus</a>), comparée à deux autres copies. Ses 200 entrées font 198 mots écrits différemment. Les thèmes « En plus du HSK 1 » ne font pas partie du niveau 1.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
-  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour les autres niveaux, ils viennent des pages officielles du <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">HSK 2</a>, du <a href="https://www.chinesetest.cn/HSK/3" target="_blank" rel="noopener">HSK 3</a>, du <a href="https://www.chinesetest.cn/HSK/4" target="_blank" rel="noopener">HSK 4</a>, du <a href="https://www.chinesetest.cn/HSK/5" target="_blank" rel="noopener">HSK 5</a> et du <a href="https://www.chinesetest.cn/HSK/6" target="_blank" rel="noopener">HSK 6</a>. À partir du HSK 4, le vrai examen fait aussi rédiger des textes : ici, des exercices sur les phrases et les caractères les remplacent. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
+  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour les autres niveaux, ils viennent des pages officielles du <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">HSK 2</a>, du <a href="https://www.chinesetest.cn/HSK/3" target="_blank" rel="noopener">HSK 3</a>, du <a href="https://www.chinesetest.cn/HSK/4" target="_blank" rel="noopener">HSK 4</a>, du <a href="https://www.chinesetest.cn/HSK/5" target="_blank" rel="noopener">HSK 5</a>, du <a href="https://www.chinesetest.cn/HSK/6" target="_blank" rel="noopener">HSK 6</a> et du <a href="https://www.chinesetest.cn/HSK/7-9" target="_blank" rel="noopener">HSK 7 à 9</a>, qui comprend aussi une traduction et un oral, absents ici. À partir du HSK 4, le vrai examen fait aussi rédiger des textes : ici, des exercices sur les phrases et les caractères les remplacent. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
   <div><h3>Le sens des traits</h3><p><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a>, par Hanzi Writer, d’après des polices d’Arphic Technology (<a href="traits/ARPHICPL.TXT" target="_blank" rel="noopener">licence publique Arphic</a>).</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>

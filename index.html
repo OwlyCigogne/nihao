@@ -2942,7 +2942,7 @@ er|La langue s’enroule|Un « eu » pendant que la langue se recourbe vers l’
 <script>
 /* À partir du HSK 3, chaque niveau a son fichier (niveaux/3.js…), chargé seulement quand on l'a ouvert une fois :
    la page reste légère. FICHIERS : les niveaux prêts et leur version, à changer quand le fichier change. 7 = HSK 7 à 9. */
-const LIVRES={},FICHIERS={3:"1"},VOULUS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem("mandarin-v1"))}catch(e){}
+const LIVRES={},FICHIERS={3:"1",4:"1"},VOULUS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem("mandarin-v1"))}catch(e){}
   const m=o?Math.max(+o.nx||1,+o.nv||1):1;return Object.keys(FICHIERS).map(Number).filter(n=>n<=m)})();
 VOULUS.forEach(n=>document.write(`<script src="niveaux/${n}.js?v=${FICHIERS[n]}"><\/script>`));
 </script>
@@ -3003,7 +3003,7 @@ function noteOf(w){
   return [w.note,s].filter(Boolean).join(" ");
 }
 
-const NOMS={"安娜":"an1 na4","王方":"wang2+fang1","王丽":"wang2+li4","马丽":"ma3+li4","大卫":"da4 wei4","李":"li3","李月":"li3+yue4","王":"wang2"};
+const NOMS={"上海":"shang4 hai3","安娜":"an1 na4","王方":"wang2+fang1","王丽":"wang2+li4","马丽":"ma3+li4","大卫":"da4 wei4","李":"li3","李月":"li3+yue4","王":"wang2"};
 const PONC={"，":",","。":".","？":" ?","！":" !","、":",","：":" :"};
 const MESURE=new Set(["个","杯","本","件","口","只","条","位","名","间","次","天","年",...CHARGES.flatMap(n=>(LIVRES[n].mesure||"").split(" ").filter(Boolean))]);
 const NOMBRE=/^[零一二两三四五六七八九十百千万]+$/;
@@ -4093,6 +4093,17 @@ const examen3=(B,lv)=>{let l=null;const t=i=>{if(!l||!l[i]){const m=mix(B.texte)
 /* un examen par niveau : ses parties, combien par section, puis chaque section (nom, questions, minutes) */
 const EXAMENS={1:{p:PARTIES1,c:[4,4],s:[["Écoute",20,12],["Lecture",20,20]],ok:120},2:{p:PARTIES2,c:[3,4,2],s:[["Écoute",25,20],["Lecture",25,25],["Écriture",10,10]],ok:180}};
 if(LIVRES[3])EXAMENS[3]={p:examen3(banque(decoupe(LIVRES[3].exam)),3),c:[3,3,2],s:[["Écoute",30,28],["Lecture",30,30],["Écriture",10,20]],ok:180,cent:true};
+/* à partir du HSK 4 : n = combien de questions pour vrai ou faux, dialogue, texte écouté, mot manquant, texte lu, texte et phrase, ordre, caractère */
+const examen4=(B,lv,n)=>{const l={},pioche=(k,i,a,b)=>{if(!l[k]||!l[k][i]){const m=mix(B[k]);l[k]=[m.slice(0,a),m.slice(a,a+b)]}const x=l[k][i];l[k][i]=null;return x};return [
+  ["对","Vrai ou faux","Tu entends un petit texte, puis la phrase ★. Dit-elle la même chose ?",()=>vraiFaux(pioche("vrai",0,n[0],n[5]),n[0],true)],
+  ["话","Le dialogue","Tu entends un dialogue, puis une question.",()=>ecouteQ(B.dialogue,n[1])],
+  ["听","Le petit texte","Tu entends un petit texte, puis une question.",()=>ecouteQ(pioche("texte",0,n[2],n[4]),n[2])],
+  ["空","Le mot qui manque","Choisis le mot qui complète la phrase.",()=>deuxLots(B.trou,troue)],
+  ["读","Lire un texte","Lis, puis réponds à la question.",()=>litQ(pioche("texte",1,n[2],n[4]),n[4])],
+  ["同","La même idée","Lis, puis regarde la phrase ★. Dit-elle la même chose ?",()=>vraiFaux(pioche("vrai",1,n[0],n[5]),n[5])],
+  ["写","Les mots en ordre","Touche les mots dans l’ordre pour faire la phrase.",()=>ordonne(B.ordre,n[6])],
+  ["字","Le bon caractère","Choisis le caractère qui complète le mot.",()=>lettreA(lv,n[7])]]};
+if(LIVRES[4])EXAMENS[4]={p:examen4(banque(decoupe(LIVRES[4].exam)),4,[14,10,8,10,15,7,5,1]),c:[3,3,2],s:[["Écoute",32,25],["Lecture",32,30],["Écriture",6,25]],ok:180,cent:true};
 let exLv=1;const exam=()=>EXAMENS[exLv],PARTIES=()=>exam().p,nbQ=e=>e.s.reduce((n,x)=>n+x[1],0),debut=i=>exam().s.slice(0,i).reduce((n,x)=>n+x[1],0),
   /* cent : chaque section compte pour 100, sinon 5 points par question */
   total=E=>E.cent?E.s.length*100:nbQ(E)*5,ptsDe=(E,i,n)=>E.cent?Math.round(n/E.s[i][1]*100):n*5,
@@ -4114,7 +4125,7 @@ function examPage(){
 }
 const ouvrirExamen=()=>{exLv=Math.max(...Object.keys(EXAMENS).map(Number).filter(l=>l<=st.nv));examPage()};
 function examIntro(){
-  S=null;turn++;player.pause();head(true);backTo(examPage);const E=exam(),aide=["Chaque enregistrement passe deux fois. On ne peut pas revenir en arrière.","Tu peux revenir sur tes réponses.","Des phrases à remettre en ordre et des caractères à reconnaître. Le jour de l’examen, il faudra les écrire : entraîne-toi aussi sur papier."];
+  S=null;turn++;player.pause();head(true);backTo(examPage);const E=exam(),aide=["Chaque enregistrement passe deux fois. On ne peut pas revenir en arrière.","Tu peux revenir sur tes réponses.","Des phrases à remettre en ordre et des caractères à reconnaître. Le jour de l’examen, il faudra les écrire : entraîne-toi aussi sur papier."+(exLv>3?" Il y aura aussi un petit texte à rédiger, que l’appli ne peut pas corriger.":"")];
   show(`<h2>Avant de commencer</h2><div class="rg">${E.s.map((x,i)=>`<p><b>${i+1}. ${x[0]==="Lecture"?"La":"L’"}${x[0]==="Lecture"?" lecture":x[0].toLowerCase()}, ${x[2]} minutes.</b> ${aide[i]}</p>`).join("")}<p>La correction arrive à la fin. Si tu ne sais pas, tente ta chance : une erreur n’enlève pas de point.</p></div><p>Mets le son, et trouve un endroit calme.</p><div class="foot"><button id="nx" type="button">Commencer l’écoute</button></div>`,true);
   on("#nx",()=>{S={mode:"examen",q:[],Q:E.p.flatMap((_,i)=>partie(i)),i:0,s:0,fin:Date.now()+E.s[0][2]*6e4,back:examPage};tic(S);question()});
 }
@@ -4473,7 +4484,7 @@ function about(){
   show(`<div class="abt"><h2>À propos</h2>
   <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 et les mots du niveau 2 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin suit ce document. Les traductions et les remarques en français ont été écrites pour cette page. À partir du niveau 2, la liste vient d’une copie du même programme (<a href="https://www.npmjs.com/package/hsk3.1-syllabus" target="_blank" rel="noopener">hsk3.1-syllabus</a>), comparée à deux autres copies. Ses 200 entrées font 198 mots écrits différemment. Les thèmes « En plus du HSK 1 » ne font pas partie du niveau 1.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
-  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour les autres niveaux, ils viennent des pages officielles du <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">HSK 2</a> et du <a href="https://www.chinesetest.cn/HSK/3" target="_blank" rel="noopener">HSK 3</a>. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
+  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour les autres niveaux, ils viennent des pages officielles du <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">HSK 2</a>, du <a href="https://www.chinesetest.cn/HSK/3" target="_blank" rel="noopener">HSK 3</a> et du <a href="https://www.chinesetest.cn/HSK/4" target="_blank" rel="noopener">HSK 4</a>. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
   <div><h3>Le sens des traits</h3><p><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a>, par Hanzi Writer, d’après des polices d’Arphic Technology (<a href="traits/ARPHICPL.TXT" target="_blank" rel="noopener">licence publique Arphic</a>).</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>

@@ -2942,7 +2942,7 @@ er|La langue s’enroule|Un « eu » pendant que la langue se recourbe vers l’
 <script>
 /* À partir du HSK 3, chaque niveau a son fichier (niveaux/3.js…), chargé seulement quand on l'a ouvert une fois :
    la page reste légère. FICHIERS : les niveaux prêts et leur version, à changer quand le fichier change. 7 = HSK 7 à 9. */
-const LIVRES={},FICHIERS={3:"1",4:"1"},VOULUS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem("mandarin-v1"))}catch(e){}
+const LIVRES={},FICHIERS={3:"1",4:"1",5:"1"},VOULUS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem("mandarin-v1"))}catch(e){}
   const m=o?Math.max(+o.nx||1,+o.nv||1):1;return Object.keys(FICHIERS).map(Number).filter(n=>n<=m)})();
 VOULUS.forEach(n=>document.write(`<script src="niveaux/${n}.js?v=${FICHIERS[n]}"><\/script>`));
 </script>
@@ -3004,6 +3004,9 @@ function noteOf(w){
 }
 
 const NOMS={"上海":"shang4 hai3","安娜":"an1 na4","王方":"wang2+fang1","王丽":"wang2+li4","马丽":"ma3+li4","大卫":"da4 wei4","李":"li3","李月":"li3+yue4","王":"wang2"};
+/* petits mots absents des listes du HSK, mais utiles dans les phrases : pinyin, sens */
+const PETITS={"成":["cheng2","devenir, en"],"话":["hua4","paroles"],"折":["zhe2","dixième du prix (remise)"]};
+for(const z in PETITS)NOMS[z]=PETITS[z][0];
 const PONC={"，":",","。":".","？":" ?","！":" !","、":",","：":" :"};
 const MESURE=new Set(["个","杯","本","件","口","只","条","位","名","间","次","天","年",...CHARGES.flatMap(n=>(LIVRES[n].mesure||"").split(" ").filter(Boolean))]);
 const NOMBRE=/^[零一二两三四五六七八九十百千万]+$/;
@@ -3015,7 +3018,7 @@ function analyse(p){
     if(z==="过"&&i&&!PONC[p.t[i-1]])return {z,num:["guo5"],a:[],s:["guo"]}; // après un verbe : ton léger
     if(BY[z])return {z,num:BY[z].num,a:BY[z].a,s:sylls(BY[z])};
     if(z==="没")return {z,num:["mei2"],a:["mei2"],s:["méi"]};
-    if(NOMS[z]){const g=NOMS[z].split("+"),num=NOMS[z].split(/[ +]/);return {z,num,a:num,s:g.flatMap((x,j)=>x.split(" ").map((y,k)=>{const a=accent(y);return k?a:(j?" ":"")+a[0].toUpperCase()+a.slice(1)}))}}
+    if(NOMS[z]){const g=NOMS[z].split("+"),num=NOMS[z].split(/[ +]/);return {z,num,a:num,s:g.flatMap((x,j)=>x.split(" ").map((y,k)=>{const a=accent(y);return k||PETITS[z]?a:(j?" ":"")+a[0].toUpperCase()+a.slice(1)}))}}
     if(NOMBRE.test(z)){const c=[...z].map((x,i)=>x==="一"&&/[百千万]/.test(z[i+1]||"")?{num:[z[i+1]==="万"?"yi2":"yi4"],a:[z[i+1]==="万"?"yi2":"yi4"],py:z[i+1]==="万"?"yí":"yì"}:BY[x]);return {z,num:c.map(w=>w.num[0]),a:c.flatMap(w=>w.a),s:c.map((w,i)=>(i&&/^[aeo]/.test(w.num[0])?"’":"")+w.py)}}
     throw Error("mot inconnu : "+z);
   });
@@ -3691,7 +3694,7 @@ function lessons(){
 function backTo(fn){document.getElementById("bk").onclick=()=>{revient=true;fn()}}
 const CH10="零一二三四五六七八九";
 const valeur=z=>{if(/^[零一二三四五六七八九]{2,}$/.test(z))return +[...z].map(c=>CH10.indexOf(c)).join("");let t=0,n=0;for(const c of z){const u={"十":10,"百":100,"千":1000}[c];if(c==="万"){t=(t+n)*1e4;n=0}else if(u){t+=(n||1)*u;n=0}else n=c==="两"?2:CH10.indexOf(c)}return t+n};
-function infoMot(z){const m=analyse({t:[z]})[0];return {z,py:m.s.join(""),a:m.a,fr:BY[z]?BY[z].fr:NOMS[z]?"un nom propre":String(valeur(z))}}
+function infoMot(z){const m=analyse({t:[z]})[0];return {z,py:m.s.join(""),a:m.a,fr:BY[z]?BY[z].fr:PETITS[z]?PETITS[z][1]:NOMS[z]?"un nom propre":String(valeur(z))}}
 function readText(c){
   S=null;boucles++;turn++;player.pause();head(true);backTo(textesHub);const vus=new Set();let lit=0;
   show(`<h2>${c.n}</h2><p>Touche un mot que tu ne connais pas pour voir son sens.</p>
@@ -4103,7 +4106,8 @@ const examen4=(B,lv,n)=>{const l={},pioche=(k,i,a,b)=>{if(!l[k]||!l[k][i]){const
   ["同","La même idée","Lis, puis regarde la phrase ★. Dit-elle la même chose ?",()=>vraiFaux(pioche("vrai",1,n[0],n[5]),n[5])],
   ["写","Les mots en ordre","Touche les mots dans l’ordre pour faire la phrase.",()=>ordonne(B.ordre,n[6])],
   ["字","Le bon caractère","Choisis le caractère qui complète le mot.",()=>lettreA(lv,n[7])]]};
-if(LIVRES[4])EXAMENS[4]={p:examen4(banque(decoupe(LIVRES[4].exam)),4,[14,10,8,10,15,7,5,1]),c:[3,3,2],s:[["Écoute",32,25],["Lecture",32,30],["Écriture",6,25]],ok:180,cent:true};
+if(LIVRES[4])EXAMENS[4]={p:examen4(banque(decoupe(LIVRES[4].exam)),4,[14,10,8,10,15,7,5,1]),c:[3,3,2],s:[["Écoute",32,25],["Lecture",32,30],["Écriture",6,25]],ok:180,cent:true,vrai:"Le vrai examen demande un petit texte à rédiger."};
+if(LIVRES[5])EXAMENS[5]={p:examen4(banque(decoupe(LIVRES[5].exam)),5,[12,12,11,10,15,10,5,5]),c:[3,3,2],s:[["Écoute",35,30],["Lecture",35,35],["Écriture",10,40]],ok:180,cent:true,vrai:"Le vrai examen demande deux textes à rédiger."};
 let exLv=1;const exam=()=>EXAMENS[exLv],PARTIES=()=>exam().p,nbQ=e=>e.s.reduce((n,x)=>n+x[1],0),debut=i=>exam().s.slice(0,i).reduce((n,x)=>n+x[1],0),
   /* cent : chaque section compte pour 100, sinon 5 points par question */
   total=E=>E.cent?E.s.length*100:nbQ(E)*5,ptsDe=(E,i,n)=>E.cent?Math.round(n/E.s[i][1]*100):n*5,
@@ -4125,7 +4129,7 @@ function examPage(){
 }
 const ouvrirExamen=()=>{exLv=Math.max(...Object.keys(EXAMENS).map(Number).filter(l=>l<=st.nv));examPage()};
 function examIntro(){
-  S=null;turn++;player.pause();head(true);backTo(examPage);const E=exam(),aide=["Chaque enregistrement passe deux fois. On ne peut pas revenir en arrière.","Tu peux revenir sur tes réponses.","Des phrases à remettre en ordre et des caractères à reconnaître. Le jour de l’examen, il faudra les écrire : entraîne-toi aussi sur papier."+(exLv>3?" Il y aura aussi un petit texte à rédiger, que l’appli ne peut pas corriger.":"")];
+  S=null;turn++;player.pause();head(true);backTo(examPage);const E=exam(),aide=["Chaque enregistrement passe deux fois. On ne peut pas revenir en arrière.","Tu peux revenir sur tes réponses.","Des phrases à remettre en ordre et des caractères à reconnaître. Le jour de l’examen, il faudra les écrire : entraîne-toi aussi sur papier."+(E.vrai?` ${E.vrai} L’appli ne peut pas corriger un texte.`:"")];
   show(`<h2>Avant de commencer</h2><div class="rg">${E.s.map((x,i)=>`<p><b>${i+1}. ${x[0]==="Lecture"?"La":"L’"}${x[0]==="Lecture"?" lecture":x[0].toLowerCase()}, ${x[2]} minutes.</b> ${aide[i]}</p>`).join("")}<p>La correction arrive à la fin. Si tu ne sais pas, tente ta chance : une erreur n’enlève pas de point.</p></div><p>Mets le son, et trouve un endroit calme.</p><div class="foot"><button id="nx" type="button">Commencer l’écoute</button></div>`,true);
   on("#nx",()=>{S={mode:"examen",q:[],Q:E.p.flatMap((_,i)=>partie(i)),i:0,s:0,fin:Date.now()+E.s[0][2]*6e4,back:examPage};tic(S);question()});
 }
@@ -4212,17 +4216,25 @@ toutes("points").forEach(l=>{
   if(l[0]===">")p.id=s;else if(l[0]==="+")p.f=s;else if(l[0]==="*")p.ex.push(ph(a[0],a[1]));else if(l[0]==="?")p.pq.push(s);
   else if(l[0]==="x")p.er.push({non:ph(a[0],a[3]),oui:ph(a[1],a[3]),r:a[2]});else if(l[0]==="q")p.q.push({q:a[0],o:a[1].split(";"),r:a[2]});else p.toi.push(ph(a[0],a[1]));
 })}
+/* à partir du HSK 5, les leçons ont beaucoup de mots : on ajoute des parties sans règle, d'une dizaine de mots, avec leurs phrases */
+CO.filter(c=>c.lv>4&&c.pt).forEach(c=>{
+  const n=Math.ceil(c.m.length/10);if(n<=c.pt.length)return;
+  const l=c.pt.flatMap(p=>p.toi),par=Math.ceil(c.m.length/n);
+  for(let k=c.pt.length;k<n;k++)c.pt.push({n:`Mots et phrases : ${c.m.slice(k*par,k*par+3).join("、")}…`,vide:true,id:"",f:"",ex:[],pq:[],er:[],q:[],toi:[]});
+  c.pt.forEach(p=>p.toi=[]);
+  l.forEach(x=>{const k=Math.max(0,...x.t.map(z=>c.m.indexOf(z))),p=c.pt[Math.floor(k/par)];x.pt=p;(p.vide&&p.ex.length<2?p.ex:p.toi).push(x)});
+});
 const PARC=CO.filter(c=>c.pt&&!c.ap);CO.filter(c=>c.ap).forEach(c=>PARC.splice(PARC.findIndex(x=>x.n===c.ap)+1,0,c));
 const parcDe=lv=>PARC.filter(c=>c.lv===lv),numero=c=>parcDe(c.lv).indexOf(c)+1;
 const prochaine=()=>PARC.find(c=>ouvert(c)&&!st.le.includes(c.i));
 /* le sens d'un mot en un ou deux mots, pour le mot à mot */
 const GL=Object.fromEntries(`着 (état)|地 (manière)|还是 ou bien|位 (mesure)|名 (mesure)|间 (mesure)|时 quand|正 justement|就 aussitôt|让 faire, laisser|别 ne… pas|这么 si|那么 si|啊 ah|我 je|你 tu|他 il|她 elle|您 vous|我们 nous|是 être|不 ne pas|没 ne pas|吗 ?|呢 et… ?|的 de|很 très|了 (fait)|在 être à|也 aussi|都 tous|个 (mesure)|口 (bouche)|件 (mesure)|本 (mesure)|只 (mesure)|杯 tasse|有 avoir|没有 ne pas avoir|叫 s’appeler|什么 quoi|谁 qui|哪 quel|哪里 où|几 combien|多少 combien|岁 an|号 jour|点 heure|星期 semaine|时候 moment|这 ceci|那 cela|这个 celui-ci|那个 celui-là|这些 ces|块 yuan|去 aller|来 venir|回 rentrer|坐 s’asseoir|想 avoir envie|要 vouloir|会 savoir|能 pouvoir|可以 pouvoir|给 à|太 trop|怎么 comment|怎么样 comment ?|请 je t’en prie|贵姓 votre nom|喂 allô|人 personne|国 pays|好 bien|你好 bonjour|上 dessus|下 dessous|里 dedans|和 et|喜欢 aimer|爱 aimer|说 parler|看 regarder|做 faire|写 écrire|学习 étudier|工作 travailler|住 habiter|吃 manger|喝 boire|饭 repas|菜 plat|难 difficile|小 petit|大 grand|冷 froid|热 chaud|贵 cher|高兴 content|漂亮 joli|字 caractère|打电话 téléphoner|下雨 pleuvoir|现在 maintenant|先生 monsieur|天气 temps|两 deux|买 acheter|正在 en train de|女 femme|学生 étudiant|学 apprendre|新 nouveau|过 (déjà fait)|得 (comment)|离 distant de|从 depuis|往 vers|比 comparé à|最 le plus|天 jour|年 année|分 minute|一下 un peu|些 quelques|大家 tout le monde|再 encore|还 encore|觉得 trouver que|不要 ne fais pas|到 arriver|一起 ensemble|跟 avec|次 fois|条 (mesure)|打 jouer à|对 exact|第 (rang)|早 tôt|快要 bientôt|它 il, elle${CHARGES.map(n=>"|"+LIVRES[n].gl).join("")}`.split("|").map(x=>[x.slice(0,x.indexOf(" ")),x.slice(x.indexOf(" ")+1)]));
-const glose=(z,p,i)=>z==="在"&&/^(做|看|睡觉|吃|喝|说|写)$/.test(p.t[i+1]||"")?"en train de":GL[z]||(NOMS[z]?"(nom)":BY[z]?BY[z].fr.replace(/\(.*?\)/g,"").split(/[,;]/)[0].trim():String(valeur(z)));
+const glose=(z,p,i)=>z==="在"&&/^(做|看|睡觉|吃|喝|说|写)$/.test(p.t[i+1]||"")?"en train de":GL[z]||(PETITS[z]?PETITS[z][1].split(/[,(]/)[0].trim():NOMS[z]?"(nom)":BY[z]?BY[z].fr.replace(/\(.*?\)/g,"").split(/[,;]/)[0].trim():String(valeur(z)));
 /* la phrase découpée, comme sur les fiches : caractère, pinyin, mot à mot */
 const deco=p=>`<div class="dec">${analyse(p).map((m,i)=>m.ponc?"":`<button type="button" data-w="${m.z}"><b lang="zh-CN">${m.z}</b><em lang="zh-Latn-pinyin">${m.s.join("")}</em><small>${glose(m.z,p,i)}</small></button>`).join("")}</div>`;
 const armDeco=()=>on(".dec button",e=>sayPh({t:[e.dataset.w]}));
 const zi=s=>s.replace(/ ([:;?!»%])/g,"\u00a0$1").replace(/« /g,"«\u00a0").replace(/[一-鿿]+/g,'<span class="zi" lang="zh-CN">$&</span>');
-const formule=f=>`<div class="fo">${f.split("   ").map(x=>`<p>${zi(x)}</p>`).join("")}</div>`;
+const formule=f=>!f?"":`<div class="fo">${f.split("   ").map(x=>`<p>${zi(x)}</p>`).join("")}</div>`;
 const hpPh=p=>phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:"";
 /* les caractères de la leçon qui ont un modèle de tracé */
 /* les fiches PDF sont fabriquées par outils/fiches.sh */
@@ -4261,7 +4273,7 @@ function apprendre(c){
   for(let k=d;k<n;k++){
     const p=c.pt[k],mots=c.m.slice(k*par,(k+1)*par).map(z=>BY[z]);
     for(let i=0;i<mots.length;i+=3){const g=mots.slice(i,i+3),nf=g.filter(w=>!st.w[w.z]);q.push(...nf.map(w=>({k:"neuf",w})),...mix(g).map(w=>nf.includes(w)?{k:"mot",w,first:true}:{k:"mot",w,free:st.w[w.z].d>day()}))}
-    q.push({k:"regle",pt:p,no:`Partie ${k+1} sur ${n}`},...p.ex.map(x=>({k:"deco",p:x})));
+    if(!p.vide)q.push({k:"regle",pt:p,no:`Partie ${k+1} sur ${n}`});q.push(...p.ex.map(x=>({k:"deco",p:x})));
     if(p.pq.length)q.push({k:"pq",pt:p});
     q.push(...p.er.map(e=>({k:"rai",e})),...p.q.map(x=>({k:"rai",x})),...p.toi.map(x=>({k:"phr",p:x})),{k:"etape",i:c.i,n:k+1});
   }
@@ -4273,7 +4285,7 @@ function apprendre(c){
 function fiche(c){
   S=null;turn++;player.pause();head(true);backTo(()=>lessonPage(c));const l=[];
   const ex=p=>{l.push(p);return `<div class="fx"><div>${deco(p)}<p>${p.fr}</p></div>${phSound(p)?`<button class="hp mini" type="button" data-p="${l.length-1}" aria-label="Écouter">${HP}</button>`:""}</div>`};
-  show(`<h2>Fiche : ${c.n}</h2>${ecritBtn}${pdfDe(c)}${c.pt.map((p,i)=>`<section class="fi"><h3>${i+1}. ${zi(p.n)}</h3><p>${zi(p.id)}</p>${formule(p.f)}${p.ex.map(ex).join("")}${p.pq.length?`<h4>Pourquoi ?</h4><ul>${p.pq.map(t=>`<li>${zi(t)}</li>`).join("")}</ul>`:""}${p.er.length?`<h4>Les erreurs à éviter</h4>${p.er.map(e=>`<div><p class="er" lang="zh-CN"><span class="non">✗ <s>${phZ(e.non)}</s></span><span class="oui">✓ ${phZ(e.oui)}</span></p><p class="ra">${zi(e.r)}</p></div>`).join("")}`:""}</section>`).join("")}
+  show(`<h2>Fiche : ${c.n}</h2>${ecritBtn}${pdfDe(c)}${c.pt.map((p,i)=>`<section class="fi"><h3>${i+1}. ${zi(p.n)}</h3>${p.id?`<p>${zi(p.id)}</p>`:""}${formule(p.f)}${(p.vide?[...p.ex,...p.toi]:p.ex).map(ex).join("")}${p.pq.length?`<h4>Pourquoi ?</h4><ul>${p.pq.map(t=>`<li>${zi(t)}</li>`).join("")}</ul>`:""}${p.er.length?`<h4>Les erreurs à éviter</h4>${p.er.map(e=>`<div><p class="er" lang="zh-CN"><span class="non">✗ <s>${phZ(e.non)}</s></span><span class="oui">✓ ${phZ(e.oui)}</span></p><p class="ra">${zi(e.r)}</p></div>`).join("")}`:""}</section>`).join("")}
   <h3>Les mots</h3><div>${c.m.map(ligneMot).join("")}</div>${aTracer(c)}`,true);on("[data-t]",e=>tracer(e.dataset.t,()=>fiche(c)));
   on("[data-p]",e=>sayPh(l[e.dataset.p]));armDeco();armEcrit(c);on(".w",e=>play(BY[e.dataset.z]));
 }
@@ -4484,7 +4496,7 @@ function about(){
   show(`<div class="abt"><h2>À propos</h2>
   <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 et les mots du niveau 2 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin suit ce document. Les traductions et les remarques en français ont été écrites pour cette page. À partir du niveau 2, la liste vient d’une copie du même programme (<a href="https://www.npmjs.com/package/hsk3.1-syllabus" target="_blank" rel="noopener">hsk3.1-syllabus</a>), comparée à deux autres copies. Ses 200 entrées font 198 mots écrits différemment. Les thèmes « En plus du HSK 1 » ne font pas partie du niveau 1.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
-  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour les autres niveaux, ils viennent des pages officielles du <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">HSK 2</a>, du <a href="https://www.chinesetest.cn/HSK/3" target="_blank" rel="noopener">HSK 3</a> et du <a href="https://www.chinesetest.cn/HSK/4" target="_blank" rel="noopener">HSK 4</a>. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
+  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour les autres niveaux, ils viennent des pages officielles du <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">HSK 2</a>, du <a href="https://www.chinesetest.cn/HSK/3" target="_blank" rel="noopener">HSK 3</a>, du <a href="https://www.chinesetest.cn/HSK/4" target="_blank" rel="noopener">HSK 4</a> et du <a href="https://www.chinesetest.cn/HSK/5" target="_blank" rel="noopener">HSK 5</a>. À partir du HSK 4, le vrai examen fait aussi rédiger des textes : ici, des exercices sur les phrases et les caractères les remplacent. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
   <div><h3>Le sens des traits</h3><p><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a>, par Hanzi Writer, d’après des polices d’Arphic Technology (<a href="traits/ARPHICPL.TXT" target="_blank" rel="noopener">licence publique Arphic</a>).</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>

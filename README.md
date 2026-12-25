@@ -1,9 +1,9 @@
 # Nihao
 
-Une aide pour réviser le mandarin, en français, pour grands débutants : les tons à l'oreille et les 300 mots du HSK 1.
+Une aide pour réviser le mandarin, en français, pour grands débutants : les tons à l'oreille et les mots du HSK 1 (300) et du HSK 2 (200 entrées).
 
 - **Le pinyin** : les tons, les sons qui piègent les francophones et la dictée, en six niveaux de plus en plus difficiles.
-- **Cahier de hanzi** : 179 caractères expliqués par leurs briques, 18 clés, tracé au doigt guidé, trait par trait.
+- **Cahier de hanzi** : 292 caractères (tous ceux des mots du HSK 1) expliqués par leurs briques, 18 clés, tracé au doigt guidé, trait par trait.
 - **Déchiffrer les caractères** : neuf jeux (sens, assembler, décomposer, écoute…).
 - **Textes à lire** : douze petits textes aux mots cliquables, avec des questions.
 - **Écouter et répéter** : chaque phrase est lue, puis la page laisse le temps de la redire.
@@ -13,17 +13,26 @@ Une aide pour réviser le mandarin, en français, pour grands débutants : les t
 - **Fiches à écrire** (dossier `fiches/`) : une fiche PDF A4 par leçon et un cahier complet, avec ordre des traits, cases, exercices et corrigé, refaites par `outils/fiches.sh`.
 - **Examen blanc du HSK 1** : 40 questions tirées au hasard, minutées et notées sur 200 comme le vrai, ou partie par partie avec correction.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.
-- **Leçons, mots et jeu des tons** : seize leçons guidées (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
+- **Les niveaux du HSK** : le niveau choisi décide des mots nouveaux proposés ; la progression est gardée quand on en change.
+- **Leçons, mots et jeu des tons** : 29 leçons guidées pour le HSK 1 et 5 pour le HSK 2 (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
 
 Les mots et les caractères reviennent après 1, 3, 7, 14, 30 puis 90 jours ; chaque étage de la tour est un mot ou un caractère dont on s’est souvenu un autre jour.
 
 La page retient la progression dans le navigateur, sans compte.
 
-Aux 300 mots officiels s’ajoutent 23 mots utiles, rangés à part.
+Aux 300 mots officiels du HSK 1 s’ajoutent 23 mots utiles, rangés à part ; sept d’entre eux font partie du HSK 2 (voir `DEJA` dans `index.html`).
+
+## Ajouter un niveau
+
+1. Un bloc `<script id="data3">` dans `index.html`, au même format que `data2` : le niveau apparaît tout seul dans « Les niveaux du HSK ».
+2. Les mots déjà présents plus haut vont dans `DEJA`, pour le compte du niveau.
+3. Les leçons s’ajoutent **à la fin** de `cours` et de `points`, avec le niveau en sixième champ du titre : la progression enregistrée repère les leçons par leur position.
+4. Les sons dans `sons/`, les traits dans `traits/`, puis `outils/fiches.sh` pour les PDF.
 
 ## Sources
 
 - Vocabulaire et pinyin : programme officiel du nouveau HSK (HSK 3.0), niveau 1 (300 mots), Center for Language Education and Cooperation, pages 77 à 84 ([PDF](https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf)).
+- Vocabulaire du HSK 2 : même programme, d’après le paquet npm [hsk3.1-syllabus](https://www.npmjs.com/package/hsk3.1-syllabus) (licence MIT), comparé à `@leonsilicon/hsk3.1` et `hsk30`. Traductions écrites pour cette page.
 - Structure de l’examen (parties, durées, barème) : [site officiel des tests de chinois](https://www.chinesetest.cn/HSK/1). Les questions sont écrites pour cette page.
 - Sons du dossier `sons/` : [Audio-CMN](https://github.com/hugolpz/audio-cmn/), 2015, Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Fichiers renommés, contenu inchangé.
 - Ordre et sens des traits (dossier `traits/`) : [Make Me a Hanzi](https://github.com/skishore/makemeahanzi), repris sans changement du paquet `hanzi-writer-data` 2.0.1, seuls les noms de fichiers diffèrent ; licence publique Arphic, voir `traits/ARPHICPL.TXT`.

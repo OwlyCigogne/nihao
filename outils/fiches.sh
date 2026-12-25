@@ -3,7 +3,7 @@
 # Usage, depuis la racine : bash outils/fiches.sh DOSSIER_TEMPORAIRE [numéros de leçon ou « tout » ; hsk2-1, hsk2-tout… pour le HSK 2]
 # Il faut Edge ou Chrome (variable NAV), la police Noto Sans SC et internet.
 set -e
-T="$1"; shift; L="${*:-$(seq 1 29) tout $(seq -f hsk2-%g 1 5) hsk2-tout}"
+T="$1"; shift; L="${*:-$(seq 1 29) tout $(seq -f hsk2-%g 1 17) hsk2-tout}"
 NAV="${NAV:-/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe}"
 mkdir -p "$T/traits" fiches
 # les traits qui ne sont pas déjà dans traits/ : même source, même version

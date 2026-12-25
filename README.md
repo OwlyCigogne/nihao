@@ -12,10 +12,10 @@ Une aide pour réviser le mandarin, en français, pour grands débutants : les t
 - **La maison de thé** (`the/`) : un jeu d’écoute en huit niveaux : quantités, changements d’avis, devinettes, monnaie à rendre, et un rythme qui accélère quand on réussit.
 - **Fiches à écrire** (dossier `fiches/`) : une fiche PDF A4 par leçon et un cahier complet, avec ordre des traits, cases, exercices et corrigé, refaites par `outils/fiches.sh`.
 - **Pages d’écriture** : depuis chaque leçon, un PDF à imprimer avec ses caractères à tracer, ses mots à écrire de mémoire et des phrases à recopier ; aussi un cahier par niveau et des cases vides. Le navigateur le fabrique lui-même (`pagesEcriture` dans `index.html`), il n’y a rien à refaire quand on ajoute une leçon.
-- **Examen blanc** : HSK 1 (40 questions, sur 200) et HSK 2 (60 questions avec une partie écriture, sur 300), tirés au hasard, minutés et notés, ou partie par partie avec correction. Les banques de questions sont les blocs `exam` et `exam2`, la forme de chaque examen est dans `EXAMENS`.
+- **Examen blanc** : HSK 1 (40 questions, sur 200), HSK 2 (60 questions avec une partie écriture, sur 300) et HSK 3 (70 questions, sur 300), tirés au hasard, minutés et notés, ou partie par partie avec correction. Les banques de questions sont les blocs `exam`, `exam2` et `exam` des fichiers de `niveaux/`, la forme de chaque examen est dans `EXAMENS`.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.
 - **Les niveaux du HSK** : le niveau choisi décide des mots nouveaux proposés ; la progression est gardée quand on en change.
-- **Leçons, mots et jeu des tons** : 29 leçons guidées pour le HSK 1 et 17 pour le HSK 2 (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
+- **Leçons, mots et jeu des tons** : 29 leçons guidées pour le HSK 1, 17 pour le HSK 2 et 30 pour le HSK 3 (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
 
 Les mots et les caractères reviennent après 1, 3, 7, 14, 30 puis 90 jours ; chaque étage de la tour est un mot ou un caractère dont on s’est souvenu un autre jour.
 
@@ -25,10 +25,15 @@ Aux 300 mots officiels du HSK 1 s’ajoutent 23 mots utiles, rangés à part ; s
 
 ## Ajouter un niveau
 
-1. Un bloc `<script id="data3">` dans `index.html`, au même format que `data2` : le niveau apparaît tout seul dans « Les niveaux du HSK ».
-2. Les mots déjà présents plus haut vont dans `DEJA`, pour le compte du niveau.
-3. Les leçons s’ajoutent **à la fin** de `cours` et de `points`, avec le niveau en sixième champ du titre : la progression enregistrée repère les leçons par leur position.
-4. Les sons dans `sons/`, les traits dans `traits/`, puis `outils/fiches.sh` pour les PDF.
+Les niveaux 1 et 2 sont dans `index.html`. À partir du HSK 3, chaque niveau a son fichier, `niveaux/3.js`, `niveaux/4.js`… (`7.js` pour les HSK 7 à 9). La page ne le charge que si l’on a ouvert ce niveau.
+
+1. Créer `niveaux/N.js` sur le modèle de `niveaux/3.js` : `LIVRES[N]={…}` avec les blocs `data`, `cours`, `points`, `hanzi`, `exam` (mêmes formats que dans `index.html`) et `comp` (noms des briques), `deja` (mots du niveau déjà rangés plus haut), `notes` (un sens de plus pour ces mots), `near` (mots trop proches pour être proposés ensemble), `gl` (mot à mot), `mesure`.
+2. Ajouter le niveau dans `FICHIERS`, en haut des scripts de `index.html`, avec un numéro de version à changer à chaque modification du fichier.
+3. Décrire son examen dans `EXAMENS`.
+4. Ajouter les leçons **à la fin** de `cours` et de `points` : la progression enregistrée repère une leçon par sa position dans son niveau.
+5. Copier les sons dans `sons/` et les traits dans `traits/`.
+
+Si le fichier d’un niveau commencé ne se charge pas, la page prévient et n’enregistre rien, pour ne pas perdre la progression.
 
 ## Sources
 

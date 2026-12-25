@@ -11,10 +11,11 @@ Une aide pour réviser le mandarin, en français, pour grands débutants : les t
 - **Jouer** : la maison de thé et le jeu des tons (`rue/` renvoie ici).
 - **La maison de thé** (`the/`) : un jeu d’écoute en huit niveaux : quantités, changements d’avis, devinettes, monnaie à rendre, et un rythme qui accélère quand on réussit.
 - **Fiches à écrire** (dossier `fiches/`) : une fiche PDF A4 par leçon et un cahier complet, avec ordre des traits, cases, exercices et corrigé, refaites par `outils/fiches.sh`.
+- **Pages d’écriture** : depuis chaque leçon, un PDF à imprimer avec ses caractères à tracer, ses mots à écrire de mémoire et des phrases à recopier ; aussi un cahier par niveau et des cases vides. Le navigateur le fabrique lui-même (`pagesEcriture` dans `index.html`), il n’y a rien à refaire quand on ajoute une leçon.
 - **Examen blanc du HSK 1** : 40 questions tirées au hasard, minutées et notées sur 200 comme le vrai, ou partie par partie avec correction.
 - **Mes difficultés** : ce qui est raté (mots, caractères, tons, sons) se retrouve dans une série à part.
 - **Les niveaux du HSK** : le niveau choisi décide des mots nouveaux proposés ; la progression est gardée quand on en change.
-- **Leçons, mots et jeu des tons** : 29 leçons guidées pour le HSK 1 et 5 pour le HSK 2 (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
+- **Leçons, mots et jeu des tons** : 29 leçons guidées pour le HSK 1 et 17 pour le HSK 2 (règle, phrase découpée mot à mot, pourquoi, erreurs à éviter, exercices, fiche à relire), des mots à choisir par thème, une révision qui s’adapte à ce qui est retenu.
 
 Les mots et les caractères reviennent après 1, 3, 7, 14, 30 puis 90 jours ; chaque étage de la tour est un mot ou un caractère dont on s’est souvenu un autre jour.
 

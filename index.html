@@ -103,6 +103,10 @@ h2{font-size:26px;line-height:1.15;text-wrap:balance}
 .les{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--paper);color:var(--pink);border:3px solid var(--line);border-radius:18px;padding:10px 12px}
 .les svg.cvv{width:60px;height:40px}.les b{font-weight:700;font-size:20px;display:block;line-height:1.2}.les p{font-size:16px;line-height:1.35}
 .th h3{font-size:21px;margin:14px 0 6px}
+.nivs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.nivs button{min-height:48px;padding:4px 0 8px;font-size:19px;white-space:nowrap;background:var(--card);color:var(--ink);box-shadow:inset 0 -4px 0 #123c4a}.nivs button[aria-pressed=true]{background:var(--go);color:var(--pink);box-shadow:inset 0 -4px 0 var(--go2)}.nivs button.off{background:none;box-shadow:none;border-style:dashed;color:var(--mute)}
+@media(max-width:359px){.nivs{gap:4px}.nivs button{font-size:15px}}
+.vols{border-bottom:2px solid rgba(255,255,255,.14)}.vol{border-top:2px solid rgba(255,255,255,.14)}.vol summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 6px;touch-action:manipulation}.vol summary::-webkit-details-marker{display:none}.vol summary>span{flex:1;min-width:0}.vol summary b{display:block;font-weight:500;line-height:1.25}.vol summary small{font-size:15px;line-height:1.3;color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.vol summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--mute);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);margin:0 8px}.vol[open]>summary::after{transform:translateY(3px) rotate(225deg)}.vol .fait{color:var(--go);font-size:15px;white-space:nowrap}.vol .dd{padding:2px 0 16px 10px}
 .w{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:2px solid rgba(255,255,255,.14);cursor:pointer;min-height:56px}
 .w:focus-visible{outline:4px solid #fff}
 .w .z{font-size:26px;line-height:1.1}.w .p{display:block;font-weight:500;color:var(--go)}.w .f{display:block;font-size:16px;line-height:1.3}
@@ -3095,7 +3099,7 @@ const recharge=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){canS
 function changerNiveau(n){
   if(!NIVEAUX.includes(n))return recharge({...st,nv:n,nx:Math.max(n,st.nx),av:st.nv});
   st.nx=Math.max(n,st.nx);
-  if(n>st.nv&&st.pool)st.pool=[...new Set([...st.pool,...W.filter(w=>w.lv>st.nv&&w.lv<=n).map(w=>w.z)])];st.nv=n;save()}
+  if(n>st.nv&&st.pool)st.pool=[...new Set([...st.pool,...W.filter(w=>w.lv>st.nv&&w.lv<=n).map(w=>w.z)])];st.nv=n;nivVu=0;save()}
 const due=()=>mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day()).sort((a,b)=>st.w[a.z].d<st.w[b.z].d?-1:st.w[a.z].d>st.w[b.z].d?1:st.w[a.z].p-st.w[b.z].p);
 const known=()=>mine().filter(w=>st.w[w.z]).length;
 const newLeft=()=>Math.max(0,st.nj-(st.nd[0]===day()?st.nd[1]:0));
@@ -3669,29 +3673,62 @@ function choose(then){
   head(true);if(!then)backTo(motsHub);
   const draw=()=>{
     const y=scrollY,n=set.size;
+    const ok=niveauxOuverts(),lv=nivCourant(ok),duNiv=THEMES.map((t,i)=>[t,i]).filter(([t])=>t.lv===lv),mots=duNiv.flatMap(([t])=>t.w),coches=l=>l.filter(w=>set.has(w.z)).length;
     show(`<h2>Quels mots travailler ?</h2><p>Coche les thèmes qui t’intéressent. Tu pourras changer d’avis quand tu veux : un mot décoché est mis en pause, ses progrès sont gardés.</p>
+    ${nivBar(ok,lv)}<p><b>HSK ${nomNiv(lv)}</b> : ${coches(mots)} mots cochés sur ${mots.length}</p>
     <div class="two"><button class="alt" id="all" type="button">Tout cocher</button><button class="alt" id="non" type="button">Tout décocher</button></div>
-    <div>${THEMES.map((t,i)=>{if(!ouvert(t))return "";const c=t.w.filter(w=>set.has(w.z)).length,a=t.w.filter(w=>st.w[w.z]).length;return `<div class="row o"><button class="ck" type="button" role="checkbox" data-t="${i}" aria-checked="${c===t.w.length?"true":c?"mixed":"false"}"><i></i><span><b>${t.n}</b><small>${c&&c<t.w.length?`${c} cochés sur ${t.w.length}`:`${t.w.length} mots`}${a?`, ${a} déjà vu${a>1?"s":""}`:""}</small></span></button><button class="txt" type="button" data-o="${i}" aria-expanded="${open===i}" aria-label="${open===i?"Fermer":"Voir les mots de"} ${t.n}">${open===i?"Fermer":"Voir"}</button></div>${open===i?`<div class="ws">${t.w.map(w=>`<button class="ck" type="button" role="checkbox" data-z="${w.z}" aria-checked="${set.has(w.z)}"><i></i><span class="zz" lang="zh-CN">${w.z}</span><span><b>${w.py}</b><small>${w.fr}</small></span></button>`).join("")}</div>`:""}`}).join("")}</div>
+    ${volets(parDix(duNiv).map((g,j)=>["m"+lv+"."+j,tranche("Thème",j,g),themesDe(g.map(([t])=>t.n)),()=>g.map(([t,i])=>{const c=t.w.filter(w=>set.has(w.z)).length,a=t.w.filter(w=>st.w[w.z]).length;return `<div class="row o"><button class="ck" type="button" role="checkbox" data-t="${i}" aria-checked="${c===t.w.length?"true":c?"mixed":"false"}"><i></i><span><b>${themeNu(t.n)}</b><small>${c&&c<t.w.length?`${c} cochés sur ${t.w.length}`:`${t.w.length} mots`}${a?`, ${a} déjà vu${a>1?"s":""}`:""}</small></span></button><button class="txt" type="button" data-o="${i}" aria-expanded="${open===i}" aria-label="${open===i?"Fermer":"Voir les mots de"} ${t.n}">${open===i?"Fermer":"Voir"}</button></div>${open===i?`<div class="ws">${t.w.map(w=>`<button class="ck" type="button" role="checkbox" data-z="${w.z}" aria-checked="${set.has(w.z)}"><i></i><span class="zz" lang="zh-CN">${w.z}</span><span><b>${w.py}</b><small>${w.fr}</small></span></button>`).join("")}</div>`:""}`}).join(""),duNiv.length<11,`${coches(g.flatMap(([t])=>t.w))}/${g.reduce((n,[t])=>n+t.w.length,0)}`]))}
     <h3>Mots nouveaux par jour</h3><div class="seg">${[3,5,10].map(k=>`<button type="button" data-n="${k}" aria-pressed="${k===nj}">${k}</button>`).join("")}</div>
     <div class="foot"><button id="nx" type="button" ${n?"":"disabled"}>${n?`${then?"Commencer avec":"Garder"} ${n} mot${n>1?"s":""}`:"Coche au moins un thème"}</button></div>`,true);
     scrollTo(0,y);
-    on("[data-t]",e=>{const l=THEMES[e.dataset.t].w,full=l.every(w=>set.has(w.z));l.forEach(w=>full?set.delete(w.z):set.add(w.z));draw();$(`[data-t="${e.dataset.t}"]`).focus({preventScroll:true})});
-    on("[data-z]",e=>{const z=e.dataset.z;set.has(z)?set.delete(z):set.add(z);draw();$(`[data-z="${z}"]`).focus({preventScroll:true})});
-    on("[data-o]",e=>{open=open===+e.dataset.o?-1:+e.dataset.o;draw();$(`[data-o="${e.dataset.o}"]`).focus({preventScroll:true})});
+    surNiv(ok,()=>{open=-1;draw();scrollTo(0,0)});
+    const garde=(a,v)=>{draw();$(`[data-${a}="${v}"]`).focus({preventScroll:true})};
+    app.querySelector(".vols").onclick=e=>{const b=e.target.closest("[data-t],[data-z],[data-o]");if(!b)return;const {t,z,o}=b.dataset;
+      if(t){const l=THEMES[t].w,full=l.every(w=>set.has(w.z));l.forEach(w=>full?set.delete(w.z):set.add(w.z));garde("t",t)}
+      else if(z){set.has(z)?set.delete(z):set.add(z);garde("z",z)}
+      else{open=open===+o?-1:+o;garde("o",o)}};
     on("[data-n]",e=>{nj=+e.dataset.n;draw()});
-    on("#all",()=>{tous().forEach(w=>set.add(w.z));draw()});on("#non",()=>{set.clear();draw()});
+    on("#all",()=>{mots.forEach(w=>set.add(w.z));draw()});on("#non",()=>{mots.forEach(w=>set.delete(w.z));draw()});
     on("#nx",()=>{st.pool=tous().every(w=>set.has(w.z))?null:[...set];st.nj=nj;st.pk=true;save();scrollTo(0,0);(then||motsHub)()});
   };
   draw();scrollTo(0,0);
 }
 
+/* ---------- un niveau à la fois, rangé par volets ---------- */
+let nivVu=0;
+const nivCourant=ok=>{const n=nivVu||(prochaine()||{lv:st.nv}).lv;return ok.includes(n)?n:Math.max(...ok)};
+/* les niveaux de « ok » s'affichent ; les autres mènent à la page qui les ouvre */
+const nivBar=(ok,n)=>`<div class="nivs" role="group" aria-label="Niveau du HSK">${PRETS.map(x=>`<button type="button" data-l="${x}" ${ok.includes(x)?`aria-pressed="${x===n}" aria-label="HSK ${nomNiv(x)}"`:`class="off" aria-label="HSK ${nomNiv(x)}, à ouvrir"`}>${x===7?"7-9":x}</button>`).join("")}</div>`;
+const surNiv=(ok,f)=>on("[data-l]",e=>{const n=+e.dataset.l;if(!ok.includes(n))return niveaux();nivVu=n;f(n);$(`[data-l="${n}"]`).focus({preventScroll:true})});
+const niveauxOuverts=()=>NIVEAUX.filter(n=>n<=st.nv);
+/* volets : [clé, titre, sous-titre, contenu(), ouvert au départ, à droite]. Le contenu n'est fabriqué qu'à l'ouverture. */
+const VOL={},pli={};
+const volets=l=>`<div class="vols">${l.map(([k,t,s,f,o,d])=>{VOL[k]=f;const v=k in pli?pli[k]:!!o;return `<details class="vol" data-v="${k}"${v?" open":""}><summary><span><b>${t}</b>${s?`<small>${s}</small>`:""}</span>${d?`<span class="fait" style="flex:none">${d}</span>`:""}</summary><div class="dd">${v?f():""}</div></details>`}).join("")}</div>`;
+app.addEventListener("toggle",e=>{const d=e.target,k=d.dataset&&d.dataset.v;if(!k)return;const c=d.querySelector(".dd");if(d.open&&!c.firstChild)c.innerHTML=VOL[k]();if(pli[k]!==d.open&&(k in pli||d.open||c.firstChild))pli[k]=d.open},true);
+const parDix=l=>{const r=[];for(let i=0;i<l.length;i+=10)r.push(l.slice(i,i+10));return r};
+/* « HSK 7 à 9 : Liens de famille (2) » donne « Liens de famille » */
+const themeNu=n=>n.replace(/^HSK [^:]*: |^En plus du HSK 1 : /,""),themesDe=l=>[...new Set(l.map(n=>themeNu(n).replace(/ \((\d+|suite)\)/g,"")))].join(" · ");
+const tranche=(t,i,l)=>l.length>1?`${t}s ${i*10+1} à ${i*10+l.length}`:`${t} ${i*10+1}`;
+/* un seul écouteur pour tout ce qui est dans un volet, même ouvert plus tard */
+const dansZone=(sel,f)=>$("#zone").addEventListener("click",e=>{const b=e.target.closest(sel);if(b)f(b)});
+const nu=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g," ");
+
 /* ---------- leçons et textes ---------- */
 function lessons(){
   S=null;turn++;player.pause();head(true);
-  const li=c=>`<button class="cours ${st.le.includes(c.i)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${c.n}</b><small>${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${st.le.includes(c.i)?", faite ✓":""}</small></span></button>`;
-  show(`<h2>Toutes les leçons</h2><p>Chaque leçon explique quelques règles, pas à pas, avec des exemples et les erreurs à éviter. À suivre dans l’ordre ou à piocher.</p>${NIVEAUX.map(n=>`<h3>HSK ${nomNiv(n)}</h3>${n>2?"":`<a class="btn" href="fiches/nihao-${n>1?`hsk${n}-`:""}cahier-complet.pdf" download>Télécharger les leçons et exercices du HSK ${n} (PDF)</a>`}<button class="alt pn" type="button" data-n="${n}">Télécharger le cahier d’écriture du HSK ${nomNiv(n)} (PDF)</button><div>${parcDe(n).map(li).join("")}</div>`).join("")}`,true);
-  on(".pn",e=>{const n=+e.dataset.n;telecharge(e,`nihao-hsk${n}-cahier-ecriture.pdf`,{titre:`Cahier d’écriture · HSK ${nomNiv(n)}`,sous:"Tous les caractères du niveau",car:carDe(motsDe(n).map(w=>w.z)).filter(z=>!W.some(w=>w.lv<n&&w.z.includes(z)))})});
-  on(".cours",e=>{const c=COI[e.dataset.i];c.t?readText(c):lessonPage(c)});
+  const ok=NIVEAUX,n=nivCourant(ok),l=parcDe(n),fait=c=>st.le.includes(c.i),nf=l.filter(fait).length,suite=l.find(c=>!fait(c));
+  const li=(c,ou)=>`<button class="cours ${fait(c)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${numero(c)}. ${c.n}</b><small>${ou?`HSK ${nomNiv(c.lv)} · `:""}${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${fait(c)?", faite ✓":""}</small></span></button>`;
+  const range=()=>volets(parDix(l).map((g,j)=>["l"+n+"."+j,tranche("Leçon",j,g),themesDe(g.map(c=>c.n)),()=>g.map(c=>li(c)).join(""),suite?g.includes(suite):!j,g.every(fait)?"✓":g.some(fait)?`${g.filter(fait).length}/${g.length}`:""]));
+  show(`<h2>Toutes les leçons</h2>${nivBar(ok,n)}
+  <p><b>HSK ${nomNiv(n)}</b> : ${nf} leçon${nf>1?"s":""} faite${nf>1?"s":""} sur ${l.length}</p><div class="bar" style="flex:none"><i style="width:${nf/l.length*100}%"></i></div>
+  ${suite?`<button class="big" id="ct" type="button">${nf?"Continuer":"Commencer"}<small>Leçon ${numero(suite)} · ${suite.n}</small></button>`:""}
+  <input class="ch" id="ch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chercher une leçon dans tous les niveaux" placeholder="Chercher : famille, 做饭…">
+  <div id="zone">${range()}</div>
+  ${volets([["pdf"+n,"À imprimer","Leçons et pages d’écriture en PDF",()=>`<div style="display:grid;gap:10px">${n>2?"":`<a class="btn" href="fiches/nihao-${n>1?`hsk${n}-`:""}cahier-complet.pdf" download>Télécharger les leçons et exercices du HSK ${n} (PDF)</a>`}<button class="alt pn" type="button" data-n="${n}">Télécharger le cahier d’écriture du HSK ${nomNiv(n)} (PDF)</button></div>`]])}`,true);
+  surNiv(ok,lessons);on("#ct",()=>lessonPage(suite));
+  $("#ch").oninput=e=>{const q=nu(e.target.value.trim()),r=q?PARC.filter(c=>nu(c.n).includes(q)||c.m.some(w=>(w.z||w).includes(q))):[];$("#zone").innerHTML=q?r.length?r.slice(0,40).map(c=>li(c,true)).join("")+(r.length>40?`<p class="mute c">Et ${r.length-40} autres : précise ta recherche.</p>`:""):'<p class="c">Aucune leçon trouvée.</p>':range()};
+  dansZone(".cours",e=>{const c=COI[e.dataset.i];c.t?readText(c):lessonPage(c)});
+  app.lastElementChild.addEventListener("click",ev=>{const e=ev.target.closest(".pn");if(e)telecharge(e,`nihao-hsk${n}-cahier-ecriture.pdf`,{titre:`Cahier d’écriture · HSK ${nomNiv(n)}`,sous:"Tous les caractères du niveau",car:carDe(motsDe(n).map(w=>w.z)).filter(z=>!W.some(w=>w.lv<n&&w.z.includes(z)))})});
 }
 function backTo(fn){document.getElementById("bk").onclick=()=>{revient=true;fn()}}
 const CH10="零一二三四五六七八九";
@@ -3728,6 +3765,7 @@ const H={},COMP={"艮":"son gèn","冬":"hiver","田":"champ","糸":"fil","兆":
 const CAT={};let cat="";
 CHARGES.forEach(n=>Object.assign(COMP,Object.fromEntries((LIVRES[n].comp||"").split("|").filter(Boolean).map(x=>[...x.split(" ").slice(0,1),x.slice(x.indexOf(" ")+1)]))));
 toutes("hanzi").forEach(l=>{if(l[0]==="#"){CAT[cat=l.slice(2)]=[];return}const [z,py,fr,pa,hi,m]=l.split("|");H[z]={z,py,fr,pa:[...(pa||"")],hi:hi||AST[z]||"",m:m&&BY[m]?BY[m]:null};if(cat)CAT[cat].push(H[z])});
+Object.entries(CAT).forEach(([k,l])=>l.forEach(h=>h.lv=+(k.match(/^HSK (\d)/)||[0,1])[1]));
 const HL=Object.values(H),BR=HL.filter(h=>!h.pa.length&&!Object.values(CAT).some(l=>l.includes(h))),AS=HL.filter(h=>h.pa.length);
 const exs=s=>s.split(";").map(x=>{const [z,py,...f]=x.split(" ");return {z,py,fr:f.join(" ")}});
 const CL=lignes("cles").map(l=>{const [k,py,fr,pos,g,d,e]=l.split("|");return {k,py,fr,pos,g:+g,d,e:exs(e)}});
@@ -3812,18 +3850,22 @@ const serieCle=()=>mix(faible(CL,10).map((c,i)=>qCle(c,i%3)));
 function cars(){
   S=null;turn++;player.pause();head(true);
   const tu=(z,l)=>`<button type="button" class="tu ${(st.hz[z]||0)>=2?"ok":""}" data-z="${z}"><b lang="zh-CN">${z}</b><small>${l}</small></button>`;
+  const ok=NIVEAUX,n=nivCourant(ok),du=HL.filter(h=>(h.lv||1)===n),cases=l=>`<div class="tus">${l.map(h=>tu(h.z,h.py)).join("")}</div>`,su=l=>{const k=l.filter(h=>(st.hz[h.z]||0)>=2).length;return k?`${k}/${l.length}`:l.length},
+    vol=(k,t,x,l,o)=>[`c${n}.${k}`,t,x,()=>cases(l),o,su(l)],range=()=>volets(n>1?n>2?parDix(parcDe(n)).map((g,j)=>[g,j,g.flatMap(c=>CAT[`HSK ${nomNiv(n)} : ${c.n}`]||[])]).filter(x=>x[2].length).map(([g,j,l])=>vol(j,`Leçons ${j*10+1} à ${j*10+g.length}`,themesDe(g.map(c=>c.n)),l)):Object.entries(CAT).filter(([k])=>k.startsWith("HSK 2")).map(([k,l],j)=>vol(j,themeNu(k),"",l,!j))
+      :[["Les briques",BR],["Les assemblages",AS.filter(h=>!h.lv)],...Object.entries(CAT).filter(([k])=>!/^HSK/.test(k))].map(([k,l],j)=>vol(j,k,"",l,!j)));
   show(`<h2>Cahier de hanzi</h2><p>${HL.length} caractères à découvrir par leurs briques. Touche une case pour ouvrir sa fiche. Une case passe au jaune quand tu t’en souviens encore un autre jour.</p>
-  <div class="two"><button id="ex" type="button">S’entraîner</button><button class="alt" id="tr" type="button">Tracer</button></div><button class="alt" id="vc" type="button">Aller aux 18 clés</button><button class="alt" id="pv" type="button">Télécharger des pages de cases vides (PDF)</button>
-  <h3>Les briques</h3><div class="tus">${BR.map(h=>tu(h.z,h.py)).join("")}</div>
-  <h3>Les assemblages</h3><div class="tus">${AS.map(h=>tu(h.z,h.py)).join("")}</div>
-  ${Object.entries(CAT).map(([n,l])=>`<h3>${n}</h3><div class="tus">${l.map(h=>tu(h.z,h.py)).join("")}</div>`).join("")}
-  <h3 id="lc">Les 18 clés</h3><p>Une clé dit de quoi parle un caractère : l’eau, la main, la parole…</p><button class="alt" id="ek" type="button">Repérer les clés</button>
-  ${[["Tu les connais presque déjà",1],["À apprendre ensuite",2],["Plus tard",3]].map(([t,g])=>`<p class="mute">${t}</p><div class="tus">${CL.filter(c=>c.g===g).map(c=>tu(c.k+"!",c.fr.replace(/^(la|le|les) |^l’/,"").split(",")[0])).join("")}</div>`).join("")}
-  <h3>Comment les retenir</h3><div class="rg"><p><b>Décompose d’abord.</b> Un nouveau caractère, c’est souvent deux briques déjà connues.</p><p><b>Cherche la clé, puis le son.</b> Dans 妈, 女 donne le sens et 马 donne le son.</p><p><b>Invente une histoire bizarre.</b> La tienne tiendra mieux que la mienne : note-la sur la fiche.</p><p><b>Écris peu, mais de mémoire.</b> Trois fois avec le modèle, puis deux fois sans.</p></div>`,true);
-  
-  on("#pv",e=>telecharge(e,"nihao-cases-vides.pdf",{titre:"Cahier d’écriture",sous:"Pages libres",car:[],vide:4}));
-  on(".tu",e=>{const z=e.dataset.z;z.endsWith("!")?ficheCle(CL.find(c=>c.k===z.slice(0,-1))):ficheCar(H[z])});
-  on("#ex",()=>train("Les caractères",serieCar,cars));on("#ek",()=>train("Les clés",serieCle,cars));on("#vc",()=>$("#lc").scrollIntoView());on("#tr",()=>tracer(BR[0].z,cars));
+  <div class="two"><button id="ex" type="button">S’entraîner</button><button class="alt" id="tr" type="button">Tracer</button></div>
+  ${nivBar(ok,n)}<p><b>HSK ${nomNiv(n)}</b> : ${du.length} caractères nouveaux</p>
+  <input class="ch" id="ch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chercher un caractère dans tous les niveaux" placeholder="Chercher : 好, hao, bon…"><div id="zone">${range()}</div>
+  ${volets([["cles","Les 18 clés","De quoi parle un caractère",()=>`<div style="display:grid;gap:12px"><p>Une clé dit de quoi parle un caractère : l’eau, la main, la parole…</p><button class="alt" id="ek" type="button">Repérer les clés</button>
+  ${[["Tu les connais presque déjà",1],["À apprendre ensuite",2],["Plus tard",3]].map(([t,g])=>`<p class="mute">${t}</p><div class="tus">${CL.filter(c=>c.g===g).map(c=>tu(c.k+"!",c.fr.replace(/^(la|le|les) |^l’/,"").split(",")[0])).join("")}</div>`).join("")}</div>`],["ret","Comment les retenir","",()=>`<div class="rg"><p><b>Décompose d’abord.</b> Un nouveau caractère, c’est souvent deux briques déjà connues.</p><p><b>Cherche la clé, puis le son.</b> Dans 妈, 女 donne le sens et 马 donne le son.</p><p><b>Invente une histoire bizarre.</b> La tienne tiendra mieux que la mienne : note-la sur la fiche.</p><p><b>Écris peu, mais de mémoire.</b> Trois fois avec le modèle, puis deux fois sans.</p></div>`],["vide","À imprimer","Des pages de cases vides, en PDF",()=>`<button class="alt" id="pv" type="button">Télécharger des pages de cases vides (PDF)</button>`]])}`,true);
+  surNiv(ok,cars);
+  $("#ch").oninput=e=>{const q=nu(e.target.value.trim()),r=q?HL.filter(h=>q.includes(h.z)||nu(h.py)===q||(" "+nu(h.fr).replace(/[(),]/g," ")).includes(" "+q)):[];$("#zone").innerHTML=q?r.length?cases(r.slice(0,60)):'<p class="c">Aucun caractère trouvé.</p>':range()};
+  dansZone(".tu",e=>ficheCar(H[e.dataset.z]));
+  app.lastElementChild.addEventListener("click",ev=>{const e=ev.target.closest("button");if(!e)return;
+    if(e.id==="pv")telecharge(e,"nihao-cases-vides.pdf",{titre:"Cahier d’écriture",sous:"Pages libres",car:[],vide:4});
+    else if(e.id==="ek")train("Les clés",serieCle,cars);else ficheCle(CL.find(c=>c.k===e.dataset.z.slice(0,-1)))});
+  on("#ex",()=>train("Les caractères",serieCar,cars));on("#tr",()=>tracer(BR[0].z,cars));
 }
 /* la famille du caractère, quand elle est claire */
 const famille=h=>{const t="一中本上下二三".includes(h.z)?["Signe","un trait ou un repère montre une idée."]:"人口日月木女子大小山水火心门田力目手马车牛羊雨飞网".includes(h.z)?["Petit dessin","la chose elle-même, simplifiée."]:"好明休林森男从众尖安看分".includes(h.z)?["Deux idées réunies","les briques s’additionnent."]:"问们妈吗吃喝想忘星字哪吧住期饭病语机海房楼球快远近打".includes(h.z)?["Sens + son","une brique donne le sens, l’autre le son (parfois de loin)."]:null;return t?`<p class="note"><b>${t[0]}</b> : ${t[1]}</p>`:""};
@@ -3849,17 +3891,17 @@ function ficheCle(c){
 }
 /* --- les modes de jeu --- */
 function dechHub(){
-  const g=(n,f)=>()=>train(n,()=>mix(f()),dechHub),vus=HL.filter(h=>st.hz[h.z]>=2).length,lu=()=>HL.filter(h=>!/^\(/.test(h.fr));
-  hub("Déchiffrer les caractères",vus?`Caractères retenus : ${vus}. Ceux à revoir aujourd’hui passent en premier.`:"Choisis un jeu. Chaque caractère revient quelques jours plus tard, pour vérifier que tu t’en souviens.",[
+  const g=(n,f)=>()=>train(n,()=>mix(f()),dechHub),vus=HL.filter(h=>st.hz[h.z]>=2).length,ok=NIVEAUX,n=nivCourant(ok),duN=l=>l.filter(h=>(h.lv||1)===n),lu=()=>duN(HL).filter(h=>!/^\(/.test(h.fr));
+  hub("Déchiffrer les caractères",(vus?`Caractères retenus : ${vus}. Ceux à revoir aujourd’hui passent en premier.`:"Choisis un jeu. Chaque caractère revient quelques jours plus tard, pour vérifier que tu t’en souviens.")+`</p>${nivBar(ok,n)}<p>Les jeux portent sur les caractères du HSK ${String(nomNiv(n)).replace(/ /g," ")}.`,[
   ["义","Sens","Que veut dire ce caractère ?",g("Sens",()=>faible(lu(),10).map(h=>qCar(h,"sens")))],
   ["找","Retrouver","Quel caractère correspond au sens ?",g("Retrouver",()=>faible(lu(),10).map(h=>qCar(h,"inv")))],
-  ["拼","Assembler","日 + 月, ça donne quoi ?",g("Assembler",()=>faible(AS,10).map(h=>qCar(h,"asm")))],
-  ["拆","Décomposer","De quelles briques est-il fait ?",g("Décomposer",()=>faible(AS,10).map(h=>qCar(h,"dec")))],
-  ["音","Prononciation","Retrouver le bon pinyin",g("Prononciation",()=>faible(HL.filter(h=>!toNum(h.py).endsWith("5")),10).map(h=>qCar(h,"py")))],
+  ["拼","Assembler","日 + 月, ça donne quoi ?",g("Assembler",()=>faible(duN(AS),10).map(h=>qCar(h,"asm")))],
+  ["拆","Décomposer","De quelles briques est-il fait ?",g("Décomposer",()=>faible(duN(AS),10).map(h=>qCar(h,"dec")))],
+  ["音","Prononciation","Retrouver le bon pinyin",g("Prononciation",()=>faible(duN(HL).filter(h=>!toNum(h.py).endsWith("5")),10).map(h=>qCar(h,"py")))],
   ["耳","Écoute","Quel caractère entends-tu ?",g("Écoute",()=>faible(lu().filter(h=>sonDe(h.z,h.py).length),10).map(h=>qCar(h,"ear")))],
-  ["词","Mots","火 feu + 车 voiture : devine !",g("Mots",()=>mix(COMPO.filter(ouvert)).slice(0,10).map(qCompo))],
+  ["词","Mots","火 feu + 车 voiture : devine !",g("Mots",()=>mix(COMPO.filter(w=>w.lv===n)).slice(0,10).map(qCompo))],
   ["水","Les clés","Repérer la clé qui donne le sens",()=>train("Les clés",serieCle,dechHub)],
-  ["写","De mémoire","Dessiner un caractère sans modèle",()=>{modele=false;tracer(rnd(HL).z,dechHub)}]])}
+  ["写","De mémoire","Dessiner un caractère sans modèle",()=>{modele=false;tracer(rnd(duN(HL)).z,dechHub)}]]);surNiv(ok,dechHub)}
 /* --- tracer au doigt, un trait après l'autre ---
    traits/ : contours et lignes médianes de Make Me a Hanzi ; repère de 1024, axe des y vers le haut, d'où 900-y */
 let modele=true;
@@ -4126,12 +4168,12 @@ function arret(){ // la question posée par « Arrêter »
   dq.querySelector("p").textContent=ex?"Il ne sera pas noté.":"Tes réponses sont déjà gardées.";dq.showModal()}
 function examPage(){
   const E=exam(),n=nbQ(E),pts=exLv===1?st.ex.map(x=>x[1]+x[2]):st.xn.filter(x=>x[1]===exLv).map(x=>x[2]),mins=E.s.reduce((t,x)=>t+x[2],0);
-  hub("Examen blanc",`Le format du nouveau HSK ${nomNiv(exLv)} : ${E.s.map(x=>`${x[1]} questions ${x[0]==="Écoute"?"d’écoute":x[0]==="Lecture"?"de lecture":"d’écriture"}`).join(", ").replace(/, ([^,]*)$/," et $1")}. ${E.but||`Il faut ${E.ok} points`} sur ${total(E)}. Les questions changent à chaque fois.</p>${Object.keys(EXAMENS).filter(l=>+l<=st.nv).length>1?`<div class="seg d">${Object.keys(EXAMENS).filter(l=>+l<=st.nv).map(l=>`<button type="button" data-x="${l}" aria-pressed="${+l===exLv}">HSK ${nomNiv(+l)}</button>`).join("")}</div>`:""}${pts.length?`<p><b>Meilleur score : ${Math.max(...pts)} sur ${total(E)}.</b> Le dernier : ${pts[pts.length-1]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>${n} questions · ${mins} minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
+  hub("Examen blanc",`Le format du nouveau HSK ${nomNiv(exLv)} : ${E.s.map(x=>`${x[1]} questions ${x[0]==="Écoute"?"d’écoute":x[0]==="Lecture"?"de lecture":"d’écriture"}`).join(", ").replace(/, ([^,]*)$/," et $1")}. ${E.but||`Il faut ${E.ok} points`} sur ${total(E)}. Les questions changent à chaque fois.</p>${nivBar(niveauxOuverts(),exLv)}${pts.length?`<p><b>Meilleur score : ${Math.max(...pts)} sur ${total(E)}.</b> Le dernier : ${pts[pts.length-1]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>${n} questions · ${mins} minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
   E.p.map(([k,n,d],i)=>[k,n,`${E.s[sectionDe(i)][0]} · ${d}`,()=>entrainer(i)]),
   `<h3>Le pinyin sous les caractères</h3><div class="seg d">${[[true,"Avec"],[false,"Sans"]].map(([v,t])=>`<button type="button" data-y="${v}" aria-pressed="${v===st.epy}">${t}</button>`).join("")}</div><p class="mute">Sans le pinyin, c’est plus difficile.</p>`);
-  on("#xg",examIntro);on("[data-x]",e=>{exLv=+e.dataset.x;examPage()});on("[data-y]",e=>{st.epy=e.dataset.y==="true";save();app.querySelectorAll("[data-y]").forEach(x=>x.setAttribute("aria-pressed",x===e))});
+  on("#xg",examIntro);surNiv(niveauxOuverts(),n=>{exLv=n;examPage()});on("[data-y]",e=>{st.epy=e.dataset.y==="true";save();app.querySelectorAll("[data-y]").forEach(x=>x.setAttribute("aria-pressed",x===e))});
 }
-const ouvrirExamen=()=>{exLv=Math.max(...Object.keys(EXAMENS).map(Number).filter(l=>l<=st.nv));examPage()};
+const ouvrirExamen=()=>{exLv=nivVu&&nivVu<=st.nv?nivVu:st.nv;examPage()};
 function examIntro(){
   S=null;turn++;player.pause();head(true);backTo(examPage);const E=exam(),aide=["Chaque enregistrement passe deux fois. On ne peut pas revenir en arrière.","Tu peux revenir sur tes réponses.","Des phrases à remettre en ordre et des caractères à reconnaître. Le jour de l’examen, il faudra les écrire : entraîne-toi aussi sur papier."+(E.vrai?` ${E.vrai} L’appli ne peut pas corriger un texte.`:"")];
   show(`<h2>Avant de commencer</h2><div class="rg">${E.s.map((x,i)=>`<p><b>${i+1}. ${x[0]==="Lecture"?"La":"L’"}${x[0]==="Lecture"?" lecture":x[0].toLowerCase()}, ${x[2]} minutes.</b> ${aide[i]}</p>`).join("")}<p>La correction arrive à la fin. Si tu ne sais pas, tente ta chance : une erreur n’enlève pas de point.</p></div><p>Mets le son, et trouve un endroit calme.</p><div class="foot"><button id="nx" type="button">Commencer l’écoute</button></div>`,true);
@@ -4423,12 +4465,17 @@ function motsHub(){const n=known();hub("Les mots",`${n} mot${n>1?"s":""} appris 
 /* ---------- lire, écouter, répéter ---------- */
 function textesHub(){hub("Textes à lire","Lis sans aide, touche les mots que tu ne connais pas, puis réponds aux questions. Le but : toucher le moins de mots possible.",
   ["Je m’appelle Li Yue","Mon amie","En classe","Au téléphone","Quel est votre nom ?","La famille","Au magasin","Rendez-vous","Où es-tu ?","Quel temps fait-il ?","Hier après-midi","L’histoire d’Anna"].map(n=>CO.find(c=>c.t&&c.n===n)).map(c=>[c.k,c.n,`${c.p.length} phrases, ${c.q.length} questions${st.le.includes(c.i)?", fait ✓":""}`,()=>readText(c)]))}
+let echoMots=false;
 function echoHub(){
-  const l=CO.filter(c=>c.e),b=(t,a)=>`<div class="cmp" style="justify-content:flex-start">${a.map(([n,i])=>`<button class="alt" type="button" data-${t}="${i}">${n}</button>`).join("")}</div>`;
-  hub("Écouter et répéter","La phrase est lue, puis la page te laisse le temps de la redire. Imite la mélodie, pas seulement les mots.",
+  const ok=niveauxOuverts(),n=nivCourant(ok),l=n>1?[]:CO.filter(c=>c.e),b=(t,a)=>`<div class="cmp" style="justify-content:flex-start">${a.map(([x,i])=>`<button class="alt" type="button" data-${t}="${i}">${x}</button>`).join("")}</div>`;
+  const phr=CO.filter(c=>c.lv===n&&!c.t&&!c.e&&c.p.length).map(c=>[c.n,c.i]),mo=THEMES.map((t,i)=>[t,i]).filter(([t])=>t.lv===n).map(([t,i])=>[themeNu(t.n),i]),
+    range=(k,x)=>volets(parDix(x).map((g,j)=>["e"+k+n+"."+j,tranche(k==="r"?"Leçon":"Thème",j,g),themesDe(g.map(y=>y[0])),()=>b(k,g),!j]));
+  hub("Écouter et répéter",`La phrase est lue, puis la page te laisse le temps de la redire. Imite la mélodie, pas seulement les mots.</p>${nivBar(ok,n)}<p hidden>`,
   l.map(c=>[c.k,c.n,`${c.p.length} phrases`,()=>repeter(c,echoHub)]),
-  `<h3>Les dialogues</h3>${b("r",CO.filter(c=>c.t).map(c=>[c.n,c.i]))}<h3>Les phrases des leçons</h3>${b("r",CO.filter(c=>ouvert(c)&&!c.t&&!c.e&&c.p.length).map(c=>[c.n,c.i]))}<h3>Les mots, par thème</h3>${b("m",THEMES.map((t,i)=>[t.n.replace(/^En plus du HSK 1 : /,""),i]).filter(([,i])=>ouvert(THEMES[i])))}`);
-  on("[data-r]",e=>repeter(COI[e.dataset.r],echoHub));on("[data-m]",e=>{const t=THEMES[e.dataset.m];repeter({n:t.n,p:t.w.map(w=>({t:[w.z],fr:w.fr}))},echoHub)})}
+  `${n>1?"":`<h3>Les dialogues</h3>${b("r",CO.filter(c=>c.t).map(c=>[c.n,c.i]))}<h3>Les leçons du HSK 1</h3>`}<div class="seg d">${[["Les phrases",false],["Les mots",true]].map(([t,v])=>`<button type="button" data-y="${v}" aria-pressed="${v===echoMots}">${t}</button>`).join("")}</div><div id="zone">${echoMots?range("m",mo):range("r",phr)}</div>`);
+  surNiv(ok,echoHub);on("[data-y]",e=>{echoMots=e.dataset.y==="true";revient=true;echoHub()});
+  const va=e=>{if(e.dataset.r)return repeter(COI[e.dataset.r],echoHub);const t=THEMES[e.dataset.m];repeter({n:t.n,p:t.w.map(w=>({t:[w.z],fr:w.fr}))},echoHub)};
+  on("[data-r]",e=>e.closest("#zone")||va(e));dansZone("[data-r],[data-m]",va)}
 const attendre=(ms,me)=>new Promise(r=>setTimeout(()=>r(me===turn),ms));
 /* dit la phrase et ne rend la main qu'une fois finie */
 async function direTout(p){
@@ -4473,12 +4520,15 @@ function repeter(c0,back){
 
 function list(){
   head(true);backTo(motsHub);
-  show(`<h2>Tous les mots</h2><p>Les 300 mots du HSK 1, ceux du HSK 2 et quelques mots utiles en plus. Touche un mot pour l’entendre ; ses barres se remplissent quand tu le retiens.</p><input class="ch" id="ch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chercher un mot" placeholder="Chercher : ami, hao, 好…"><p class="c" id="rien" hidden>Aucun mot trouvé.</p><p class="warn" id="lw" hidden></p>
-  <div class="th">${THEMES.map(t=>`<section><h3>${t.n}</h3>${t.w.map(w=>{const p=st.w[w.z]?st.w[w.z].p:0;return `<button class="w" type="button" data-z="${w.z}"><span class="z" lang="zh-CN">${w.z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span class="pl" role="img" aria-label="${p} sur 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?"on":""}"></i>`).join("")}</span></button>`}).join("")}</section>`).join("")}</div>`,true);
-  const nu=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g," ");
-  $("#ch").oninput=e=>{const q=nu(e.target.value.trim()),c=q.replace(/ /g,"");let n=0;
-    app.querySelectorAll(".th section").forEach(x=>{let k=0;x.querySelectorAll(".w").forEach(b=>{const w=BY[b.dataset.z],ok=!q||w.z.includes(q)||nu(w.py).replace(/ /g,"").startsWith(c)||(" "+nu(w.fr).replace(/[(),]/g," ")).includes(" "+q);b.hidden=!ok;k+=ok});x.hidden=!k;n+=k});$("#rien").hidden=n>0};
-  on(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w&&r!=="ok"){w.hidden=false;w.textContent="Pas de son disponible pour ce mot sur cet appareil.";w.scrollIntoView({block:"center"})}});
+  const ok=NIVEAUX,n=nivCourant(ok),l=THEMES.filter(t=>t.lv===n),nb=l.reduce((x,t)=>x+t.w.length,0);
+  const mot=w=>{const p=st.w[w.z]?st.w[w.z].p:0;return `<button class="w" type="button" data-z="${w.z}"><span class="z" lang="zh-CN">${w.z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span class="pl" role="img" aria-label="${p} sur 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=p?"on":""}"></i>`).join("")}</span></button>`};
+  const theme=(t,i)=>[`w${n}.t${i}`,themeNu(t.n),`${t.w.length} mots`,()=>t.w.map(mot).join("")],
+    range=()=>volets(l.length<31?l.map(theme):parDix(l).map((g,j)=>[`w${n}.${j}`,tranche("Thème",j,g),themesDe(g.map(t=>t.n)),()=>volets(g.map((t,i)=>theme(t,j*10+i)))]));
+  show(`<h2>Tous les mots</h2>${nivBar(ok,n)}<p><b>HSK ${nomNiv(n)}</b> : ${nb} mots. Touche un mot pour l’entendre ; ses barres se remplissent quand tu le retiens.</p><input class="ch" id="ch" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Chercher un mot dans tous les niveaux" placeholder="Chercher : ami, hao, 好…"><p class="warn" id="lw" hidden></p><div id="zone">${range()}</div>`,true);
+  surNiv(ok,list);
+  $("#ch").oninput=e=>{const q=nu(e.target.value.trim()),c=q.replace(/ /g,""),r=q?W.filter(w=>w.z.includes(q)||nu(w.py).replace(/ /g,"").startsWith(c)||(" "+nu(w.fr).replace(/[(),]/g," ")).includes(" "+q)):[];
+    $("#zone").innerHTML=q?r.length?r.slice(0,60).map(mot).join("")+(r.length>60?`<p class="mute c">Et ${r.length-60} autres : précise ta recherche.</p>`:""):'<p class="c">Aucun mot trouvé.</p>':range()};
+  dansZone(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w&&r!=="ok"){w.hidden=false;w.textContent="Pas de son disponible pour ce mot sur cet appareil.";w.scrollIntoView({block:"center"})}});
 }
 function backup(){
   head(true);backTo(reglages);

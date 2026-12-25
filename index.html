@@ -186,7 +186,7 @@ input.ch{font-size:19px;text-align:left;min-height:54px;padding:6px 16px}
 dialog{border:4px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:22px 20px;width:min(92vw,400px);text-align:center}
 dialog::backdrop{background:rgba(8,32,40,.72)}dialog p{margin:8px 0 18px}dialog button{width:100%;margin-top:10px}
 .seg.c5{grid-template-columns:repeat(5,1fr)}.seg.c5 button{padding:8px 0 12px}#tp{flex:none;font-weight:600}#tp:empty{display:none}
-.hub button:only-child{grid-column:1/-1}.im{font-size:64px;line-height:1.15;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-style:normal}.sheet .fr .im,.c>.im{font-size:30px}.xq{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.xq>.im{font-size:104px;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:12px 26px}.lz{display:flex;flex-direction:column;align-items:center;gap:2px}.opts.g3{grid-template-columns:repeat(3,1fr)}.opts.ims .im{font-size:52px}.opts.ims button{padding:8px 0 12px}.oz{font:500 24px/1.2 var(--zh)}.mi .ppy{text-transform:lowercase}.opts:has(.oz){gap:8px}.opts:has(.oz) button{min-height:0;padding:6px 8px 11px}.opts .ppy{font-size:17px}.opts button[aria-pressed=true]{background:var(--go);box-shadow:inset 0 -5px 0 var(--go2)}.tr{display:inline-block;width:1.6em;border-bottom:4px solid var(--go)}.hp:disabled{opacity:1}.lim{position:relative}.lim::after{content:"";position:absolute;left:60%;top:-2px;bottom:-2px;width:4px;background:var(--ink)}.mon{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.hub button:only-child{grid-column:1/-1}.tx .ph{font-size:24px}.tx .py{font-size:16px}.ord{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:72px;padding:10px;border-bottom:3px dashed currentColor;margin-bottom:14px}.ord button,.mo{width:auto;padding:8px 14px}.mo:disabled{opacity:.25}.im{font-size:64px;line-height:1.15;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-style:normal}.sheet .fr .im,.c>.im{font-size:30px}.xq{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.xq>.im{font-size:104px;background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:12px 26px}.lz{display:flex;flex-direction:column;align-items:center;gap:2px}.opts.g3{grid-template-columns:repeat(3,1fr)}.opts.ims .im{font-size:52px}.opts.ims button{padding:8px 0 12px}.oz{font:500 24px/1.2 var(--zh)}.mi .ppy{text-transform:lowercase}.opts:has(.oz){gap:8px}.opts:has(.oz) button{min-height:0;padding:6px 8px 11px}.opts .ppy{font-size:17px}.opts button[aria-pressed=true]{background:var(--go);box-shadow:inset 0 -5px 0 var(--go2)}.tr{display:inline-block;width:1.6em;border-bottom:4px solid var(--go)}.hp:disabled{opacity:1}.lim{position:relative}.lim::after{content:"";position:absolute;left:60%;top:-2px;bottom:-2px;width:4px;background:var(--ink)}.mon{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 #app>.opts+.foot{margin-top:0}
 a.btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:var(--paper);color:var(--pink);font-weight:500;text-align:center;text-decoration:none}
 .trc{display:flex;flex-wrap:wrap;gap:8px}.trc button{font:500 28px/1 var(--zh);min-width:56px;padding:10px}
@@ -2816,6 +2816,129 @@ er|La langue s’enroule|Un « eu » pendant que la langue se recourbe vers l’
 你 是 [哪] 国 人 ？||Tu es de quel pays ?
 我 女儿 七 [岁] 。||Ma fille a sept ans.
 </script>
+<script id="exam2" type="text/plain">
+@image
+你 在 做 什么 ？/我 在 踢 足球 。|⚽|sport|Que fais-tu ? — Je joue au football.
+你 妹妹 喜欢 什么 ？/她 喜欢 画 画 。|🎨||Qu’aime ta petite sœur ? — Elle aime dessiner.
+你 眼睛 怎么 了 ？/我 眼睛 疼 。|👁️||Qu’as-tu à l’œil ? — J’ai mal aux yeux.
+我们 怎么 去 ？/我们 坐 公交车 去 吧 。|🚌|route|On y va comment ? — Prenons le bus.
+你 要 去 哪里 ？/我 去 机场 。|✈️||Où vas-tu ? — À l’aéroport.
+这 是 什么 花 ？/我 不 知道 ， 但 很 好看 。|🌹||Quelle est cette fleur ? — Je ne sais pas, mais elle est belle.
+你 看 ， 那个 是 什么 ？/是 一 只 鸟 。|🐦||Regarde, qu’est-ce que c’est ? — C’est un oiseau.
+晚上 吃 什么 ？/吃 鱼 吧 。|🐟||On mange quoi ce soir ? — Du poisson.
+你 买 了 什么 ？/我 买 了 一 条 裤子 。|👖||Qu’as-tu acheté ? — Un pantalon.
+外面 天气 怎么样 ？/天 晴 了 。|☀️||Quel temps fait-il dehors ? — Le soleil est revenu.
+你 怎么 了 ？/我 病 了 ， 我 要 去 买 药 。|💊||Qu’est-ce que tu as ? — Je suis malade, je vais acheter des médicaments.
+你 爸爸 在 哪里 ？/他 在 外面 跑步 。|🏃|sport|Où est ton papa ? — Il court dehors.
+她 在 做 什么 ？/她 在 跳舞 。|💃|sport|Que fait-elle ? — Elle danse.
+你 在 找 什么 ？/我 的 手表 。|⌚||Que cherches-tu ? — Ma montre.
+你 的 包 是 什么 颜色 的 ？/红色 的 。|👜||De quelle couleur est ton sac ? — Rouge.
+你 会 游泳 吗 ？/会 ， 我 每 天 都 游泳 。|🏊|sport|Tu sais nager ? — Oui, je nage tous les jours.
+@dialogue
+你 今天 怎么 来 的 ？/我 坐 地铁 来 的 。 路 上 车 太 多 了 。|他 今天 怎么 来 的 ？|坐 地铁;坐 公交车;打车|— Comment es-tu venu aujourd’hui ? — En métro. Il y a trop de voitures sur la route.
+晚上 你 想 吃 鱼 还是 吃 肉 ？/我 不 吃 肉 。|他 晚上 可能 吃 什么 ？|鱼;肉;鸡蛋|— Ce soir, tu veux manger du poisson ou de la viande ? — Je ne mange pas de viande.
+这 条 裤子 怎么样 ？/颜色 很 好看 ， 但 太 长 了 。|这 条 裤子 怎么样 ？|太 长;太 贵;颜色 不 好看|— Comment est ce pantalon ? — La couleur est belle, mais il est trop long.
+你 弟弟 比 你 高 吗 ？/对 ， 他 现在 比 我 高 。|谁 高 ？|弟弟;哥哥;他们 都 高|— Ton petit frère est plus grand que toi ? — Oui, il est plus grand que moi maintenant.
+你 好 ， 请问 王 老师 在 吗 ？/他 去 上课 了 ， 你 下午 来 吧 。|王 老师 去 做 什么 了 ？|上课;吃 饭;看病|— Bonjour, le professeur Wang est là ? — Il est parti faire cours, revenez cet après-midi.
+你 为什么 没 来 上课 ？/我 病 了 ， 去 医院 了 。|他 为什么 没 来 上课 ？|他 病 了;他 忘 了;他 起床 晚 了|— Pourquoi n’es-tu pas venu en cours ? — J’étais malade, je suis allé à l’hôpital.
+喂 ， 你 到 了 吗 ？/快 了 ， 我 在 出租车 上 。 你 等 我 十 分钟 。|他 现在 在 哪里 ？|出租车 上;家 里;火车站|— Allô, tu es arrivé ? — Presque, je suis dans le taxi. Attends-moi dix minutes.
+你 看 见 我 的 手机 了 吗 ？/在 桌子 上 ， 书 的 旁边 。|手机 在 哪里 ？|桌子 上;椅子 上;包 里|— Tu as vu mon téléphone ? — Il est sur la table, à côté du livre.
+生日 快乐 ！ 这 是 送 给 你 的 。/谢谢 ！ 这 本 书 我 很 喜欢 。|他 送 了 什么 ？|书;花;手表|— Joyeux anniversaire ! Voilà pour toi. — Merci ! J’aime beaucoup ce livre.
+从 你 家 到 公司 远 吗 ？/不 远 ， 我 每 天 走路 去 。|他 怎么 去 公司 ？|走路;开车;坐 地铁|— C’est loin de chez toi au bureau ? — Non, j’y vais à pied tous les jours.
+你 的 爱好 是 什么 ？/我 喜欢 唱 歌 ， 但 唱 得 不 好 。|他 喜欢 做 什么 ？|唱 歌;跳舞;画 画|— Quel est ton loisir ? — J’aime chanter, mais je chante mal.
+这个 电影 有意思 吗 ？/没意思 ， 我 看 了 一半 就 睡觉 了 。|他 觉得 电影 怎么样 ？|没意思;很 有意思;太 长|— Ce film est intéressant ? — Non, je me suis endormi à la moitié.
+你 去 过 北京 吗 ？/去 过 两 次 ， 明年 还 想 去 。|他 去 过 几 次 北京 ？|两 次;一 次;没 去 过|— Tu es déjà allé à Pékin ? — Deux fois, et je veux y retourner l’année prochaine.
+明天 我们 一起 去 游泳 吧 。/明天 不 能 去 ， 我 要 准备 考试 。|他 明天 要 做 什么 ？|准备 考试;去 游泳;去 旅游|— Allons nager ensemble demain. — Demain je ne peux pas, je dois préparer mon examen.
+请问 ， 洗手间 在 哪里 ？/从 这里 往 前 走 ， 就 在 左边 。|洗手间 在 哪里 ？|左边;右边;后面|— Excusez-moi, où sont les toilettes ? — Tout droit d’ici, c’est à gauche.
+外面 下雨 了 吗 ？/没有 ， 天 阴 了 ， 可能 快要 下雨 了 。|现在 天气 怎么样 ？|阴;晴;在 下雨|— Il pleut dehors ? — Non, le ciel est couvert, il va peut-être bientôt pleuvoir.
+你 会 做饭 吗 ？/会 一点儿 ， 但 没有 我 丈夫 做 得 好 。|谁 做饭 做 得 好 ？|她 丈夫;她;她 妈妈|— Tu sais cuisiner ? — Un peu, mais moins bien que mon mari.
+这 位 是 谁 ？/这 是 我 妻子 ， 她 是 医生 。|他 妻子 做 什么 工作 ？|医生;老师;学生|— Qui est cette personne ? — C’est ma femme, elle est médecin.
+@texte
+我 每 天 早上 六 点 起床 ， 跑步 半 个 小时 ， 七 点 半 去 上班 。|他 每 天 早上 做 什么 ？|跑步;游泳;打 篮球|Chaque matin je me lève à six heures, je cours une demi-heure, et je pars travailler à sept heures et demie.
+我 姐姐 在 中学 教 汉语 。 她 很 忙 ， 但 很 喜欢 自己 的 工作 。|姐姐 是 做 什么 的 ？|老师;医生;学生|Ma grande sœur enseigne le chinois au collège. Elle est très occupée, mais elle aime son travail.
+今天 是 妹妹 的 生日 ， 我 给 她 买 了 一 个 红色 的 书包 。 她 非常 高兴 。|妹妹 为什么 高兴 ？|有 新 书包;天气 很 好;不 上课|C’est l’anniversaire de ma petite sœur, je lui ai acheté un cartable rouge. Elle est très contente.
+因为 外面 下 雪 了 ， 所以 我们 没 去 踢 球 ， 在 家 看 了 一 个 电影 。|他们 今天 做 什么 了 ？|看 电影;踢 球;去 商场|Comme il neigeait, nous ne sommes pas allés jouer au ballon, nous avons regardé un film à la maison.
+我 家 离 学校 很 近 ， 走路 五 分钟 就 到 。 所以 我 每 天 走路 上学 。|他 家 离 学校 远 吗 ？|很 近;很 远;不 知道|Ma maison est tout près de l’école, cinq minutes à pied. J’y vais donc à pied chaque jour.
+这 家 饭馆 的 菜 好吃 ， 也 不 贵 ， 但是 人 太 多 ， 要 等 很 长 时间 。|这 家 饭馆 怎么样 ？|人 很 多;菜 很 贵;菜 不 好吃|La cuisine de ce restaurant est bonne et pas chère, mais il y a trop de monde et il faut attendre longtemps.
+爷爷 今年 七十 岁 了 ， 身体 很 好 ， 每 天 都 去 外面 走 一 走 。|爷爷 身体 怎么样 ？|很 好;不 好;生病 了|Grand-père a soixante-dix ans, il est en bonne santé et sort marcher chaque jour.
+我 学 了 两 年 汉语 。 虽然 汉字 很 难 ， 但是 我 觉得 很 有意思 。|他 觉得 汉字 怎么样 ？|很 难;很 少;没意思|J’apprends le chinois depuis deux ans. Les caractères sont difficiles, mais je trouve ça très intéressant.
+昨天 我 坐 公交车 的 时候 睡觉 了 ， 到 了 公司 已经 九 点 半 了 。|他 昨天 怎么 了 ？|上班 晚 了;没 去 上班;病 了|Hier je me suis endormi dans le bus, et je suis arrivé au bureau à neuf heures et demie.
+我 小时候 不 喜欢 吃 鱼 ， 现在 最 爱 吃 鱼 。 妈妈 做 的 鱼 最 好吃 。|他 现在 喜欢 吃 什么 ？|鱼;肉;鸡蛋|Petit, je n’aimais pas le poisson, maintenant c’est ce que je préfère. Celui de maman est le meilleur.
+下 个 月 我 要 和 朋友 去 中国 旅游 。 机票 已经 买 了 ， 我 还 要 准备 衣服 。|他 已经 买 了 什么 ？|机票;衣服;火车 票|Le mois prochain je pars en voyage en Chine avec un ami. J’ai déjà le billet d’avion, il me reste à préparer mes vêtements.
+你 让 我 买 的 苹果 我 买 了 ， 牛奶 没有 了 ， 明天 再 去 买 吧 。|他 买 了 什么 ？|苹果;牛奶;面包|J’ai pris les pommes que tu m’as demandées. Il n’y avait plus de lait, on y retournera demain.
+这个 房间 不 大 ， 但 很 便宜 ， 离 地铁 站 也 很 近 。 我 很 喜欢 。|这个 房间 怎么样 ？|不 贵;很 大;离 地铁 很 远|Cette chambre n’est pas grande, mais elle n’est pas chère et le métro est tout près. Elle me plaît.
+王方 比 我 大 一 岁 ， 我们 是 同学 ， 也 是 好 朋友 。 我们 经常 一起 看 书 。|他们 经常 一起 做 什么 ？|看 书;跑步;看 电视|Wang Fang a un an de plus que moi, nous sommes camarades de classe et amis. Nous lisons souvent ensemble.
+医生 告诉 我 ， 这个 药 一 天 吃 三 次 ， 吃 饭 后 吃 。|这个 药 什么 时候 吃 ？|吃 饭 后;吃 饭 前;睡觉 前|Le médecin m’a dit de prendre ce médicament trois fois par jour, après le repas.
+小朋友 们 ， 开始 上课 了 。 请 打开 书 ， 我们 一起 读 。|说话 的 人 可能 是 谁 ？|老师;医生;学生|Les enfants, le cours commence. Ouvrez vos livres, lisons ensemble.
+我 的 猫 是 白色 的 ， 眼睛 是 绿色 的 。 它 不 喜欢 出门 ， 每 天 都 睡 很 长 时间 。|他 的 猫 是 什么 颜色 的 ？|白色;绿色;黑色|Mon chat est blanc aux yeux verts. Il n’aime pas sortir et dort longtemps chaque jour.
+对不起 ， 今天 的 票 卖 完 了 。 明天 上午 还 有 ， 你 要 吗 ？|今天 还 有 票 吗 ？|没有;有;不 知道|Désolé, il n’y a plus de billets pour aujourd’hui. Il en reste pour demain matin, vous en voulez ?
+儿子 今天 考试 ， 他 说 题 不 难 ， 都 做 完 了 。 我 很 高兴 。|今天 的 题 怎么样 ？|不 难;很 难;太 多|Mon fils avait un examen, il dit que les questions n’étaient pas dures et qu’il a tout fini. Je suis content.
+我 丈夫 喜欢 喝 咖啡 ， 我 喜欢 喝 茶 ， 孩子 们 喜欢 喝 牛奶 。|谁 喜欢 喝 茶 ？|她;她 丈夫;孩子 们|Mon mari aime le café, moi le thé, et les enfants le lait.
+快 过年 了 ， 我 要 回 家 看 爸爸 妈妈 。 火车 票 不 好 买 ， 所以 我 坐 飞机 回去 。|他 为什么 回 家 ？|过年;考试;生病|C’est bientôt le nouvel an, je rentre voir mes parents. Les billets de train sont durs à trouver, donc je prends l’avion.
+@vrai
+我 每 天 坐 地铁 上班 ， 因为 开车 太 慢 。|他 开车 上班 。|0|Je vais au travail en métro, parce que la voiture est trop lente. — Il va au travail en voiture.
+姐姐 今年 二十 岁 ， 我 比 她 小 两 岁 。|他 今年 十八 岁 。|1|Ma grande sœur a vingt ans, j’ai deux ans de moins. — Il a dix-huit ans.
+这个 手机 有点儿 贵 ， 但是 很 好看 ， 我 想 买 。|他 觉得 手机 不 好看 。|0|Ce téléphone est un peu cher, mais beau, je veux l’acheter. — Il trouve le téléphone laid.
+昨天 晚上 我 看 书 看 到 十二 点 ， 今天 很 累 。|他 昨天 睡 得 很 晚 。|1|Hier soir j’ai lu jusqu’à minuit, aujourd’hui je suis fatigué. — Il s’est couché tard hier.
+妈妈 不 让 我 玩 手机 ， 她 说 对 眼睛 不 好 。|妈妈 觉得 玩 手机 不 好 。|1|Maman ne me laisse pas jouer au téléphone, elle dit que c’est mauvais pour les yeux. — Maman trouve que ce n’est pas bien.
+他 汉语 说 得 很 好 ， 但是 不 会 写 汉字 。|他 会 写 汉字 。|0|Il parle bien chinois, mais ne sait pas écrire les caractères. — Il sait écrire les caractères.
+我 从小 就 喜欢 运动 ， 最 喜欢 的 是 篮球 。|他 喜欢 打 篮球 。|1|J’aime le sport depuis l’enfance, surtout le basket. — Il aime jouer au basket.
+今天 太 热 了 ， 我们 别 出去 了 ， 在 家 休息 吧 。|他 想 出去 玩 。|0|Il fait trop chaud, ne sortons pas, reposons-nous à la maison. — Il veut sortir s’amuser.
+奶奶 不 会 上网 ， 所以 我 帮 她 买 了 机票 。|奶奶 自己 买 了 机票 。|0|Grand-mère ne sait pas aller sur internet, alors je lui ai acheté son billet d’avion. — Grand-mère a acheté son billet elle-même.
+我 没 去 过 北京 ， 希望 明年 能 去 。|他 想 去 北京 。|1|Je ne suis jamais allé à Pékin, j’espère y aller l’année prochaine. — Il veut aller à Pékin.
+这 本 书 我 看 了 两 次 ， 非常 有意思 。|他 喜欢 这 本 书 。|1|J’ai lu ce livre deux fois, il est très intéressant. — Il aime ce livre.
+女儿 病 了 ， 今天 没 去 上学 。|女儿 今天 在 学校 。|0|Ma fille est malade, elle n’est pas allée à l’école. — Sa fille est à l’école aujourd’hui.
+我们 班 有 二十 个 学生 ， 女 学生 比 男 学生 多 。|班 里 男 学生 多 。|0|Il y a vingt élèves dans notre classe, plus de filles que de garçons. — Il y a plus de garçons.
+@reponse
+你 去 过 中国 吗 ？|没 去 过 ， 我 很 想 去 。||Tu es déjà allé en Chine ? — Non, j’aimerais bien.
+你 喝 红茶 还是 绿茶 ？|绿茶 吧 。||Tu bois du thé noir ou du thé vert ? — Du thé vert.
+从 这里 到 机场 要 多 长 时间 ？|开车 一 个 小时 。||Combien de temps d’ici à l’aéroport ? — Une heure en voiture.
+你 为什么 学习 汉语 ？|因为 我 想 去 中国 工作 。||Pourquoi apprends-tu le chinois ? — Parce que je veux travailler en Chine.
+这 两 个 本子 ， 你 喜欢 哪个 ？|左边 的 。||Lequel de ces deux cahiers préfères-tu ? — Celui de gauche.
+你 的 眼睛 怎么 了 ？|有点儿 疼 。||Qu’as-tu aux yeux ? — Ils me font un peu mal.
+这个 字 是 什么 意思 ？|我 也 不 懂 ， 问 老师 吧 。||Que veut dire ce caractère ? — Je ne sais pas non plus, demandons au professeur.
+你 能 帮 我 开 一下 门 吗 ？|好 ， 我 就 来 。||Tu peux m’ouvrir la porte ? — D’accord, j’arrive.
+你 丈夫 汉语 说 得 怎么样 ？|说 得 比 我 好 。||Comment ton mari parle-t-il chinois ? — Mieux que moi.
+我 的 书包 是 黑色 的 ， 你 的 呢 ？|我 的 是 红色 的 。||Mon cartable est noir, et le tien ? — Le mien est rouge.
+你们 什么 时候 开学 ？|九 月 一 号 。||Quand est votre rentrée ? — Le premier septembre.
+那 位 女士 是 谁 ？|她 是 我们 的 新 老师 。||Qui est cette dame ? — C’est notre nouvelle professeure.
+今天 比 昨天 冷 吗 ？|对 ， 多 穿 一点儿 衣服 吧 。||Il fait plus froid qu’hier ? — Oui, couvre-toi davantage.
+@trou
+我 [已经] 做 完 了 。||J’ai déjà fini.
+我 家 [离] 公司 很 远 。||Ma maison est loin du bureau.
+弟弟 [比] 我 高 。||Mon petit frère est plus grand que moi.
+他 跑 [得] 很 快 。||Il court vite.
+我 没 去 [过] 法国 。||Je ne suis jamais allé en France.
+上课 了 ， [别] 说话 。||Le cours commence, ne parlez pas.
+我 买 了 一 [条] 裤子 。||J’ai acheté un pantalon.
+请 [等] 我 一下 。||Attends-moi un instant.
+这个 词 是 什么 [意思] ？||Que veut dire ce mot ?
+明天 有 [考试] ， 我 要 准备 一下 。||Demain il y a un examen, je dois me préparer.
+我 的 [眼睛] 有点儿 疼 。||J’ai un peu mal aux yeux.
+你 坐 地铁 [还是] 打车 ？||Tu prends le métro ou un taxi ?
+[虽然] 很 累 ， 但是 我 很 高兴 。||Je suis fatigué, mais content.
+请 你 [介绍] 一下 自己 。||Présente-toi, s’il te plaît.
+你 喜欢 什么 [颜色] ？||Quelle couleur aimes-tu ?
+@ordre
+弟弟 比 我 高 。|Mon petit frère est plus grand que moi.
+他 跑 得 很 快 。|Il court vite.
+我 没 去 过 北京 。|Je ne suis jamais allé à Pékin.
+洗手间 在 左边 。|Les toilettes sont à gauche.
+我 买 了 一 条 裤子 。|J’ai acheté un pantalon.
+你 喝 茶 还是 咖啡 ？|Tu bois du thé ou du café ?|你 喝 咖啡 还是 茶 ？
+我 家 离 学校 很 近 。|Ma maison est près de l’école.
+别 告诉 妈妈 。|Ne le dis pas à maman.
+医生 让 我 休息 。|Le médecin me dit de me reposer.
+他 正 在 做饭 。|Il est justement en train de cuisiner.
+这 本 书 很 有意思 。|Ce livre est très intéressant.
+我 看 完 了 。|J’ai fini de lire.
+你 能 帮 我 吗 ？|Tu peux m’aider ?
+我 没 听 懂 。|Je n’ai pas compris.
+我 每 天 都 跑步 。|Je cours tous les jours.
+这个 词 是 什么 意思 ？|Que veut dire ce mot ?
+门 开 着 。|La porte est ouverte.
+我们 打车 去 机场 。|Nous allons à l’aéroport en taxi.
+</script>
 <script>
 "use strict";
 /* Les données : caractères | pinyin officiel | pinyin numéroté | son | sens | remarque.
@@ -2920,7 +3043,7 @@ async function ecoute(p){
 
 const KEY="mandarin-v1",GAP=[0,1,3,7,14,30,90];
 const MN=[5,10,15,20,30];
-const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},nv:1,ny:0,mn:10,ex:[],lp:{},epy:true,slow:false});
+const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},nv:1,ny:0,mn:10,ex:[],xn:[],lp:{},epy:true,slow:false});
 let canSave=true,st=blank(); // la progression est relue tout en bas, une fois tout défini
 function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false;return null}}
 function int(x,a,b){x=Math.floor(Number(x));return x>=a?Math.min(x,b):a}
@@ -2937,7 +3060,7 @@ function clean(o){ // ne garde que ce qui a la bonne forme
   s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&CO[i]);
   for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z)){const n=int(o.hz[z],0,6),d=(o.hd||{})[z];if(isDay(d)){s.hz[z]=Math.max(1,n);s.hd[z]=d}else{s.hz[z]=n>=3?2:1;s.hd[z]=day()}} // sans date : ancienne version, à revoir aujourd’hui
   for(const z in o.no||{})if(H[z]&&typeof o.no[z]==="string"&&o.no[z].trim())s.no[z]=o.no[z].slice(0,300);
-  s.ny=int(o.ny,0,5);s.mn=MN.includes(o.mn)?o.mn:10;s.epy=o.epy!==false;for(const i in o.lp||{})if(CO[i]&&CO[i].pt&&!s.le.includes(+i))s.lp[i]=int(o.lp[i],0,CO[i].pt.length);s.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],0,100),int(x[2],0,100)]).slice(-20);s.slow=!!o.slow;s.fl=retenus(s).size;
+  s.ny=int(o.ny,0,5);s.mn=MN.includes(o.mn)?o.mn:10;s.epy=o.epy!==false;for(const i in o.lp||{})if(CO[i]&&CO[i].pt&&!s.le.includes(+i))s.lp[i]=int(o.lp[i],0,CO[i].pt.length);s.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],0,100),int(x[2],0,100)]).slice(-20);s.xn=(Array.isArray(o.xn)?o.xn:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],2,9),int(x[2],0,500)]).slice(-60);s.slow=!!o.slow;s.fl=retenus(s).size;
   if(o.er)for(const k in o.er){if(dif(k))s.er[k]=int(o.er[k],1,4)}
   else for(const z in s.w)if(s.w[z].p===1&&s.w[z].x)s.er["w"+z]=2; // ancienne version : les mots ratés récemment
   return s;
@@ -3203,7 +3326,7 @@ function niveaux(){
     return `<div class="rg"><p><b>HSK ${n}</b>${st.nv===n?" · ton niveau actuel":""}</p><div class="bar" style="flex:none"><i style="width:${Math.round(v/m.length*100)}%"></i></div><p>${v} mot${v>1?"s":""} commencé${v>1?"s":""} sur ${m.length} · ${f} leçon${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</p>${st.nv===n?"":`<button class="alt" type="button" data-n="${n}">${n>st.nv?"Passer au":"Revenir au"} HSK ${n}</button>`}</div>`}).join("")}`,true);
   on("[data-n]",e=>{changerNiveau(+e.dataset.n);niveaux()});
 }
-const RESTE=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["级","Les niveaux du HSK",()=>niveaux()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>examPage()]]]];
+const RESTE=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["级","Les niveaux du HSK",()=>niveaux()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>ouvrirExamen()]]]];
 function reglages(){
   const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
   hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],
@@ -3881,8 +4004,10 @@ function difPage(){
 
 /* ---------- examen blanc ----------
    Structure officielle (chinesetest.cn/HSK/1) : 20 questions d'écoute (12 min) et 20 de lecture (20 min), en parties de 5 ;
-   200 points, admis à 120. Les types de questions imitent l'examen ; les questions sont écrites pour cette page. */
-const EX={};lignes("exam").forEach(l=>{if(l[0]==="@"){EX.k=l.slice(1);EX[EX.k]=[];return}EX[EX.k].push(l.split("|"))});
+   200 points, admis à 120. HSK 2 (chinesetest.cn/HSK/2) : écoute 5+10+10, lecture 5+5+10+5, écriture 5+5 ; 300 points, admis à 180.
+   Les types de questions imitent l'examen ; les questions sont écrites pour cette page. */
+const banque=id=>{const o={};let k;lignes(id).forEach(l=>{if(l[0]==="@"){o[k=l.slice(1)]=[];return}o[k].push(l.split("|"))});return o};
+const EX=banque("exam"),EX2=banque("exam2");
 const phx=s=>({t:s.split(" ")}),zhx=s=>phZ(phx(s)),img=e=>`<span class="im">${e}</span>`;
 const ligneZh=(s,c="ph")=>`<span class="lz ${/[。？！]/.test(s)?"":"mi"}"><span class="${c}" lang="zh-CN">${zhx(s)}</span>${st.epy?phPy(phx(s)):""}</span>`;
 function tirer(l,n,c,pris=[]){ // n lignes au hasard sans deux réponses qui pourraient se confondre ; c(x) : sa classe et son image
@@ -3892,52 +4017,87 @@ const vf=(x,lu)=>{const juste=Math.random()<.5,e=juste?x[1]:rnd(EX.mot.filter(y=
   return {son:lu?null:[x[0]],top:img(e)+(lu?ligneZh(x[0]):""),op:["Vrai","Faux"],r:juste?0:1,g:2,zh:[x[0]],fr:w.fr+(juste?` ${img(e)}`:` ${img(e)} n’est pas la bonne image.`),e:"w"+x[0]}};
 const choix=(q,bon,l,fixe)=>{const op=fixe?l:mix(l);return {...q,op,r:op.indexOf(bon)}};
 const six=(banque,sons)=>{const l=tirer(banque,6,cImg),im=mix(l.map(x=>x[1]));return l.slice(0,5).map(x=>choix({son:sons?x[0].split("/"):null,top:sons?"":x[0].split("/").map(s=>ligneZh(s)).join(""),zh:x[0].split("/"),fr:x[3],g:3,im:true},x[1],im,true))};
-const PARTIES=[
+const lireQ=(l,n)=>mix(l).slice(0,n).map(x=>{const o=x[2].split(";"),d=x[0].split("/");return {d,q:x[1],o,fr:x[3]}});
+const repond=(l,n)=>{const t=tirer(l,n+1,x=>[x[2]]),o=mix(t.map(x=>x[1]));return t.slice(0,n).map(x=>choix({top:ligneZh(x[0]),zh:[x[0],x[1]],fr:x[3],lz:true},x[1],o,true))};
+const troue=(l,n)=>{const m=x=>x[0].match(/\[(.+)\]/)[1],t=tirer(l,n+1,x=>[x[1]]),o=mix(t.map(m));
+  return t.slice(0,n).map(x=>{const z=x[0].replace(/[\[\]]/g,""),[a,b]=x[0].split(/\[.+\]/).map(s=>s.replace(/ /g,""));
+    return choix({top:`<span class="lz"><span class="ph" lang="zh-CN">${a}<i class="tr" aria-label="mot manquant"></i>${b}</span>${st.epy?phPy(phx(z)).replace(accentMot(m(x)),"____"):""}</span>`,zh:[z],fr:x[2],lz:true,g:2,e:"w"+m(x)},m(x),o,true)})};
+/* écriture : remettre les mots dans l'ordre ; r est l'ordre d'une phrase juste */
+const ordonne=(l,n)=>mix(l).slice(0,n).map(x=>{const t=x[0].split(" "),fin=t.pop();let op=mix(t);if(op.join()===t.join())op=[...op.slice(1),op[0]];
+  return {ordre:[x[0],...x.slice(2)].filter(Boolean).map(s=>zhx(s)),fin,op,top:`<p class="fr" style="font-size:22px">${x[1]}</p>`,zh:[x[0]],fr:x[1]}});
+/* écriture : le bon caractère parmi ceux qui lui ressemblent */
+const ressemble=h=>{const a=HL.filter(x=>x!==h&&[...x.z].every(z=>!BY[z]||ouvert(BY[z])||BY[z].lv<=2)&&x.py!==h.py),s=x=>x.pa.filter(p=>h.pa.includes(p)).length*3+(x.pa.includes(h.z)||h.pa.includes(x.z)?3:0)+(sansTon(x.py)===sansTon(h.py)?2:0);return mix(a).sort((x,y)=>s(y)-s(x)).slice(0,3)};
+const sansTon=s=>s.normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g,"");
+const lettreA=(lv,n)=>{const l=mix(motsDe(lv).filter(w=>w.z.length===2&&!w.z.endsWith("儿")&&!w.py.includes("’")&&[...w.z].every(z=>H[z]))),vu=new Set(),o=[];
+  for(const w of l){if(o.length===n)break;const k=w.z[0]===w.z[1]?-1:mix([0,1]).find(i=>!vu.has(w.z[i]));if(k===-1||k===undefined)continue;const z=w.z[k];vu.add(z);
+    const a=[...w.z].map((c,i)=>i===k?'<i class="tr" aria-label="caractère manquant"></i>':c).join("");
+    o.push(choix({top:`<span class="lz"><span class="ph" lang="zh-CN">${a}</span><span class="py">${w.py}</span></span><p class="fr" style="font-size:20px">${w.fr}</p>`,zh:[w.z],fr:w.fr,car:true,g:2,e:"h"+z},z,[z,...ressemble(H[z]).map(x=>x.z)]))}
+  return o};
+const PARTIES1=[
   ["听","Vrai ou faux","Tu entends un mot. L’image correspond-elle ?",()=>tirer(EX.mot,5,cImg).map(x=>vf(x))],
   ["图","La bonne image","Tu entends une phrase. Choisis son image.",()=>tirer(EX.image,5,cImg).map(x=>choix({son:[x[0]],top:"",zh:[x[0]],fr:x[3],g:3,im:true},x[1],[x[1],...tirer(EX.image,2,cImg,cImg(x)).map(y=>y[1])]))],
   ["话","Le dialogue","Deux personnes parlent. Choisis l’image.",()=>six(EX.dialogue,true)],
   ["问","La question","Tu entends une phrase, puis une question.",()=>tirer(EX.question,5,()=>[]).map(x=>{const o=x[2].split(";");return choix({son:[x[0],x[1]],top:"",zh:[x[0],x[1]],fr:x[3],lz:true},o[0],o)})],
   ["看","Le mot et l’image","L’image correspond-elle au mot ?",()=>tirer(EX.mot,5,cImg).map(x=>vf(x,true))],
   ["句","La phrase et l’image","Choisis l’image de la phrase.",()=>six(EX.image)],
-  ["答","La bonne réponse","Quelle réponse va avec la question ?",()=>{const l=tirer(EX.reponse,6,x=>[x[2]]),o=mix(l.map(x=>x[1]));return l.slice(0,5).map(x=>choix({top:ligneZh(x[0]),zh:[x[0],x[1]],fr:x[3],lz:true},x[1],o,true))}],
-  ["空","Le mot qui manque","Choisis le mot qui complète la phrase.",()=>{const m=x=>x[0].match(/\[(.+)\]/)[1],l=tirer(EX.trou,6,x=>[x[1]]),o=mix(l.map(m));
-    return l.slice(0,5).map(x=>{const z=x[0].replace(/[\[\]]/g,""),[a,b]=x[0].split(/\[.+\]/).map(s=>s.replace(/ /g,""));
-      return choix({top:`<span class="lz"><span class="ph" lang="zh-CN">${a}<i class="tr" aria-label="mot manquant"></i>${b}</span>${st.epy?phPy(phx(z)).replace(accentMot(m(x)),"____"):""}</span>`,zh:[z],fr:x[2],lz:true,g:2,e:"w"+m(x)},m(x),o,true)})}]];
+  ["答","La bonne réponse","Quelle réponse va avec la question ?",()=>repond(EX.reponse,5)],
+  ["空","Le mot qui manque","Choisis le mot qui complète la phrase.",()=>troue(EX.trou,5)]];
+/* les textes servent à l'écoute et à la lecture : dans un même examen, chaque section a les siens */
+let lots=null;const textes=i=>{if(!lots||!lots.reste[i]){const l=mix(EX2.texte);lots={reste:[true,true],l:[l.slice(0,10),l.slice(10,20)]}}lots.reste[i]=false;return lots.l[i]};
+const PARTIES2=[
+  ["图","La bonne image","Deux personnes parlent. Choisis l’image.",()=>{const l=tirer(EX2.image,6,cImg),im=mix(l.map(x=>x[1]));return l.slice(0,5).map(x=>choix({son:x[0].split("/"),top:"",zh:x[0].split("/"),fr:x[3],g:3,im:true},x[1],im,true))}],
+  ["话","Le dialogue","Tu entends un dialogue, puis une question.",()=>lireQ(EX2.dialogue,10).map(x=>choix({son:[...x.d,x.q],top:"",zh:[...x.d,x.q],fr:x.fr,lz:true},x.o[0],x.o))],
+  ["听","Le petit texte","Tu entends un petit texte, puis une question.",()=>lireQ(textes(0),10).map(x=>choix({son:[...x.d,x.q],top:"",zh:[...x.d,x.q],fr:x.fr,lz:true},x.o[0],x.o))],
+  ["空","Le mot qui manque","Choisis le mot qui complète la phrase.",()=>troue(EX2.trou,5)],
+  ["答","La bonne réponse","Quelle réponse va avec la question ?",()=>repond(EX2.reponse,5)],
+  ["读","Lire un texte","Lis, puis réponds à la question.",()=>lireQ(textes(1),10).map(x=>choix({top:`<div class="tx">${x.d.map(s=>ligneZh(s)).join("")}<p>★</p>${ligneZh(x.q)}</div>`,zh:[...x.d,x.q],fr:x.fr,lz:true},x.o[0],x.o))],
+  ["对","Vrai ou faux","La phrase marquée ★ dit-elle la même chose que le texte ?",()=>mix(EX2.vrai).slice(0,5).map(x=>({top:`<div class="tx">${ligneZh(x[0])}<p>★</p>${ligneZh(x[1])}</div>`,op:["Vrai","Faux"],r:x[2]==="1"?0:1,g:2,zh:[x[0],x[1]],fr:x[3]}))],
+  ["写","Les mots en ordre","Touche les mots dans l’ordre pour faire la phrase.",()=>ordonne(EX2.ordre,5)],
+  ["字","Le bon caractère","Choisis le caractère qui complète le mot.",()=>lettreA(2,5)]];
+/* un examen par niveau : ses parties, combien par section, puis chaque section (nom, questions, minutes) */
+const EXAMENS={1:{p:PARTIES1,c:[4,4],s:[["Écoute",20,12],["Lecture",20,20]],ok:120},2:{p:PARTIES2,c:[3,4,2],s:[["Écoute",25,20],["Lecture",25,25],["Écriture",10,10]],ok:180}};
+let exLv=1;const exam=()=>EXAMENS[exLv],PARTIES=()=>exam().p,nbQ=e=>e.s.reduce((n,x)=>n+x[1],0),debut=i=>exam().s.slice(0,i).reduce((n,x)=>n+x[1],0),
+  sectionDe=i=>{let n=0;return exam().c.findIndex(c=>i<(n+=c))};
+const juste=q=>q.ordre?!!q.a&&q.a.length===q.op.length&&q.ordre.includes(q.a.map(i=>q.op[i]).join("")+q.fin):q.a===q.r,sansRep=q=>q.ordre?!q.a||q.a.length<q.op.length:q.a===undefined;
 const accentMot=z=>{const s=sylls(BY[z]).join("");return new RegExp(s,"i")};
-const MINE=[12,20],partie=i=>PARTIES[i][3]().map(q=>({...q,p:i}));
+const partie=i=>PARTIES()[i][3]().map(q=>({...q,p:i}));
 const jouer=async(it,me)=>{ // les phrases, l'une après l'autre ; faux si le son n'a pas pu se lancer
   for(let i=0;i<it.son.length;i++){if(i)await new Promise(r=>setTimeout(r,600));if(S!==me||me.it!==it)return true;if(await direTout(phx(it.son[i]))<0)return false}return true};
 function arret(){ // la question posée par « Arrêter »
   const ex=S&&S.mode==="examen";document.getElementById("dqt").textContent=ex?"Arrêter l’examen ?":"Arrêter la série ?";
   dq.querySelector("p").textContent=ex?"Il ne sera pas noté.":"Tes réponses sont déjà gardées.";dq.showModal()}
 function examPage(){
-  hub("Examen blanc",`Comme le vrai HSK 1 : 20 questions d’écoute, puis 20 de lecture. Il faut 120 points sur 200. Les questions changent à chaque fois.</p>${st.ex.length?`<p><b>Meilleur score : ${Math.max(...st.ex.map(x=>x[1]+x[2]))} sur 200.</b> Le dernier : ${st.ex[st.ex.length-1][1]+st.ex[st.ex.length-1][2]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>40 questions · 32 minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
-  PARTIES.map(([k,n,d],i)=>[k,n,`${i<4?"Écoute":"Lecture"} · ${d}`,()=>entrainer(i)]),
+  const E=exam(),n=nbQ(E),pts=exLv===1?st.ex.map(x=>x[1]+x[2]):st.xn.filter(x=>x[1]===exLv).map(x=>x[2]),mins=E.s.reduce((t,x)=>t+x[2],0);
+  hub("Examen blanc",`Le format du nouveau HSK ${exLv} : ${E.s.map(x=>`${x[1]} questions ${x[0]==="Écoute"?"d’écoute":x[0]==="Lecture"?"de lecture":"d’écriture"}`).join(", ").replace(/, ([^,]*)$/," et $1")}. Il faut ${E.ok} points sur ${n*5}. Les questions changent à chaque fois.</p>${Object.keys(EXAMENS).filter(l=>+l<=st.nv).length>1?`<div class="seg d">${Object.keys(EXAMENS).filter(l=>+l<=st.nv).map(l=>`<button type="button" data-x="${l}" aria-pressed="${+l===exLv}">HSK ${l}</button>`).join("")}</div>`:""}${pts.length?`<p><b>Meilleur score : ${Math.max(...pts)} sur ${n*5}.</b> Le dernier : ${pts[pts.length-1]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>${n} questions · ${mins} minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
+  E.p.map(([k,n,d],i)=>[k,n,`${E.s[sectionDe(i)][0]} · ${d}`,()=>entrainer(i)]),
   `<h3>Le pinyin sous les caractères</h3><div class="seg d">${[[true,"Avec"],[false,"Sans"]].map(([v,t])=>`<button type="button" data-y="${v}" aria-pressed="${v===st.epy}">${t}</button>`).join("")}</div><p class="mute">Sans le pinyin, c’est plus difficile.</p>`);
-  on("#xg",examIntro);on("[data-y]",e=>{st.epy=e.dataset.y==="true";save();app.querySelectorAll("[data-y]").forEach(x=>x.setAttribute("aria-pressed",x===e))});
+  on("#xg",examIntro);on("[data-x]",e=>{exLv=+e.dataset.x;examPage()});on("[data-y]",e=>{st.epy=e.dataset.y==="true";save();app.querySelectorAll("[data-y]").forEach(x=>x.setAttribute("aria-pressed",x===e))});
 }
+const ouvrirExamen=()=>{exLv=Math.max(...Object.keys(EXAMENS).map(Number).filter(l=>l<=st.nv));examPage()};
 function examIntro(){
-  S=null;turn++;player.pause();head(true);backTo(examPage);
-  show(`<h2>Avant de commencer</h2><div class="rg"><p><b>1. L’écoute, 12 minutes.</b> Chaque enregistrement passe deux fois. On ne peut pas revenir en arrière.</p><p><b>2. La lecture, 20 minutes.</b> Tu peux revenir sur tes réponses.</p><p>La correction arrive à la fin. Si tu ne sais pas, tente ta chance : une erreur n’enlève pas de point.</p></div><p>Mets le son, et trouve un endroit calme.</p><div class="foot"><button id="nx" type="button">Commencer l’écoute</button></div>`,true);
-  on("#nx",()=>{S={mode:"examen",q:[],Q:[0,1,2,3,4,5,6,7].flatMap(partie),i:0,s:0,fin:Date.now()+MINE[0]*6e4,back:examPage};tic(S);question()});
+  S=null;turn++;player.pause();head(true);backTo(examPage);const E=exam(),aide=["Chaque enregistrement passe deux fois. On ne peut pas revenir en arrière.","Tu peux revenir sur tes réponses.","Des phrases à remettre en ordre et des caractères à reconnaître. Le jour de l’examen, il faudra les écrire : entraîne-toi aussi sur papier."];
+  show(`<h2>Avant de commencer</h2><div class="rg">${E.s.map((x,i)=>`<p><b>${i+1}. ${x[0]==="Lecture"?"La":"L’"}${x[0]==="Lecture"?" lecture":x[0].toLowerCase()}, ${x[2]} minutes.</b> ${aide[i]}</p>`).join("")}<p>La correction arrive à la fin. Si tu ne sais pas, tente ta chance : une erreur n’enlève pas de point.</p></div><p>Mets le son, et trouve un endroit calme.</p><div class="foot"><button id="nx" type="button">Commencer l’écoute</button></div>`,true);
+  on("#nx",()=>{S={mode:"examen",q:[],Q:E.p.flatMap((_,i)=>partie(i)),i:0,s:0,fin:Date.now()+E.s[0][2]*6e4,back:examPage};tic(S);question()});
 }
-function entrainer(i){S={mode:"partie",q:[],Q:partie(i),i:0,s:i<4?0:1,n:i,back:examPage};question()}
+function entrainer(i){S={mode:"partie",q:[],Q:mix(partie(i)).slice(0,5),i:0,s:sectionDe(i),n:i,back:examPage};question()}
 function tic(me){const f=()=>{if(S!==me)return;const r=me.fin-Date.now(),t=document.getElementById("tp");
   if(me.pause)return setTimeout(f,500);
-  if(r<=0){if(me.s)return bilan();me.i=20;entreDeux();return setTimeout(f,500)}
+  if(r<=0){if(me.s===exam().s.length-1)return bilan();me.i=debut(me.s+1);entreDeux();return setTimeout(f,500)}
   if(t){const s=Math.ceil(r/1000);t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}setTimeout(f,500)};f()}
 function barreEx(){
   accueil=false;const n=S.Q.length;
   if(!document.getElementById("pb")){topEl.innerHTML=`<div class="bar" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div><span id="tp"></span><button class="alt" id="qt" type="button">Arrêter</button>`;document.getElementById("qt").onclick=()=>S&&S.mode==="examen"?arret():quitter()}
   const p=Math.round(S.i/n*100);document.getElementById("pb").style.width=p+"%";topEl.querySelector(".bar").setAttribute("aria-valuenow",p)}
-const opHTML=(it,t)=>it.im?img(t):it.lz?ligneZh(t,"oz"):t;
+const opHTML=(it,t)=>it.im?img(t):it.lz?ligneZh(t,"oz"):it.car?`<span class="oz" lang="zh-CN" style="font-size:34px">${t}</span>`:t;
 function question(){
-  const me=S,it=me.Q[me.i],ex=me.mode==="examen",P=PARTIES[it.p];me.it=it;turn++;player.pause();barreEx();
-  show(`<p class="mute c">${ex?`Question ${me.i+1} sur 40`:`Question ${me.i+1} sur 5`}</p><p class="ask">${P[2]}</p><div class="xq">${it.son?`<button class="hp" type="button" aria-label="Écouter" ${ex?"disabled":""}>${HP}</button><p class="mute c" id="ec"></p>`:""}${it.top}</div>
-  <div class="opts ${it.g?"g"+it.g:""} ${it.im?"ims":""}">${it.op.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${it.a===i}">${opHTML(it,t)}</button>`).join("")}</div>
-  ${ex?`<div class="foot"><div class="two">${me.s&&me.i>20?'<button class="alt" id="pq" type="button">Précédente</button>':"<span></span>"}<button id="nq" type="button">${it.a===undefined?"Passer":me.i===39?"Terminer":"Suivante"}</button></div></div>`:""}`,true);
-  const suite=()=>{me.i++;if(me.i===20&&ex)return entreDeux();if(me.i>=me.Q.length)return ex?verifFin():bilan();question()};
-  if(ex){on(".opts button",e=>{it.a=+e.dataset.i;app.querySelectorAll(".opts button").forEach(b=>b.setAttribute("aria-pressed",b===e));$("#nq").textContent=me.i===39?"Terminer":"Suivante"});
+  const me=S,it=me.Q[me.i],ex=me.mode==="examen",P=PARTIES()[it.p],D=debut(me.s),F=ex?D+exam().s[me.s][1]:me.Q.length,der=me.i===me.Q.length-1;me.it=it;turn++;player.pause();barreEx();
+  show(`<p class="mute c">Question ${me.i+1} sur ${me.Q.length}</p><p class="ask">${P[2]}</p><div class="xq">${it.son?`<button class="hp" type="button" aria-label="Écouter" ${ex?"disabled":""}>${HP}</button><p class="mute c" id="ec"></p>`:""}${it.top}</div>
+  ${it.ordre?`<div class="ord" aria-live="polite" lang="zh-CN"></div>`:""}<div class="${it.ordre?"trc":"opts"} ${it.g?"g"+it.g:""} ${it.im?"ims":""}">${it.op.map((t,i)=>`<button type="button" data-i="${i}" ${it.ordre?`class="alt mo"`:`aria-pressed="${it.a===i}"`}>${it.ordre?ligneZh(t,"oz"):opHTML(it,t)}</button>`).join("")}</div>
+  ${ex?`<div class="foot"><div class="two">${me.s&&me.i>D?'<button class="alt" id="pq" type="button">Précédente</button>':"<span></span>"}<button id="nq" type="button">${sansRep(it)?"Passer":der?"Terminer":"Suivante"}</button></div></div>`:it.ordre?`<div class="foot"><button id="vo" type="button" disabled>Vérifier</button></div>`:""}`,true);
+  const suite=()=>{me.i++;if(ex&&me.i===F)return verifFin();if(me.i>=me.Q.length)return bilan();question()};
+  if(it.ordre)armeOrdre(it,()=>{const b=$("#nq"),v=$("#vo");if(b)b.textContent=sansRep(it)?"Passer":der?"Terminer":"Suivante";if(v)v.disabled=sansRep(it)}),on("#vo",()=>corrige(it,suite));
+
+  if(ex){on(".opts button",e=>{it.a=+e.dataset.i;app.querySelectorAll(".opts button").forEach(b=>b.setAttribute("aria-pressed",b===e));$("#nq").textContent=der?"Terminer":"Suivante"});
     on("#nq",suite);on("#pq",()=>{me.i--;question()})}
   else on(".opts button",e=>{if(it.a!==undefined)return;it.a=+e.dataset.i;corrige(it,suite)});
   keys=e=>{const n=+e.key,b=app.querySelectorAll(".opts button")[n-1];if(b)b.click();else if(ex&&e.key==="ArrowRight")$("#nq").click()};
@@ -3951,37 +4111,43 @@ function question(){
     on(".hp",lance);setTimeout(()=>{if(S===me&&me.it===it)lance()},500);
   }
 }
-const solution=it=>`<div class="sheet">${it.im?img(it.op[it.r]):""}${it.zh.map(s=>`<p class="ph" lang="zh-CN">${zhx(s)}</p>${phPy(phx(s))}`).join("")}<p class="fr" style="font-size:20px">${it.fr}</p>${it.lz||!it.im?`<p>Réponse : <b>${it.lz?`<span lang="zh-CN">${zhx(it.op[it.r])}</span>`:it.op[it.r]}</b></p>`:""}</div>`;
+/* les mots touchés montent dans la phrase ; un mot touché dans la phrase redescend */
+function armeOrdre(it,maj){
+  it.a=it.a||[];const z=$(".ord"),bs=[...app.querySelectorAll(".mo")];
+  const d=()=>{z.innerHTML=it.a.map((i,k)=>`<button type="button" class="alt" data-k="${k}" aria-label="Retirer ${it.op[i]}">${ligneZh(it.op[i],"oz")}</button>`).join("")+`<span class="oz">${it.fin}</span>`;bs.forEach((b,i)=>b.disabled=it.a.includes(i));maj();z.querySelectorAll("button").forEach(b=>b.onclick=()=>{it.a.splice(+b.dataset.k,1);d()})};
+  bs.forEach((b,i)=>b.onclick=()=>{if(!it.a.includes(i)){it.a.push(i);d()}});d()}
+const monChoix=it=>it.ordre?`<span lang="zh-CN">${it.a.map(i=>it.op[i]).join("")+it.fin}</span>`:opHTML(it,it.op[it.a]);
+const solution=it=>`<div class="sheet">${it.im?img(it.op[it.r]):""}${it.zh.map(s=>`<p class="ph" lang="zh-CN">${zhx(s)}</p>${phPy(phx(s))}`).join("")}<p class="fr" style="font-size:20px">${it.fr}</p>${it.ordre?"":it.lz||!it.im?`<p>Réponse : <b>${it.lz?`<span lang="zh-CN">${zhx(it.op[it.r])}</span>`:it.op[it.r]}</b></p>`:""}</div>`;
 function corrige(it,suite){
-  const ok=it.a===it.r;me0();show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"À retenir"}</p>${solution(it)}${ok?"":`<p class="c">Ton choix : ${opHTML(it,it.op[it.a])}</p>`}<div class="foot"><button id="nx" type="button">Continuer</button></div>`,true);
+  const ok=juste(it);me0();show(`<p class="res ${ok?"ok":"no"}">${ok?rnd(["Juste !","Bravo !","C’est ça !"]):"À retenir"}</p>${solution(it)}${ok?"":`<p class="c">Ton choix : ${monChoix(it)}</p>`}<div class="foot"><button id="nx" type="button">Continuer</button></div>`,true);
   if(it.e){rat(it.e,ok);save()}live(ok?"Juste":"Faux");on("#nx",suite);$("#nx").focus({preventScroll:true});
 }
 const me0=()=>{turn++;player.pause()};
-function entreDeux(){
-  const me=S;me.pause=true;me.it=null;me0();barreEx();document.getElementById("tp").textContent="";
-  show(`<h2 class="c">L’écoute est finie</h2><p class="c">Souffle un peu : le temps est arrêté.</p><p class="c">Ensuite, 20 questions de lecture en 20 minutes.</p><div class="foot"><button id="nx" type="button">Commencer la lecture</button></div>`,true);
-  on("#nx",()=>{me.s=1;me.i=20;me.fin=Date.now()+MINE[1]*6e4;me.pause=false;question()});
+function entreDeux(){ // me.s : la section qui vient de finir
+  const me=S,[n,q,m]=exam().s[me.s+1],av=exam().s[me.s][0]==="Écoute"?"L’écoute":"La lecture",su=n==="Lecture"?"lecture":"écriture";me.pause=true;me.it=null;me0();barreEx();document.getElementById("tp").textContent="";
+  show(`<h2 class="c">${av} est finie</h2><p class="c">Souffle un peu : le temps est arrêté.</p><p class="c">Ensuite, ${q} questions ${su==="lecture"?"de lecture":"d’écriture"} en ${m} minutes.</p><div class="foot"><button id="nx" type="button">Commencer ${su==="lecture"?"la lecture":"l’écriture"}</button></div>`,true);
+  on("#nx",()=>{me.s++;me.i=debut(me.s);me.fin=Date.now()+m*6e4;me.pause=false;question()});
 }
-function verifFin(){
-  const v=S.Q.map((q,i)=>i>19&&q.a===undefined?i:-1).filter(i=>i>=0),me=S;if(!v.length)return bilan();
+function verifFin(){ // fin de section : on propose de revenir aux questions sans réponse, sauf pour l'écoute
+  const me=S,D=debut(me.s),suite=()=>me.s===exam().s.length-1?bilan():entreDeux(),v=me.s?me.Q.slice(D,D+exam().s[me.s][1]).map((q,i)=>sansRep(q)?D+i:-1).filter(i=>i>=0):[];if(!v.length)return suite();
   me.it=null;barreEx();show(`<h2 class="c">${v.length} question${v.length>1?"s":""} sans réponse</h2><p class="c">Tente ta chance : une erreur n’enlève pas de point.</p><div class="foot"><button class="alt" id="fi" type="button">Terminer quand même</button><button id="nx" type="button">Y revenir</button></div>`,true);
-  on("#fi",bilan);on("#nx",()=>{me.i=v[0];question()});
+  on("#fi",suite);on("#nx",()=>{me.i=v[0];question()});
 }
 function bilan(){
-  const me=S,ex=me.mode==="examen",Q=me.Q,ok=q=>q.a===q.r,n=l=>l.filter(ok).length,rate=Q.filter(q=>!ok(q));me0();S=null;
-  const e=n(Q.slice(0,20))*5,l=n(Q.slice(20))*5,t=e+l;
-  if(ex){Q.forEach(q=>q.e&&rat(q.e,ok(q)));st.ex.push([day(),e,l]);st.ex=st.ex.slice(-20);save()}
-  head();show(`<h2 class="c">${ex?t>=120?"Examen réussi !":"Pas encore, mais tu avances":"Partie terminée !"}</h2>
-  ${ex?`<p class="tot c" style="justify-content:center"><b>${t}</b>sur 200</p><div class="bar lim" style="flex:none"><i style="width:${t/2}%"></i></div><p class="mute c">Il faut 120 points. Le vrai barème peut être un peu différent.</p>
-  <div class="stats" style="grid-template-columns:1fr 1fr"><div><b>${e}</b><span>écoute, sur 100</span></div><div><b>${l}</b><span>lecture, sur 100</span></div></div>
-  <div class="rg">${PARTIES.map((p,i)=>`<p style="display:flex;justify-content:space-between;gap:12px"><span>${p[1]}</span><b>${n(Q.filter(q=>q.p===i))} sur 5</b></p>`).join("")}</div>`
-  :`<p class="tot c" style="justify-content:center"><b>${n(Q)}</b>sur 5</p>`}
+  const me=S,ex=me.mode==="examen",Q=me.Q,ok=juste,n=l=>l.filter(ok).length,E=exam(),max=Q.length*5,rate=Q.filter(q=>!ok(q));me0();S=null;
+  const sec=E.s.map((x,i)=>n(Q.slice(debut(i),debut(i)+x[1]))*5),t=n(Q)*5;
+  if(ex){Q.forEach(q=>q.e&&rat(q.e,ok(q)));if(exLv===1){st.ex.push([day(),...sec]);st.ex=st.ex.slice(-20)}else{st.xn.push([day(),exLv,t]);st.xn=st.xn.slice(-60)}save()}
+  head();show(`<h2 class="c">${ex?t>=E.ok?"Examen réussi !":"Pas encore, mais tu avances":"Partie terminée !"}</h2>
+  ${ex?`<p class="tot c" style="justify-content:center"><b>${t}</b>sur ${max}</p><div class="bar lim" style="flex:none"><i style="width:${t/max*100}%"></i></div><p class="mute c">Il faut ${E.ok} points. Le vrai barème peut être un peu différent.</p>
+  <div class="stats" style="grid-template-columns:repeat(${sec.length},1fr)">${E.s.map((x,i)=>`<div><b>${sec[i]}</b><span>${x[0].toLowerCase()}, sur ${x[1]*5}</span></div>`).join("")}</div>
+  <div class="rg">${E.p.map((p,i)=>`<p style="display:flex;justify-content:space-between;gap:12px"><span>${p[1]}</span><b>${n(Q.filter(q=>q.p===i))} sur ${Q.filter(q=>q.p===i).length}</b></p>`).join("")}</div>`
+  :`<p class="tot c" style="justify-content:center"><b>${n(Q)}</b>sur ${Q.length}</p>`}
   <div class="foot">${ex?rate.length?'<button class="alt" id="er" type="button">Voir mes erreurs</button>':"":'<button class="alt" id="re" type="button">Encore une série</button>'}<button id="hm" type="button">Terminer</button></div>`,true);
   on("#hm",examPage);on("#re",()=>entrainer(me.n));on("#er",()=>erreurs(rate));
 }
 function erreurs(l){
   S=null;me0();head(true);backTo(examPage);
-  show(`<h2>Mes erreurs</h2><p>Les bonnes réponses, dans l’ordre de l’examen.</p>${l.map((it,i)=>`<h3>${PARTIES[it.p][1]}</h3>${solution(it)}<div class="two"><button class="alt" type="button" data-l="${i}">Écouter</button><p class="c mon">${it.a===undefined?"Pas de réponse":`Ton choix : ${opHTML(it,it.op[it.a])}`}</p></div>`).join("")}`,true);
+  show(`<h2>Mes erreurs</h2><p>Les bonnes réponses, dans l’ordre de l’examen.</p>${l.map((it,i)=>`<h3>${PARTIES()[it.p][1]}</h3>${solution(it)}<div class="two"><button class="alt" type="button" data-l="${i}">Écouter</button><p class="c mon">${sansRep(it)?"Pas de réponse":`Ton choix : ${monChoix(it)}`}</p></div>`).join("")}`,true);
   on("[data-l]",e=>{const it=l[e.dataset.l];let k=0;(async()=>{for(const s of it.zh){if(k++)await new Promise(r=>setTimeout(r,500));if(await direTout(phx(s))<0)return}})()});
 }
 
@@ -4268,7 +4434,7 @@ function about(){
   show(`<div class="abt"><h2>À propos</h2>
   <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 et les mots du niveau 2 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin suit ce document. Les traductions et les remarques en français ont été écrites pour cette page. Pour le niveau 2, la liste vient d’une copie du même programme (<a href="https://www.npmjs.com/package/hsk3.1-syllabus" target="_blank" rel="noopener">hsk3.1-syllabus</a>), comparée à deux autres copies. Ses 200 entrées font 198 mots écrits différemment. Les thèmes « En plus du HSK 1 » ne font pas partie du niveau 1.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
-  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
+  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour le HSK 2, ils viennent de <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">sa page officielle</a>. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
   <div><h3>Le sens des traits</h3><p><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a>, par Hanzi Writer, d’après des polices d’Arphic Technology (<a href="traits/ARPHICPL.TXT" target="_blank" rel="noopener">licence publique Arphic</a>).</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>

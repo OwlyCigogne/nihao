@@ -2940,13 +2940,22 @@ er|La langue s’enroule|Un « eu » pendant que la langue se recourbe vers l’
 我们 打车 去 机场 。|Nous allons à l’aéroport en taxi.
 </script>
 <script>
+/* À partir du HSK 3, chaque niveau a son fichier (niveaux/3.js…), chargé seulement quand on l'a ouvert une fois :
+   la page reste légère. FICHIERS : les niveaux prêts et leur version, à changer quand le fichier change. 7 = HSK 7 à 9. */
+const LIVRES={},FICHIERS={3:"1"},VOULUS=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem("mandarin-v1"))}catch(e){}
+  const m=o?Math.max(+o.nx||1,+o.nv||1):1;return Object.keys(FICHIERS).map(Number).filter(n=>n<=m)})();
+VOULUS.forEach(n=>document.write(`<script src="niveaux/${n}.js?v=${FICHIERS[n]}"><\/script>`));
+</script>
+<script>
 "use strict";
 /* Les données : caractères | pinyin officiel | pinyin numéroté | son | sens | remarque.
    Le son vaut « = » (mot enregistré en entier), une suite de morceaux, ou rien. */
 const W=[],THEMES=[];
 /* Un bloc de données par niveau du HSK : data = niveau 1, data2 = niveau 2, puis data3… */
-const NIVEAUX=[1,2,3,4,5,6].filter(n=>document.getElementById("data"+(n>1?n:"")));
-NIVEAUX.forEach(lv=>document.getElementById("data"+(lv>1?lv:"")).textContent.trim().split("\n").forEach(l=>{
+const CHARGES=VOULUS.filter(n=>LIVRES[n]),NIVEAUX=[1,2,...CHARGES];
+/* un niveau commencé ne s'est pas chargé : on n'enregistre rien, sinon ses mots seraient perdus */
+const GELE=CHARGES.length<VOULUS.length;
+NIVEAUX.forEach(lv=>(lv>2?LIVRES[lv].data:document.getElementById("data"+(lv>1?lv:"")).textContent).trim().split("\n").forEach(l=>{
   l=l.trim();if(!l)return;
   if(l[0]==="#"){THEMES.push({n:l.slice(2),w:[],lv});return}
   const [z,py,num,a,fr,note]=l.split("|");
@@ -2956,13 +2965,18 @@ NIVEAUX.forEach(lv=>document.getElementById("data"+(lv>1?lv:"")).textContent.tri
 const BY=Object.fromEntries(W.map(w=>[w.z,w]));
 /* ces mots du HSK 2 sont déjà rangés plus haut, avec le niveau 1 */
 const DEJA={2:"点 后面 咖啡 门 前面 手 姓 走".split(" ")};
+CHARGES.forEach(lv=>{DEJA[lv]=(LIVRES[lv].deja||"").split(" ").filter(Boolean);
+  (LIVRES[lv].notes||"").trim().split("\n").filter(Boolean).forEach(l=>{const [z,t]=l.split("|");BY[z].note+=(BY[z].note?" ":"")+t})}); // un sens de plus pour un mot déjà connu
 const motsDe=lv=>[...THEMES.filter(t=>t.lv===lv&&!/^En plus/.test(t.n)).flatMap(t=>t.w),...(DEJA[lv]||[]).map(z=>BY[z])];
-const lignes=id=>document.getElementById(id).textContent.trim().split("\n").map(l=>l.trim()).filter(Boolean);
+const decoupe=t=>t.trim().split("\n").map(l=>l.trim()).filter(Boolean),lignes=id=>decoupe(document.getElementById(id).textContent);
+/* les lignes de la page, puis celles des niveaux chargés */
+const toutes=id=>[...lignes(id),...CHARGES.flatMap(n=>decoupe(LIVRES[n][id]||""))];
 const AST=Object.fromEntries(lignes("astuces").map(l=>l.split("|")));
 /* Les leçons : # titre|caractère|mots|t (t = texte à lire), > règle, puis phrase|français */
-const CO=[];
-lignes("cours").forEach(l=>{
-  if(l[0]==="#"){const [n,k,m,t,ap,lv]=l.slice(2).split("|");CO.push({n,k,ap,lv:+lv||1,m:m?m.split(" "):[],t:t==="t",e:t==="e",r:[],p:[],q:[],i:CO.length});return}
+/* La progression retient le numéro i : la position dans « cours », ou 1000 × niveau + position à partir du HSK 3. */
+const CO=[],COI={},posNiv={};
+toutes("cours").forEach(l=>{
+  if(l[0]==="#"){const [n,k,m,t,ap,lv]=l.slice(2).split("|");const N=+lv||1;posNiv[N]=(posNiv[N]??-1)+1;CO.push({n,k,ap,lv:N,m:m?m.split(" "):[],t:t==="t",e:t==="e",r:[],p:[],q:[],i:N>2?N*1000+posNiv[N]:CO.length});COI[CO[CO.length-1].i]=CO[CO.length-1];return}
   const c=CO[CO.length-1];if(l[0]===">"){c.r.push(l.slice(2));return}
   if(l[0]==="¿"){const [z,fr,o,x]=l.slice(1).split("|");c.q.push({z:z?z.split(" "):null,fr,o:o.split(";"),x:x.split(" ")});return} // question : la première réponse est la bonne
   const [a,fr]=l.split("|"),i=a.indexOf("~");c.p.push({who:i>0?a.slice(0,i):"",t:a.slice(i+1).split(" "),fr});
@@ -2991,13 +3005,14 @@ function noteOf(w){
 
 const NOMS={"安娜":"an1 na4","王方":"wang2+fang1","王丽":"wang2+li4","马丽":"ma3+li4","大卫":"da4 wei4","李":"li3","李月":"li3+yue4","王":"wang2"};
 const PONC={"，":",","。":".","？":" ?","！":" !","、":",","：":" :"};
-const MESURE=new Set(["个","杯","本","件","口","只","条","位","名","间","次","天","年"]);
+const MESURE=new Set(["个","杯","本","件","口","只","条","位","名","间","次","天","年",...CHARGES.flatMap(n=>(LIVRES[n].mesure||"").split(" ").filter(Boolean))]);
 const NOMBRE=/^[零一二两三四五六七八九十百千万]+$/;
 /* découpe une phrase en mots avec leur pinyin et leurs sons, changements de ton compris */
 function analyse(p){
-  const L=p.t.map(z=>{
+  const L=p.t.map((z,i)=>{
     if(PONC[z])return {z,ponc:PONC[z]};
-    if(z==="过"&&p.t.length>1)return {z,num:["guo5"],a:[],s:["guo"]}; // après un verbe : ton léger
+    if(z===p.t[i-1]&&/^[看尝想试听问说走等玩]$/.test(z))return {z,num:[BY[z].num[0].slice(0,-1)+"5"],a:[],s:[accent(BY[z].num[0].slice(0,-1)+"5")]}; // verbe redoublé : le second est léger
+    if(z==="过"&&i&&!PONC[p.t[i-1]])return {z,num:["guo5"],a:[],s:["guo"]}; // après un verbe : ton léger
     if(BY[z])return {z,num:BY[z].num,a:BY[z].a,s:sylls(BY[z])};
     if(z==="没")return {z,num:["mei2"],a:["mei2"],s:["méi"]};
     if(NOMS[z]){const g=NOMS[z].split("+"),num=NOMS[z].split(/[ +]/);return {z,num,a:num,s:g.flatMap((x,j)=>x.split(" ").map((y,k)=>{const a=accent(y);return k?a:(j?" ":"")+a[0].toUpperCase()+a.slice(1)}))}}
@@ -3043,7 +3058,7 @@ async function ecoute(p){
 
 const KEY="mandarin-v1",GAP=[0,1,3,7,14,30,90];
 const MN=[5,10,15,20,30];
-const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},nv:1,ny:0,mn:10,ex:[],xn:[],lp:{},epy:true,slow:false});
+const blank=()=>({v:1,w:{},days:[],best:0,fl:0,lv:0,pt:0,nd:["",0],quiet:false,seen:false,pool:null,pk:false,nj:5,le:[],hz:{},hd:{},er:{},no:{},nv:1,nx:1,ny:0,mn:10,ex:[],xn:[],lp:{},epy:true,slow:false});
 let canSave=true,st=blank(); // la progression est relue tout en bas, une fois tout défini
 function read(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){canSave=false;return null}}
 function int(x,a,b){x=Math.floor(Number(x));return x>=a?Math.min(x,b):a}
@@ -3056,23 +3071,28 @@ function clean(o){ // ne garde que ce qui a la bonne forme
   if(Array.isArray(o.nd)&&isDay(o.nd[0]))s.nd=[o.nd[0],int(o.nd[1],0,999)];
   s.quiet=!!o.quiet;s.seen=!!o.seen;s.pk=!!o.pk;s.nj=[3,5,10].includes(o.nj)?o.nj:5;
   if(Array.isArray(o.pool)){const p=[...new Set(o.pool)].filter(z=>typeof z==="string"&&BY[z]);if(p.length)s.pool=p}
-  s.nv=NIVEAUX.includes(o.nv)?o.nv:1;
-  s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&CO[i]);
+  s.nv=NIVEAUX.includes(o.nv)?o.nv:1;s.nx=Math.max(int(o.nx,1,7),s.nv);if(s.pool&&o.av)s.pool=[...new Set([...s.pool,...W.filter(w=>w.lv>o.av&&w.lv<=s.nv).map(w=>w.z)])];
+  s.le=[...new Set(Array.isArray(o.le)?o.le:[])].filter(i=>Number.isInteger(i)&&COI[i]);
   for(const z in o.hz||{})if(H[z]||CL.some(c=>c.k+"!"===z)){const n=int(o.hz[z],0,6),d=(o.hd||{})[z];if(isDay(d)){s.hz[z]=Math.max(1,n);s.hd[z]=d}else{s.hz[z]=n>=3?2:1;s.hd[z]=day()}} // sans date : ancienne version, à revoir aujourd’hui
   for(const z in o.no||{})if(H[z]&&typeof o.no[z]==="string"&&o.no[z].trim())s.no[z]=o.no[z].slice(0,300);
-  s.ny=int(o.ny,0,5);s.mn=MN.includes(o.mn)?o.mn:10;s.epy=o.epy!==false;for(const i in o.lp||{})if(CO[i]&&CO[i].pt&&!s.le.includes(+i))s.lp[i]=int(o.lp[i],0,CO[i].pt.length);s.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],0,100),int(x[2],0,100)]).slice(-20);s.xn=(Array.isArray(o.xn)?o.xn:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],2,9),int(x[2],0,500)]).slice(-60);s.slow=!!o.slow;s.fl=retenus(s).size;
+  s.ny=int(o.ny,0,5);s.mn=MN.includes(o.mn)?o.mn:10;s.epy=o.epy!==false;for(const i in o.lp||{})if(COI[i]&&COI[i].pt&&!s.le.includes(+i))s.lp[i]=int(o.lp[i],0,COI[i].pt.length);s.ex=(Array.isArray(o.ex)?o.ex:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],0,100),int(x[2],0,100)]).slice(-20);s.xn=(Array.isArray(o.xn)?o.xn:[]).filter(x=>Array.isArray(x)&&isDay(x[0])).map(x=>[x[0],int(x[1],2,9),int(x[2],0,500)]).slice(-60);s.slow=!!o.slow;s.fl=retenus(s).size;
   if(o.er)for(const k in o.er){if(dif(k))s.er[k]=int(o.er[k],1,4)}
   else for(const z in s.w)if(s.w[z].p===1&&s.w[z].x)s.er["w"+z]=2; // ancienne version : les mots ratés récemment
   return s;
 
 }
-function save(){st.fl=retenus(st).size;try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
+function save(){if(GELE)return;st.fl=retenus(st).size;try{localStorage.setItem(KEY,JSON.stringify(st));canSave=true}catch(e){canSave=false}}
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const day=(n=0,from=new Date())=>iso(new Date(from.getFullYear(),from.getMonth(),from.getDate()+n,12));
 /* le niveau choisi (st.nv) ouvre ses mots et ceux d’avant ; un mot déjà commencé reste toujours à réviser */
 const ouvert=x=>x.lv<=st.nv,tous=()=>W.filter(ouvert);
 const inPool=w=>(ouvert(w)||!!st.w[w.z])&&(!st.pool||st.pool.includes(w.z)),mine=()=>W.filter(inPool);
-function changerNiveau(n){if(n>st.nv&&st.pool)st.pool=[...new Set([...st.pool,...W.filter(w=>w.lv>st.nv&&w.lv<=n).map(w=>w.z)])];st.nv=n;save()}
+/* écrit une progression telle quelle, puis recharge la page avec les fichiers qu'il lui faut */
+const recharge=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){canSave=false;return}location.reload()};
+function changerNiveau(n){
+  if(!NIVEAUX.includes(n))return recharge({...st,nv:n,nx:Math.max(n,st.nx),av:st.nv});
+  st.nx=Math.max(n,st.nx);
+  if(n>st.nv&&st.pool)st.pool=[...new Set([...st.pool,...W.filter(w=>w.lv>st.nv&&w.lv<=n).map(w=>w.z)])];st.nv=n;save()}
 const due=()=>mine().filter(w=>st.w[w.z]&&st.w[w.z].d<=day()).sort((a,b)=>st.w[a.z].d<st.w[b.z].d?-1:st.w[a.z].d>st.w[b.z].d?1:st.w[a.z].p-st.w[b.z].p);
 const known=()=>mine().filter(w=>st.w[w.z]).length;
 const newLeft=()=>Math.max(0,st.nj-(st.nd[0]===day()?st.nd[1]:0));
@@ -3283,7 +3303,7 @@ function head(back){
   :`<h1>${LOGO}</h1><a class="cg" href="https://owlycigogne.github.io/" aria-label="Mes autres applications"><img src="cigogne.svg" alt="" width="44" height="44"></a><button class="alt ic" id="sn" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg></button>`;
   if(back)backTo(dou);else document.getElementById("sn").onclick=reglages;
 }
-const saveWarn=()=>canSave?"":`<p class="warn">Ce navigateur refuse de garder ta progression. Elle sera perdue en fermant la page (souvent à cause de la navigation privée).</p>`;
+const saveWarn=()=>GELE?`<p class="warn">Un de tes niveaux ne s’est pas chargé. Vérifie ta connexion, puis recharge la page. En attendant, rien n’est enregistré, et ta progression reste intacte.</p>`:canSave?"":`<p class="warn">Ce navigateur refuse de garder ta progression. Elle sera perdue en fermant la page (souvent à cause de la navigation privée).</p>`;
 
 /* où en est la tour : une barre jusqu'au prochain monument */
 function jalon(){
@@ -3297,7 +3317,7 @@ function home(){
   const av=Math.min(due().length,12)+Math.min(aRevoir().length,8),tot=mine().length,nw=Math.min(nouveaux(),tot-known()),done=st.days.includes(day()),ch=chantier(),nd=mesDif().length,pl=prochaine();
   show(`${saveWarn()}
   ${st.fl||ch?`<p class="tot"><b>${st.fl}</b>étage${st.fl>1?"s":""}${ch?`<span>+ ${ch} en chantier</span>`:""}</p>${jalon()}`:'<p class="c">Chaque mot que tu retiens ajoute un étage à ta pagode.</p>'}
-  ${pl?`<button class="big" id="ap" type="button">Apprendre<small>${st.lp[pl.i]?"Continuer":(pl.lv>1?`HSK ${pl.lv}, leçon `:"Leçon ")+numero(pl)} · ${pl.n}</small></button>`:'<p class="warn c">'+(NIVEAUX.includes(st.nv+1)?`Tu as fait toutes les leçons du HSK ${st.nv}, bravo ! La suite t’attend dans « Tout le reste », « Les niveaux du HSK ».`:"Tu as fait toutes les leçons, bravo ! Garde-les en tête avec les révisions.")+"</p>"}
+  ${pl?`<button class="big" id="ap" type="button">Apprendre<small>${st.lp[pl.i]?"Continuer":(pl.lv>1?`HSK ${pl.lv}, leçon `:"Leçon ")+numero(pl)} · ${pl.n}</small></button>`:'<p class="warn c">'+(PRETS.includes(st.nv+1)?`Tu as fait toutes les leçons du HSK ${st.nv}, bravo ! La suite t’attend dans « Tout le reste », « Les niveaux du HSK ».`:"Tu as fait toutes les leçons, bravo ! Garde-les en tête avec les révisions.")+"</p>"}
   <button class="big ${pl?"alt":""}" id="go" type="button">${done?"Réviser encore":"Réviser"}<small>${done&&!av&&!nw?`${st.mn} min · tout est à jour ✓`:[`${st.mn} min`,av?`${av} à revoir`:"",nw?`${nw} nouveau${nw>1?"x":""}`:""].filter(Boolean).join(" · ")}</small></button>
   ${known()&&known()===tot&&st.pool?'<p class="warn c">Tu as vu tous les mots de ta liste. Ajoute des thèmes : « Tout le reste », « Les mots », puis « Choisir mes mots ».</p>':""}
   <div class="deux"><button class="alt" type="button" id="jo">Jouer</button><button class="alt" type="button" id="re">Tout le reste${nd?`<span class="nb" aria-label="${nd} difficulté${nd>1?"s":""}">${nd}</span>`:""}</button></div>`);
@@ -3316,17 +3336,18 @@ function toutReste(){
   show(`<h2>Tout le reste</h2>${RESTE.map(([g,l],i)=>`<div class="grp"><h3>${g}</h3><div class="hub">${l.map(([k,t],j)=>`<button class="alt" type="button" data-h="${i}${j}"><span class="kz" lang="zh-CN" aria-hidden="true">${k}</span><b>${t}</b>${k==="难"&&nd?`<span class="nb">${nd}</span>`:""}</button>`).join("")}</div></div>`).join("")}`,true);
   on("[data-h]",e=>RESTE[e.dataset.h[0]][1][e.dataset.h[1]][2]());
 }
-/* les niveaux du programme 2025 : [niveau, mots nouveaux]. Pour en ouvrir un, il suffit d’ajouter son bloc de données. */
-const HSK=[[1,300],[2,200],[3,500],[4,1000],[5,1600],[6,1800]];
+/* les niveaux du programme 2025 : [niveau, mots nouveaux]. Pour en ouvrir un : son fichier dans niveaux/, et sa ligne dans FICHIERS. */
+const HSK=[[1,300],[2,200],[3,500],[4,1000],[5,1600],[6,1800],[7,5600]],nomNiv=n=>n===7?"7 à 9":n,PRETS=[1,2,...Object.keys(FICHIERS).map(Number)];
 function niveaux(){
   dou=toutReste;S=null;turn++;player.pause();head(true);backTo(toutReste);
   show(`<h2>Les niveaux du HSK</h2><p>Le niveau choisi décide des mots nouveaux qu’on te propose. Ceux que tu as commencés restent dans tes révisions, et tu peux revenir en arrière quand tu veux.</p>
-  ${HSK.map(([n,k])=>{if(!NIVEAUX.includes(n))return `<div class="rg" style="opacity:.7"><p><b>HSK ${n}</b> · ${k} mots nouveaux · pas encore dans l’appli</p></div>`;
+  ${HSK.map(([n,k])=>{if(!PRETS.includes(n))return `<div class="rg" style="opacity:.7"><p><b>HSK ${nomNiv(n)}</b> · ${k} mots nouveaux · pas encore dans l’appli</p></div>`;
+    if(!NIVEAUX.includes(n))return `<div class="rg"><p><b>HSK ${nomNiv(n)}</b> · ${k} mots nouveaux</p><button class="alt" type="button" data-n="${n}">Passer au HSK ${nomNiv(n)}</button></div>`;
     const m=motsDe(n),v=m.filter(w=>st.w[w.z]).length,l=parcDe(n),f=l.filter(c=>st.le.includes(c.i)).length;
-    return `<div class="rg"><p><b>HSK ${n}</b>${st.nv===n?" · ton niveau actuel":""}</p><div class="bar" style="flex:none"><i style="width:${Math.round(v/m.length*100)}%"></i></div><p>${v} mot${v>1?"s":""} commencé${v>1?"s":""} sur ${m.length} · ${f} leçon${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</p>${st.nv===n?"":`<button class="alt" type="button" data-n="${n}">${n>st.nv?"Passer au":"Revenir au"} HSK ${n}</button>`}</div>`}).join("")}`,true);
+    return `<div class="rg"><p><b>HSK ${nomNiv(n)}</b>${st.nv===n?" · ton niveau actuel":""}</p><div class="bar" style="flex:none"><i style="width:${Math.round(v/m.length*100)}%"></i></div><p>${v} mot${v>1?"s":""} commencé${v>1?"s":""} sur ${m.length} · ${f} leçon${f>1?"s":""} faite${f>1?"s":""} sur ${l.length}</p>${st.nv===n?"":`<button class="alt" type="button" data-n="${n}">${n>st.nv?"Passer au":"Revenir au"} HSK ${nomNiv(n)}</button>`}</div>`}).join("")}`,true);
   on("[data-n]",e=>{changerNiveau(+e.dataset.n);niveaux()});
 }
-const RESTE=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["级","Les niveaux du HSK",()=>niveaux()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc du HSK 1",()=>ouvrirExamen()]]]];
+const RESTE=[["Les sons",[["声","Le pinyin",()=>sonsHub()],["听","Écouter et répéter",()=>echoHub()]]],["Les caractères",[["字","Cahier de hanzi",()=>cars()],["拆","Déchiffrer les caractères",()=>dechHub()]]],["Les phrases",[["句","Toutes les leçons",()=>lessons()],["读","Textes à lire",()=>textesHub()]]],["Le vocabulaire et les révisions",[["词","Les mots",()=>motsHub()],["级","Les niveaux du HSK",()=>niveaux()],["难","Mes difficultés",()=>difPage()]]],["L’examen",[["考","Examen blanc",()=>ouvrirExamen()]]]];
 function reglages(){
   const seg=(id,l,v,c="")=>`<div class="seg ${c}">${l.map(([x,t])=>`<button type="button" data-r="${id}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
   hub("Réglages","",[["存","Sauvegarder ma progression","Pour la garder ou changer d’appareil",backup],["问","À propos","D’où viennent les mots et les sons",about]],
@@ -3408,7 +3429,7 @@ function horloge(){ // une question compte pour une minute au plus : poser le t�
 }
 function next(){
   if(S.duree)horloge();
-  if(S.q.length&&S.q[0].k==="etape"){const e=S.q.shift(),c=CO[e.i];st.lp[e.i]=e.n;save();if(e.n<c.pt.length)return askEtape(c,e.n)}
+  if(S.q.length&&S.q[0].k==="etape"){const e=S.q.shift(),c=COI[e.i];st.lp[e.i]=e.n;save();if(e.n<c.pt.length)return askEtape(c,e.n)}
   bar();
   if(!S.q.length)return finish();
   const it=S.q.shift();S.done++;
@@ -3506,7 +3527,7 @@ function newWord
   on("#kn",()=>{S.q.forEach(q=>{if(q.w===w&&q.first)q.sure=true});next()});armNext();
 }
 /* mots trop proches pour être proposés ensemble */
-const NEAR=["外面 出去","里面 里","上面 上","下面 下","进来 进去 进","出来 出去 出 出门","上来 上去","下来 下去","回来 回去 回","过来 过去","机票 票 门票","路 路上","班 教室","错 不错","这么 这样","那么 那样","帮 帮忙","爷爷 奶奶","孩子 小孩儿","画 花","网上 上网","事情 事","姓名 名字 名","饭馆 饭店","但 但是","还是 还","不好意思 对不起","有时 经常","药 药店","包 书包","有意思 没意思 意思","会 能 可以","要 想","元 块","日 号 天","二 两","看 见","说 叫","也 还 再 都","多少 几","一些 些 有些 有的 一点儿","商店 店 超市 书店","房间 家","没关系 不客气 没事","喜欢 爱","小时 点 分 分钟 时间 时候","学习 读书 上学","睡 休息 睡觉","工作 上班","漂亮 好看","很 非常 真 太","哪儿 哪里","这儿 这里 这边","那儿 那里 那边","这 这个","那 那个","哪 哪个 哪些","他 她 它 他们 她们 它们","汉语 中文 汉字 字","女 女士","男 先生","知道 认识 会","饭 米饭","边 外 外边","上 下 上面 下面","进 进来 进去 来 去 回来 回去 过来 过去","从 离 往","经常 有时 已经","快 快要","饭馆 饭店 酒店","商场 商店 超市","周 星期","名 个 位","时 时候","但 但是 虽然","因为 所以","跟 和 一起","丈夫 先生","词 字","坏 错","让 要","正 正在 着","个 本 件 只 口","你 您","不 没有 没事","这 那 这个 那个","去 来 到 回"].map(s=>s.split(" "));
+const NEAR=[...CHARGES.flatMap(n=>decoupe(LIVRES[n].near||"")),"外面 出去","里面 里","上面 上","下面 下","进来 进去 进","出来 出去 出 出门","上来 上去","下来 下去","回来 回去 回","过来 过去","机票 票 门票","路 路上","班 教室","错 不错","这么 这样","那么 那样","帮 帮忙","爷爷 奶奶","孩子 小孩儿","画 花","网上 上网","事情 事","姓名 名字 名","饭馆 饭店","但 但是","还是 还","不好意思 对不起","有时 经常","药 药店","包 书包","有意思 没意思 意思","会 能 可以","要 想","元 块","日 号 天","二 两","看 见","说 叫","也 还 再 都","多少 几","一些 些 有些 有的 一点儿","商店 店 超市 书店","房间 家","没关系 不客气 没事","喜欢 爱","小时 点 分 分钟 时间 时候","学习 读书 上学","睡 休息 睡觉","工作 上班","漂亮 好看","很 非常 真 太","哪儿 哪里","这儿 这里 这边","那儿 那里 那边","这 这个","那 那个","哪 哪个 哪些","他 她 它 他们 她们 它们","汉语 中文 汉字 字","女 女士","男 先生","知道 认识 会","饭 米饭","边 外 外边","上 下 上面 下面","进 进来 进去 来 去 回来 回去 过来 过去","从 离 往","经常 有时 已经","快 快要","饭馆 饭店 酒店","商场 商店 超市","周 星期","名 个 位","时 时候","但 但是 虽然","因为 所以","跟 和 一起","丈夫 先生","词 字","坏 错","让 要","正 正在 着","个 本 件 只 口","你 您","不 没有 没事","这 那 这个 那个","去 来 到 回"].map(s=>s.split(" "));
 const clash=(a,b)=>a.fr===b.fr||[...a.z].some(c=>b.z.includes(c))||NEAR.some(g=>g.includes(a.z)&&g.includes(b.z));
 function wrongs(w,rev){
   const ok=W.filter(x=>x!==w&&(ouvert(x)||x.lv<=w.lv)&&x.py!==w.py&&!clash(w,x)&&!x.fr.startsWith("(")),out=[];
@@ -3663,9 +3684,9 @@ function choose(then){
 function lessons(){
   S=null;turn++;player.pause();head(true);
   const li=c=>`<button class="cours ${st.le.includes(c.i)?"ok":""}" type="button" data-i="${c.i}"><span class="kz" lang="zh-CN">${c.k}</span><span><b>${c.n}</b><small>${c.t?`${c.p.length} phrases à lire et écouter`:c.p.length?`${c.m.length} mots, ${c.p.length} phrases`:`${c.m.length} mots à écouter`}${st.le.includes(c.i)?", faite ✓":""}</small></span></button>`;
-  show(`<h2>Toutes les leçons</h2><p>Chaque leçon explique quelques règles, pas à pas, avec des exemples et les erreurs à éviter. À suivre dans l’ordre ou à piocher.</p>${NIVEAUX.map(n=>`<h3>HSK ${n}</h3><a class="btn" href="fiches/nihao-${n>1?`hsk${n}-`:""}cahier-complet.pdf" download>Télécharger les leçons et exercices du HSK ${n} (PDF)</a><button class="alt pn" type="button" data-n="${n}">Télécharger le cahier d’écriture du HSK ${n} (PDF)</button><div>${parcDe(n).map(li).join("")}</div>`).join("")}`,true);
+  show(`<h2>Toutes les leçons</h2><p>Chaque leçon explique quelques règles, pas à pas, avec des exemples et les erreurs à éviter. À suivre dans l’ordre ou à piocher.</p>${NIVEAUX.map(n=>`<h3>HSK ${nomNiv(n)}</h3>${n>2?"":`<a class="btn" href="fiches/nihao-${n>1?`hsk${n}-`:""}cahier-complet.pdf" download>Télécharger les leçons et exercices du HSK ${n} (PDF)</a>`}<button class="alt pn" type="button" data-n="${n}">Télécharger le cahier d’écriture du HSK ${nomNiv(n)} (PDF)</button><div>${parcDe(n).map(li).join("")}</div>`).join("")}`,true);
   on(".pn",e=>{const n=+e.dataset.n;telecharge(e,`nihao-hsk${n}-cahier-ecriture.pdf`,{titre:`Cahier d’écriture · HSK ${n}`,sous:"Tous les caractères du niveau",car:carDe(motsDe(n).map(w=>w.z)).filter(z=>!W.some(w=>w.lv<n&&w.z.includes(z)))})});
-  on(".cours",e=>{const c=CO[e.dataset.i];c.t?readText(c):lessonPage(c)});
+  on(".cours",e=>{const c=COI[e.dataset.i];c.t?readText(c):lessonPage(c)});
 }
 function backTo(fn){document.getElementById("bk").onclick=()=>{revient=true;fn()}}
 const CH10="零一二三四五六七八九";
@@ -3700,7 +3721,8 @@ const CHIFFRE={};for(const v in MARK)[...MARK[v]].forEach((c,i)=>CHIFFRE[c]=[v==
 const toNum=p=>{let t=5,o="";for(const c of p.toLowerCase()){if(CHIFFRE[c]){o+=CHIFFRE[c][0];t=CHIFFRE[c][1]}else o+=c==="ü"?"v":c}return o+t};
 const H={},COMP={"艮":"son gèn","冬":"hiver","田":"champ","糸":"fil","兆":"son zhào","易":"son yì","永":"son yǒng","立":"debout","失":"son shī","至":"arriver","官":"son guān","卩":"sceau","录":"son lù","衤":"vêtement","库":"son kù","化":"son huà","式":"son shì","董":"son dǒng","昔":"son xī","斥":"son chì","音":"son, bruit","台":"son tái","取":"prendre","阿":"son ā","另":"autre","刂":"couteau","夂":"pas","邦":"son bāng","巾":"tissu","曼":"son màn","亻":"personne","宀":"toit","也":"aussi","尔":"« toi » ancien","亡":"disparaître","相":"son xiāng","十":"dix","生":"naître","豕":"cochon","龵":"main","囗":"enceinte","玉":"jade","乞":"son qǐ","曷":"son hé","辶":"chemin","文":"écrit","那":"cela","巴":"son bā","不":"ne… pas","主":"son zhǔ","斤":"hache","扌":"main","戈":"arme","故":"cause","纟":"fil","合":"réunir","矢":"flèche","免":"éviter","其":"son qí","八":"huit, partager","刀":"couteau","土":"terre","几":"son jǐ","钅":"métal","戋":"son jiān","饣":"nourriture","反":"son fǎn","疒":"maladie","丙":"son bǐng","讠":"parole","兑":"échanger","吾":"son wú","舌":"langue","可":"pouvoir","夕":"soir","丁":"son dīng","乍":"son zhà","殳":"arme","井":"puits","云":"nuage","每":"son měi","艹":"herbe","酉":"jarre","约":"son yuē","户":"porte","方":"son fāng","⻊":"pied","各":"chacun","娄":"son lóu","氵":"eau","又":"main","求":"son qiú","忄":"cœur","夬":"son guài","元":"son yuán","丶":"point","灬":"feu","父":"père","且":"son qiě","未":"son wèi","乃":"son nǎi","亥":"son hài","匕":"cuillère","隹":"oiseau","寸":"pouce","身":"corps","青":"son qīng","己":"son jǐ","畏":"son wèi","穴":"trou","牙":"dent","广":"abri","奇":"son qí","礻":"autel","彡":"rayons","景":"paysage","厶":"privé","自":"nez, soi","垂":"qui pend","匚":"boîte","阝":"colline","完":"finir","交":"son jiāo","鸟":"oiseau","疋":"pied","虫":"insecte","平":"son píng","采":"son cǎi","更":"changer","占":"son zhàn","召":"son zhào","丂":"souffle","此":"ceci","令":"son lìng","禾":"céréale","彐":"main","冫":"glace","首":"tête","尼":"son ní","彳":"pas","旦":"aube","票":"son piào","具":"outil","止":"s’arrêter","昌":"son chāng","欠":"bouche ouverte","犭":"animal","苗":"son miáo","句":"son gōu","页":"page, tête"};
 const CAT={};let cat="";
-lignes("hanzi").forEach(l=>{if(l[0]==="#"){CAT[cat=l.slice(2)]=[];return}const [z,py,fr,pa,hi,m]=l.split("|");H[z]={z,py,fr,pa:[...(pa||"")],hi:hi||AST[z]||"",m:m&&BY[m]?BY[m]:null};if(cat)CAT[cat].push(H[z])});
+CHARGES.forEach(n=>Object.assign(COMP,Object.fromEntries((LIVRES[n].comp||"").split("|").filter(Boolean).map(x=>[...x.split(" ").slice(0,1),x.slice(x.indexOf(" ")+1)]))));
+toutes("hanzi").forEach(l=>{if(l[0]==="#"){CAT[cat=l.slice(2)]=[];return}const [z,py,fr,pa,hi,m]=l.split("|");H[z]={z,py,fr,pa:[...(pa||"")],hi:hi||AST[z]||"",m:m&&BY[m]?BY[m]:null};if(cat)CAT[cat].push(H[z])});
 const HL=Object.values(H),BR=HL.filter(h=>!h.pa.length&&!Object.values(CAT).some(l=>l.includes(h))),AS=HL.filter(h=>h.pa.length);
 const exs=s=>s.split(";").map(x=>{const [z,py,...f]=x.split(" ");return {z,py,fr:f.join(" ")}});
 const CL=lignes("cles").map(l=>{const [k,py,fr,pos,g,d,e]=l.split("|");return {k,py,fr,pos,g:+g,d,e:exs(e)}});
@@ -4006,8 +4028,8 @@ function difPage(){
    Structure officielle (chinesetest.cn/HSK/1) : 20 questions d'écoute (12 min) et 20 de lecture (20 min), en parties de 5 ;
    200 points, admis à 120. HSK 2 (chinesetest.cn/HSK/2) : écoute 5+10+10, lecture 5+5+10+5, écriture 5+5 ; 300 points, admis à 180.
    Les types de questions imitent l'examen ; les questions sont écrites pour cette page. */
-const banque=id=>{const o={};let k;lignes(id).forEach(l=>{if(l[0]==="@"){o[k=l.slice(1)]=[];return}o[k].push(l.split("|"))});return o};
-const EX=banque("exam"),EX2=banque("exam2");
+const banque=l=>{const o={};let k;l.forEach(l=>{if(l[0]==="@"){o[k=l.slice(1)]=[];return}o[k].push(l.split("|"))});return o};
+const EX=banque(lignes("exam")),EX2=banque(lignes("exam2"));
 const phx=s=>({t:s.split(" ")}),zhx=s=>phZ(phx(s)),img=e=>`<span class="im">${e}</span>`;
 const ligneZh=(s,c="ph")=>`<span class="lz ${/[。？！]/.test(s)?"":"mi"}"><span class="${c}" lang="zh-CN">${zhx(s)}</span>${st.epy?phPy(phx(s)):""}</span>`;
 function tirer(l,n,c,pris=[]){ // n lignes au hasard sans deux réponses qui pourraient se confondre ; c(x) : sa classe et son image
@@ -4026,7 +4048,7 @@ const troue=(l,n)=>{const m=x=>x[0].match(/\[(.+)\]/)[1],t=tirer(l,n+1,x=>[x[1]]
 const ordonne=(l,n)=>mix(l).slice(0,n).map(x=>{const t=x[0].split(" "),fin=t.pop();let op=mix(t);if(op.join()===t.join())op=[...op.slice(1),op[0]];
   return {ordre:[x[0],...x.slice(2)].filter(Boolean).map(s=>zhx(s)),fin,op,top:`<p class="fr" style="font-size:22px">${x[1]}</p>`,zh:[x[0]],fr:x[1]}});
 /* écriture : le bon caractère parmi ceux qui lui ressemblent */
-const ressemble=h=>{const a=HL.filter(x=>x!==h&&[...x.z].every(z=>!BY[z]||ouvert(BY[z])||BY[z].lv<=2)&&x.py!==h.py),s=x=>x.pa.filter(p=>h.pa.includes(p)).length*3+(x.pa.includes(h.z)||h.pa.includes(x.z)?3:0)+(sansTon(x.py)===sansTon(h.py)?2:0);return mix(a).sort((x,y)=>s(y)-s(x)).slice(0,3)};
+const ressemble=h=>{const a=HL.filter(x=>x!==h&&[...x.z].every(z=>!BY[z]||ouvert(BY[z])||BY[z].lv<=exLv)&&x.py!==h.py),s=x=>x.pa.filter(p=>h.pa.includes(p)).length*3+(x.pa.includes(h.z)||h.pa.includes(x.z)?3:0)+(sansTon(x.py)===sansTon(h.py)?2:0);return mix(a).sort((x,y)=>s(y)-s(x)).slice(0,3)};
 const sansTon=s=>s.normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g,"");
 const lettreA=(lv,n)=>{const l=mix(motsDe(lv).filter(w=>w.z.length===2&&!w.z.endsWith("儿")&&!w.py.includes("’")&&[...w.z].every(z=>H[z]))),vu=new Set(),o=[];
   for(const w of l){if(o.length===n)break;const k=w.z[0]===w.z[1]?-1:mix([0,1]).find(i=>!vu.has(w.z[i]));if(k===-1||k===undefined)continue;const z=w.z[k];vu.add(z);
@@ -4054,9 +4076,26 @@ const PARTIES2=[
   ["对","Vrai ou faux","La phrase marquée ★ dit-elle la même chose que le texte ?",()=>mix(EX2.vrai).slice(0,5).map(x=>({top:`<div class="tx">${ligneZh(x[0])}<p>★</p>${ligneZh(x[1])}</div>`,op:["Vrai","Faux"],r:x[2]==="1"?0:1,g:2,zh:[x[0],x[1]],fr:x[3]}))],
   ["写","Les mots en ordre","Touche les mots dans l’ordre pour faire la phrase.",()=>ordonne(EX2.ordre,5)],
   ["字","Le bon caractère","Choisis le caractère qui complète le mot.",()=>lettreA(2,5)]];
+/* à partir du HSK 3 : mêmes types de questions, avec la banque du niveau (bloc exam de niveaux/N.js) */
+const deuxLots=(l,f)=>{const m=mix(l),k=m.length>>1;return [...f(m.slice(0,k),5),...f(m.slice(k),5)]};
+const vraiFaux=(l,n,son)=>mix(l).slice(0,n).map(x=>({...son?{son:[x[0],x[1]],top:`<div class="tx">★ ${ligneZh(x[1])}</div>`}:{top:`<div class="tx">${ligneZh(x[0])}<p>★</p>${ligneZh(x[1])}</div>`},op:["Vrai","Faux"],r:x[2]==="1"?0:1,g:2,zh:[x[0],x[1]],fr:x[3]}));
+const ecouteQ=(l,n)=>lireQ(l,n).map(x=>choix({son:[...x.d,x.q],top:"",zh:[...x.d,x.q],fr:x.fr,lz:true},x.o[0],x.o));
+const litQ=(l,n)=>lireQ(l,n).map(x=>choix({top:`<div class="tx">${x.d.map(s=>ligneZh(s)).join("")}<p>★</p>${ligneZh(x.q)}</div>`,zh:[...x.d,x.q],fr:x.fr,lz:true},x.o[0],x.o));
+const examen3=(B,lv)=>{let l=null;const t=i=>{if(!l||!l[i]){const m=mix(B.texte);l=[m.slice(0,10),m.slice(10,20)]}const x=l[i];l[i]=null;return x};return [
+  ["话","Le dialogue","Tu entends un dialogue, puis une question.",()=>ecouteQ(B.dialogue,10)],
+  ["对","Vrai ou faux","Tu entends un petit texte, puis la phrase ★. Dit-elle la même chose ?",()=>vraiFaux(B.vrai,10,true)],
+  ["听","Le petit texte","Tu entends un petit texte, puis une question.",()=>ecouteQ(t(0),10)],
+  ["答","La bonne réponse","Quelle réponse va avec la question ?",()=>deuxLots(B.reponse,repond)],
+  ["空","Le mot qui manque","Choisis le mot qui complète la phrase.",()=>deuxLots(B.trou,troue)],
+  ["读","Lire un texte","Lis, puis réponds à la question.",()=>litQ(t(1),10)],
+  ["写","Les mots en ordre","Touche les mots dans l’ordre pour faire la phrase.",()=>ordonne(B.ordre,5)],
+  ["字","Le bon caractère","Choisis le caractère qui complète le mot.",()=>lettreA(lv,5)]]};
 /* un examen par niveau : ses parties, combien par section, puis chaque section (nom, questions, minutes) */
 const EXAMENS={1:{p:PARTIES1,c:[4,4],s:[["Écoute",20,12],["Lecture",20,20]],ok:120},2:{p:PARTIES2,c:[3,4,2],s:[["Écoute",25,20],["Lecture",25,25],["Écriture",10,10]],ok:180}};
+if(LIVRES[3])EXAMENS[3]={p:examen3(banque(decoupe(LIVRES[3].exam)),3),c:[3,3,2],s:[["Écoute",30,28],["Lecture",30,30],["Écriture",10,20]],ok:180,cent:true};
 let exLv=1;const exam=()=>EXAMENS[exLv],PARTIES=()=>exam().p,nbQ=e=>e.s.reduce((n,x)=>n+x[1],0),debut=i=>exam().s.slice(0,i).reduce((n,x)=>n+x[1],0),
+  /* cent : chaque section compte pour 100, sinon 5 points par question */
+  total=E=>E.cent?E.s.length*100:nbQ(E)*5,ptsDe=(E,i,n)=>E.cent?Math.round(n/E.s[i][1]*100):n*5,
   sectionDe=i=>{let n=0;return exam().c.findIndex(c=>i<(n+=c))};
 const juste=q=>q.ordre?!!q.a&&q.a.length===q.op.length&&q.ordre.includes(q.a.map(i=>q.op[i]).join("")+q.fin):q.a===q.r,sansRep=q=>q.ordre?!q.a||q.a.length<q.op.length:q.a===undefined;
 const accentMot=z=>{const s=sylls(BY[z]).join("");return new RegExp(s,"i")};
@@ -4068,7 +4107,7 @@ function arret(){ // la question posée par « Arrêter »
   dq.querySelector("p").textContent=ex?"Il ne sera pas noté.":"Tes réponses sont déjà gardées.";dq.showModal()}
 function examPage(){
   const E=exam(),n=nbQ(E),pts=exLv===1?st.ex.map(x=>x[1]+x[2]):st.xn.filter(x=>x[1]===exLv).map(x=>x[2]),mins=E.s.reduce((t,x)=>t+x[2],0);
-  hub("Examen blanc",`Le format du nouveau HSK ${exLv} : ${E.s.map(x=>`${x[1]} questions ${x[0]==="Écoute"?"d’écoute":x[0]==="Lecture"?"de lecture":"d’écriture"}`).join(", ").replace(/, ([^,]*)$/," et $1")}. Il faut ${E.ok} points sur ${n*5}. Les questions changent à chaque fois.</p>${Object.keys(EXAMENS).filter(l=>+l<=st.nv).length>1?`<div class="seg d">${Object.keys(EXAMENS).filter(l=>+l<=st.nv).map(l=>`<button type="button" data-x="${l}" aria-pressed="${+l===exLv}">HSK ${l}</button>`).join("")}</div>`:""}${pts.length?`<p><b>Meilleur score : ${Math.max(...pts)} sur ${n*5}.</b> Le dernier : ${pts[pts.length-1]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>${n} questions · ${mins} minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
+  hub("Examen blanc",`Le format du nouveau HSK ${exLv} : ${E.s.map(x=>`${x[1]} questions ${x[0]==="Écoute"?"d’écoute":x[0]==="Lecture"?"de lecture":"d’écriture"}`).join(", ").replace(/, ([^,]*)$/," et $1")}. Il faut ${E.ok} points sur ${total(E)}. Les questions changent à chaque fois.</p>${Object.keys(EXAMENS).filter(l=>+l<=st.nv).length>1?`<div class="seg d">${Object.keys(EXAMENS).filter(l=>+l<=st.nv).map(l=>`<button type="button" data-x="${l}" aria-pressed="${+l===exLv}">HSK ${l}</button>`).join("")}</div>`:""}${pts.length?`<p><b>Meilleur score : ${Math.max(...pts)} sur ${total(E)}.</b> Le dernier : ${pts[pts.length-1]}.</p>`:""}<button class="big" id="xg" type="button">Passer l’examen<small>${n} questions · ${mins} minutes</small></button><p class="mute">Ou entraîne-toi sur une partie, avec la correction tout de suite :`,
   E.p.map(([k,n,d],i)=>[k,n,`${E.s[sectionDe(i)][0]} · ${d}`,()=>entrainer(i)]),
   `<h3>Le pinyin sous les caractères</h3><div class="seg d">${[[true,"Avec"],[false,"Sans"]].map(([v,t])=>`<button type="button" data-y="${v}" aria-pressed="${v===st.epy}">${t}</button>`).join("")}</div><p class="mute">Sans le pinyin, c’est plus difficile.</p>`);
   on("#xg",examIntro);on("[data-x]",e=>{exLv=+e.dataset.x;examPage()});on("[data-y]",e=>{st.epy=e.dataset.y==="true";save();app.querySelectorAll("[data-y]").forEach(x=>x.setAttribute("aria-pressed",x===e))});
@@ -4134,12 +4173,12 @@ function verifFin(){ // fin de section : on propose de revenir aux questions san
   on("#fi",suite);on("#nx",()=>{me.i=v[0];question()});
 }
 function bilan(){
-  const me=S,ex=me.mode==="examen",Q=me.Q,ok=juste,n=l=>l.filter(ok).length,E=exam(),max=Q.length*5,rate=Q.filter(q=>!ok(q));me0();S=null;
-  const sec=E.s.map((x,i)=>n(Q.slice(debut(i),debut(i)+x[1]))*5),t=n(Q)*5;
+  const me=S,ex=me.mode==="examen",Q=me.Q,ok=juste,n=l=>l.filter(ok).length,E=exam(),max=total(E),rate=Q.filter(q=>!ok(q));me0();S=null;
+  const sec=E.s.map((x,i)=>ptsDe(E,i,n(Q.slice(debut(i),debut(i)+x[1])))),t=sec.reduce((a,b)=>a+b,0);
   if(ex){Q.forEach(q=>q.e&&rat(q.e,ok(q)));if(exLv===1){st.ex.push([day(),...sec]);st.ex=st.ex.slice(-20)}else{st.xn.push([day(),exLv,t]);st.xn=st.xn.slice(-60)}save()}
   head();show(`<h2 class="c">${ex?t>=E.ok?"Examen réussi !":"Pas encore, mais tu avances":"Partie terminée !"}</h2>
   ${ex?`<p class="tot c" style="justify-content:center"><b>${t}</b>sur ${max}</p><div class="bar lim" style="flex:none"><i style="width:${t/max*100}%"></i></div><p class="mute c">Il faut ${E.ok} points. Le vrai barème peut être un peu différent.</p>
-  <div class="stats" style="grid-template-columns:repeat(${sec.length},1fr)">${E.s.map((x,i)=>`<div><b>${sec[i]}</b><span>${x[0].toLowerCase()}, sur ${x[1]*5}</span></div>`).join("")}</div>
+  <div class="stats" style="grid-template-columns:repeat(${sec.length},1fr)">${E.s.map((x,i)=>`<div><b>${sec[i]}</b><span>${x[0].toLowerCase()}, sur ${E.cent?100:x[1]*5}</span></div>`).join("")}</div>
   <div class="rg">${E.p.map((p,i)=>`<p style="display:flex;justify-content:space-between;gap:12px"><span>${p[1]}</span><b>${n(Q.filter(q=>q.p===i))} sur ${Q.filter(q=>q.p===i).length}</b></p>`).join("")}</div>`
   :`<p class="tot c" style="justify-content:center"><b>${n(Q)}</b>sur ${Q.length}</p>`}
   <div class="foot">${ex?rate.length?'<button class="alt" id="er" type="button">Voir mes erreurs</button>':"":'<button class="alt" id="re" type="button">Encore une série</button>'}<button id="hm" type="button">Terminer</button></div>`,true);
@@ -4155,7 +4194,7 @@ function erreurs(l){
    Chaque leçon est découpée en parties : = titre, > idée, + formule, * phrase découpée, ? pourquoi,
    x faux|juste|raison|français, q question|réponses|raison, ! à toi */
 {let c,p;const ph=(z,fr)=>({t:z.split(" "),fr,pt:p});
-lignes("points").forEach(l=>{
+toutes("points").forEach(l=>{
   const s=l.slice(2),a=s.split("|");
   if(l[0]==="@"){c=CO.find(x=>x.n===s&&!x.t&&!x.e);c.pt=[];return}
   if(l[0]==="="){p={n:s,id:"",f:"",ex:[],pq:[],er:[],q:[],toi:[]};c.pt.push(p);return}
@@ -4166,7 +4205,7 @@ const PARC=CO.filter(c=>c.pt&&!c.ap);CO.filter(c=>c.ap).forEach(c=>PARC.splice(P
 const parcDe=lv=>PARC.filter(c=>c.lv===lv),numero=c=>parcDe(c.lv).indexOf(c)+1;
 const prochaine=()=>PARC.find(c=>ouvert(c)&&!st.le.includes(c.i));
 /* le sens d'un mot en un ou deux mots, pour le mot à mot */
-const GL=Object.fromEntries(`着 (état)|地 (manière)|还是 ou bien|位 (mesure)|名 (mesure)|间 (mesure)|时 quand|正 justement|就 aussitôt|让 faire, laisser|别 ne… pas|这么 si|那么 si|啊 ah|我 je|你 tu|他 il|她 elle|您 vous|我们 nous|是 être|不 ne pas|没 ne pas|吗 ?|呢 et… ?|的 de|很 très|了 (fait)|在 être à|也 aussi|都 tous|个 (mesure)|口 (bouche)|件 (mesure)|本 (mesure)|只 (mesure)|杯 tasse|有 avoir|没有 ne pas avoir|叫 s’appeler|什么 quoi|谁 qui|哪 quel|哪里 où|几 combien|多少 combien|岁 an|号 jour|点 heure|星期 semaine|时候 moment|这 ceci|那 cela|这个 celui-ci|那个 celui-là|这些 ces|块 yuan|去 aller|来 venir|回 rentrer|坐 s’asseoir|想 avoir envie|要 vouloir|会 savoir|能 pouvoir|可以 pouvoir|给 à|太 trop|怎么 comment|怎么样 comment ?|请 je t’en prie|贵姓 votre nom|喂 allô|人 personne|国 pays|好 bien|你好 bonjour|上 dessus|下 dessous|里 dedans|和 et|喜欢 aimer|爱 aimer|说 parler|看 regarder|做 faire|写 écrire|学习 étudier|工作 travailler|住 habiter|吃 manger|喝 boire|饭 repas|菜 plat|难 difficile|小 petit|大 grand|冷 froid|热 chaud|贵 cher|高兴 content|漂亮 joli|字 caractère|打电话 téléphoner|下雨 pleuvoir|现在 maintenant|先生 monsieur|天气 temps|两 deux|买 acheter|正在 en train de|女 femme|学生 étudiant|学 apprendre|新 nouveau|过 (déjà fait)|得 (comment)|离 distant de|从 depuis|往 vers|比 comparé à|最 le plus|天 jour|年 année|分 minute|一下 un peu|些 quelques|大家 tout le monde|再 encore|还 encore|觉得 trouver que|不要 ne fais pas|到 arriver|一起 ensemble|跟 avec|次 fois|条 (mesure)|打 jouer à|对 exact|第 (rang)|早 tôt|快要 bientôt|它 il, elle`.split("|").map(x=>[x.slice(0,x.indexOf(" ")),x.slice(x.indexOf(" ")+1)]));
+const GL=Object.fromEntries(`着 (état)|地 (manière)|还是 ou bien|位 (mesure)|名 (mesure)|间 (mesure)|时 quand|正 justement|就 aussitôt|让 faire, laisser|别 ne… pas|这么 si|那么 si|啊 ah|我 je|你 tu|他 il|她 elle|您 vous|我们 nous|是 être|不 ne pas|没 ne pas|吗 ?|呢 et… ?|的 de|很 très|了 (fait)|在 être à|也 aussi|都 tous|个 (mesure)|口 (bouche)|件 (mesure)|本 (mesure)|只 (mesure)|杯 tasse|有 avoir|没有 ne pas avoir|叫 s’appeler|什么 quoi|谁 qui|哪 quel|哪里 où|几 combien|多少 combien|岁 an|号 jour|点 heure|星期 semaine|时候 moment|这 ceci|那 cela|这个 celui-ci|那个 celui-là|这些 ces|块 yuan|去 aller|来 venir|回 rentrer|坐 s’asseoir|想 avoir envie|要 vouloir|会 savoir|能 pouvoir|可以 pouvoir|给 à|太 trop|怎么 comment|怎么样 comment ?|请 je t’en prie|贵姓 votre nom|喂 allô|人 personne|国 pays|好 bien|你好 bonjour|上 dessus|下 dessous|里 dedans|和 et|喜欢 aimer|爱 aimer|说 parler|看 regarder|做 faire|写 écrire|学习 étudier|工作 travailler|住 habiter|吃 manger|喝 boire|饭 repas|菜 plat|难 difficile|小 petit|大 grand|冷 froid|热 chaud|贵 cher|高兴 content|漂亮 joli|字 caractère|打电话 téléphoner|下雨 pleuvoir|现在 maintenant|先生 monsieur|天气 temps|两 deux|买 acheter|正在 en train de|女 femme|学生 étudiant|学 apprendre|新 nouveau|过 (déjà fait)|得 (comment)|离 distant de|从 depuis|往 vers|比 comparé à|最 le plus|天 jour|年 année|分 minute|一下 un peu|些 quelques|大家 tout le monde|再 encore|还 encore|觉得 trouver que|不要 ne fais pas|到 arriver|一起 ensemble|跟 avec|次 fois|条 (mesure)|打 jouer à|对 exact|第 (rang)|早 tôt|快要 bientôt|它 il, elle${CHARGES.map(n=>"|"+LIVRES[n].gl).join("")}`.split("|").map(x=>[x.slice(0,x.indexOf(" ")),x.slice(x.indexOf(" ")+1)]));
 const glose=(z,p,i)=>z==="在"&&/^(做|看|睡觉|吃|喝|说|写)$/.test(p.t[i+1]||"")?"en train de":GL[z]||(NOMS[z]?"(nom)":BY[z]?BY[z].fr.replace(/\(.*?\)/g,"").split(/[,;]/)[0].trim():String(valeur(z)));
 /* la phrase découpée, comme sur les fiches : caractère, pinyin, mot à mot */
 const deco=p=>`<div class="dec">${analyse(p).map((m,i)=>m.ponc?"":`<button type="button" data-w="${m.z}"><b lang="zh-CN">${m.z}</b><em lang="zh-Latn-pinyin">${m.s.join("")}</em><small>${glose(m.z,p,i)}</small></button>`).join("")}</div>`;
@@ -4176,7 +4215,7 @@ const formule=f=>`<div class="fo">${f.split("   ").map(x=>`<p>${zi(x)}</p>`).joi
 const hpPh=p=>phSound(p)?`<button class="hp sm" type="button" aria-label="Écouter">${HP}</button>`:"";
 /* les caractères de la leçon qui ont un modèle de tracé */
 /* les fiches PDF sont fabriquées par outils/fiches.sh */
-const pdfDe=c=>`<a class="btn" href="fiches/nihao-${c.lv>1?`hsk${c.lv}-`:""}lecon-${String(numero(c)).padStart(2,"0")}.pdf" download>Télécharger la leçon et ses exercices (PDF)</a>`;
+const pdfDe=c=>c.lv>2?"":`<a class="btn" href="fiches/nihao-${c.lv>1?`hsk${c.lv}-`:""}lecon-${String(numero(c)).padStart(2,"0")}.pdf" download>Télécharger la leçon et ses exercices (PDF)</a>`;
 const aTracer=c=>{const l=[...new Set(c.m.join(""))].filter(z=>HL.some(h=>h.z===z));return l.length?`<h3>À tracer</h3><div class="trc">${l.map(z=>`<button class="alt" type="button" data-t="${z}" lang="zh-CN" aria-label="Tracer ${z}">${z}</button>`).join("")}</div>`:""};
 const ligneMot=z=>{const w=BY[z];return `<button class="w" type="button" data-z="${z}"><span class="z" lang="zh-CN">${z}</span><span><span class="p">${w.py}</span><span class="f">${w.fr}</span></span><span aria-hidden="true" style="width:26px">${HP}</span></button>`};
 /* --- les écrans de la leçon --- */
@@ -4362,7 +4401,7 @@ function echoHub(){
   hub("Écouter et répéter","La phrase est lue, puis la page te laisse le temps de la redire. Imite la mélodie, pas seulement les mots.",
   l.map(c=>[c.k,c.n,`${c.p.length} phrases`,()=>repeter(c,echoHub)]),
   `<h3>Les dialogues</h3>${b("r",CO.filter(c=>c.t).map(c=>[c.n,c.i]))}<h3>Les phrases des leçons</h3>${b("r",CO.filter(c=>ouvert(c)&&!c.t&&!c.e&&c.p.length).map(c=>[c.n,c.i]))}<h3>Les mots, par thème</h3>${b("m",THEMES.map((t,i)=>[t.n.replace(/^En plus du HSK 1 : /,""),i]).filter(([,i])=>ouvert(THEMES[i])))}`);
-  on("[data-r]",e=>repeter(CO[e.dataset.r],echoHub));on("[data-m]",e=>{const t=THEMES[e.dataset.m];repeter({n:t.n,p:t.w.map(w=>({t:[w.z],fr:w.fr}))},echoHub)})}
+  on("[data-r]",e=>repeter(COI[e.dataset.r],echoHub));on("[data-m]",e=>{const t=THEMES[e.dataset.m];repeter({n:t.n,p:t.w.map(w=>({t:[w.z],fr:w.fr}))},echoHub)})}
 const attendre=(ms,me)=>new Promise(r=>setTimeout(()=>r(me===turn),ms));
 /* dit la phrase et ne rend la main qu'une fois finie */
 async function direTout(p){
@@ -4427,14 +4466,14 @@ function backup(){
   on("#rs",e=>{let o;try{o=JSON.parse(decodeURIComponent(escape(atob($("#pt").value.trim()))))}catch(x){}
     if(!o||o.v!==1){$("#ms").textContent="Ce code n’est pas complet. Recopie-le en entier.";return}
     if(!sure){sure=true;e.textContent="Oui, remplacer";$("#ms").textContent=`Mots dans ce code : ${Object.keys(o.w||{}).length}. Ta progression actuelle (mots : ${Object.keys(st.w).length}) sera effacée.`;return}
-    st=clean(o);save();home()});
+    if(Object.keys(FICHIERS).some(n=>n<=Math.max(+o.nx||1,+o.nv||1)&&!LIVRES[n]))return recharge(o);st=clean(o);save();home()});
 }
 function about(){
   head(true);backTo(reglages);
   show(`<div class="abt"><h2>À propos</h2>
-  <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 et les mots du niveau 2 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin suit ce document. Les traductions et les remarques en français ont été écrites pour cette page. Pour le niveau 2, la liste vient d’une copie du même programme (<a href="https://www.npmjs.com/package/hsk3.1-syllabus" target="_blank" rel="noopener">hsk3.1-syllabus</a>), comparée à deux autres copies. Ses 200 entrées font 198 mots écrits différemment. Les thèmes « En plus du HSK 1 » ne font pas partie du niveau 1.</p></div>
+  <div><h3>Les mots</h3><p>Les 300 mots du niveau 1 et les mots du niveau 2 du programme officiel du nouveau HSK (« HSK 3.0 »), publié par le Center for Language Education and Cooperation : <a href="https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf" target="_blank" rel="noopener">le document, en chinois</a>, pages 77 à 84. Le pinyin suit ce document. Les traductions et les remarques en français ont été écrites pour cette page. À partir du niveau 2, la liste vient d’une copie du même programme (<a href="https://www.npmjs.com/package/hsk3.1-syllabus" target="_blank" rel="noopener">hsk3.1-syllabus</a>), comparée à deux autres copies. Ses 200 entrées font 198 mots écrits différemment. Les thèmes « En plus du HSK 1 » ne font pas partie du niveau 1.</p></div>
   <div><h3>Les leçons et les astuces</h3><p>Écrites pour apprendre. Les astuces sur les caractères sont des images pour retenir, pas toujours leur véritable histoire.</p></div>
-  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour le HSK 2, ils viennent de <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">sa page officielle</a>. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
+  <div><h3>L’examen blanc</h3><p>Le nombre de questions, les durées et les points viennent du <a href="https://www.chinesetest.cn/HSK/1" target="_blank" rel="noopener">site officiel</a>. Pour les autres niveaux, ils viennent des pages officielles du <a href="https://www.chinesetest.cn/HSK/2" target="_blank" rel="noopener">HSK 2</a> et du <a href="https://www.chinesetest.cn/HSK/3" target="_blank" rel="noopener">HSK 3</a>. Les questions ont été écrites pour cette page : ce ne sont pas de vrais sujets.</p></div>
   <div><h3>Les sons</h3><p><a href="https://github.com/hugolpz/audio-cmn/" target="_blank" rel="noopener">Audio-CMN</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Quelques mots absents sont assemblés à partir de plusieurs enregistrements.</p></div>
   <div><h3>Le sens des traits</h3><p><a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noopener">Make Me a Hanzi</a>, par Hanzi Writer, d’après des polices d’Arphic Technology (<a href="traits/ARPHICPL.TXT" target="_blank" rel="noopener">licence publique Arphic</a>).</p></div>
   <div><h3>Le rythme des révisions</h3><p>Un mot ou un caractère réussi revient après 1 jour, puis 3, 7, 14, 30 et 90 jours. S’il est raté, il revient pendant la séance, puis le lendemain.</p></div>

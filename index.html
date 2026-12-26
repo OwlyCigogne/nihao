@@ -3629,8 +3629,13 @@ function wordResult(it,z){
    Toucher une tuile la pose ou la retire (chaque exercice s'en charge). Ici : la faire glisser pour changer sa place,
    ou la sortir du cadre pour la retirer. À la souris, on peut aussi la prendre dans la réserve ; au clavier, flèches gauche et droite.
    l : les numéros posés, dans l'ordre ; dessine() refait le cadre d'après l. */
-const AIDE_TUILES='<p class="mute c at">Fais glisser un mot pour le déplacer, touche-le pour le retirer.</p>';
-function glisse(z,reserve,num,l,dessine){
+const AIDE_TXT="Fais glisser un mot pour le déplacer, touche-le pour le retirer.",AIDE_TUILES=`<p class="mute c at">${AIDE_TXT}</p>`;
+/* le son d'une tuile, quand on la pose, la déplace ou la retire ; rien pendant l'examen minuté, comme le vrai jour */
+const ditTuile=async s=>{
+  if(!S||S.noAudio||S.mode==="examen")return;
+  const a=$(".at"),r=await sayPh(phx(s));if(!a||!a.isConnected)return;
+  a.textContent=r==="ko"?`Pas de son pour ${zhx(s)} sur cet appareil.`:AIDE_TXT};
+function glisse(z,reserve,num,l,dessine,dit){
   const tuiles=()=>[...z.querySelectorAll("button")];
   const prend=(e,de)=>{
     if(e.button||!e.isPrimary)return;
@@ -3650,14 +3655,14 @@ function glisse(z,reserve,num,l,dessine){
     const lache=m=>{
       if(m.pointerId!==e.pointerId)return;fin();if(k===undefined||!z.isConnected)return;
       const r=z.getBoundingClientRect(),[i]=l.splice(tuiles().indexOf(b),1);
-      if(m.clientY>r.top-30&&m.clientY<r.bottom+30)l.splice(k,0,i);setTimeout(()=>z.isConnected&&dessine())}; // après la fin du geste
+      if(m.clientY>r.top-30&&m.clientY<r.bottom+30)l.splice(k,0,i);dit(i);setTimeout(()=>z.isConnected&&dessine())}; // après la fin du geste
     const annule=m=>{if(m.pointerId!==e.pointerId)return;fin();if(k!==undefined&&z.isConnected)dessine()};
     addEventListener("pointermove",bouge);addEventListener("pointerup",lache);addEventListener("pointercancel",annule)};
   z.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(b)prend(e,b)});
   /* au doigt, la réserve sert aussi à faire défiler la page : on y touche les mots */
   reserve.forEach(b=>b.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&!b.disabled)prend(e,b)}));
   z.addEventListener("keydown",e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key],k=tuiles().indexOf(e.target);if(!s||k<0)return;e.preventDefault();e.stopPropagation();
-    if(k+s<0||k+s>=l.length)return;const [i]=l.splice(k,1);l.splice(k+s,0,i);dessine();tuiles()[k+s].focus()});
+    if(k+s<0||k+s>=l.length)return;const [i]=l.splice(k,1);l.splice(k+s,0,i);dessine();dit(i);tuiles()[k+s].focus()});
 }
 function askPh(it){
   const p=it.p,T=p.t.filter(z=>!PONC[z]);let o=mix(T.map((_,i)=>i));
@@ -3669,9 +3674,9 @@ function askPh(it){
   
   const draw=()=>{$("#sl").innerHTML=pick.map((i,k)=>`<button type="button" data-k="${k}" aria-label="Enlever ${T[i]}">${T[i]}</button>`).join("");
     app.querySelectorAll(".tiles button").forEach(b=>b.disabled=pick.includes(+b.dataset.i));$("#nx").disabled=pick.length<T.length;
-    on(".slot button",b=>{pick.splice(+b.dataset.k,1);draw()})};
-  glisse($("#sl"),[...app.querySelectorAll(".tiles button")],b=>+b.dataset.i,pick,draw);
-  on(".tiles button",b=>{const z=T[+b.dataset.i];pick.push(+b.dataset.i);draw();if(!S.noAudio&&BY[z]&&BY[z].a.length)say(BY[z].a,z)});
+    on(".slot button",b=>{const [i]=pick.splice(+b.dataset.k,1);draw();ditTuile(T[i])})};
+  glisse($("#sl"),[...app.querySelectorAll(".tiles button")],b=>+b.dataset.i,pick,draw,i=>ditTuile(T[i]));
+  on(".tiles button",b=>{pick.push(+b.dataset.i);draw();ditTuile(T[+b.dataset.i])});
   /* le moment peut se dire juste avant ou juste après la personne */
   const nrm=l=>(TEMPS.has(l[1])&&!TEMPS.has(l[0])?[l[1],l[0],...l.slice(2)]:l).join(" ");
   on("#nx",()=>phResult(it,nrm(pick.map(i=>T[i]))===nrm(T),
@@ -4272,8 +4277,8 @@ function question(){
 /* les mots touchés montent dans la phrase ; un mot touché dans la phrase redescend */
 function armeOrdre(it,maj){
   it.a=it.a||[];const z=$(".ord"),bs=[...app.querySelectorAll(".mo")];
-  const d=()=>{z.innerHTML=it.a.map((i,k)=>`<button type="button" class="alt" data-k="${k}" aria-label="Retirer ${it.op[i]}">${ligneZh(it.op[i],"oz")}</button>`).join("")+`<span class="oz">${it.fin}</span>`;bs.forEach((b,i)=>b.disabled=it.a.includes(i));maj();z.querySelectorAll("button").forEach(b=>b.onclick=()=>{it.a.splice(+b.dataset.k,1);d()})};
-  bs.forEach((b,i)=>b.onclick=()=>{if(!it.a.includes(i)){it.a.push(i);d()}});glisse(z,bs,b=>bs.indexOf(b),it.a,d);d()}
+  const d=()=>{z.innerHTML=it.a.map((i,k)=>`<button type="button" class="alt" data-k="${k}" aria-label="Retirer ${it.op[i]}">${ligneZh(it.op[i],"oz")}</button>`).join("")+`<span class="oz">${it.fin}</span>`;bs.forEach((b,i)=>b.disabled=it.a.includes(i));maj();z.querySelectorAll("button").forEach(b=>b.onclick=()=>{const [i]=it.a.splice(+b.dataset.k,1);d();ditTuile(it.op[i])})};
+  bs.forEach((b,i)=>b.onclick=()=>{if(!it.a.includes(i)){it.a.push(i);d();ditTuile(it.op[i])}});glisse(z,bs,b=>bs.indexOf(b),it.a,d,i=>ditTuile(it.op[i]));d()}
 const monChoix=it=>it.ordre?`<span lang="zh-CN">${it.a.map(i=>it.op[i]).join("")+it.fin}</span>`:opHTML(it,it.op[it.a]);
 const solution=it=>`<div class="sheet">${it.im?img(it.op[it.r]):""}${it.zh.map(s=>`<p class="ph" lang="zh-CN">${zhx(s)}</p>${phPy(phx(s))}`).join("")}<p class="fr" style="font-size:20px">${it.fr}</p>${it.ordre?"":it.lz||!it.im?`<p>Réponse : <b>${it.lz?`<span lang="zh-CN">${zhx(it.op[it.r])}</span>`:it.op[it.r]}</b></p>`:""}</div>`;
 function corrige(it,suite){

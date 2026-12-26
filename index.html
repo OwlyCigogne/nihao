@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Noto+Sans:wght@500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--acc:#ffc53d;--sur:#20303a;--foc:#fff;--piste:#1f5767;--eteint:#a9c6ca;--tete:#0f3a4a;--line:#082028;--sky1:#0f3a4a;--sky2:#d9705a;--hill:#0c2c37;--card:#1b5060;--deep:#123c4a;--soft:#2a6374;--trait:rgba(255,255,255,.1);--ink:#fff6e4;--mute:#c5dcdc;--paper:#fff3d9;--pink:#20303a;--go:#ffc53d;--go2:#d8941a;--ok:#8ce99a;--no:#ffb09c;
+:root{color-scheme:light;--acc:#a8371f;--sur:#2b2a26;--foc:#2b2a26;--piste:#e6d8bc;--eteint:#7a6f5e;--tete:#f1e4ca;--line:#082028;--sky1:#0f3a4a;--sky2:#d9705a;--hill:#0c2c37;--card:#f8efdd;--deep:#f0e3ca;--soft:#ecdec3;--trait:rgba(70,50,20,.16);--ink:#2b2a26;--mute:#675d4e;--paper:#fffdf8;--pink:#2b2a26;--go:#ffc53d;--go2:#d8941a;--ok:#1a7038;--no:#b0301c;
 --t1:#b92c1b;--t2:#1a7038;--t3:#1c57b0;--t4:#7434a8;--t5:#645c68;--fun:"Lilita One",Rubik,"Noto Sans",system-ui,sans-serif;--zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--sky1)}
@@ -112,7 +112,7 @@ h2{font-size:26px;line-height:1.15;text-wrap:balance}
 .w{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--trait);cursor:pointer;min-height:56px}
 .w:focus-visible{outline:4px solid var(--foc)}
 .w .z{font-size:26px;line-height:1.1}.w .p{display:block;font-weight:500;color:var(--acc)}.w .f{display:block;font-size:16px;line-height:1.3}
-.pl{display:flex;gap:2px}.pl i{width:7px;height:18px;border-radius:3px;background:var(--deep);border:1px solid var(--line)}.pl i.on{background:var(--ok)}
+.pl{display:flex;gap:2px}.pl i{width:7px;height:18px;border-radius:3px;background:var(--piste)}.pl i.on{background:var(--ok)}
 .sheet .ast{border-top:2px dashed #d9c08c;padding-top:8px;width:100%;font-size:17px;line-height:1.4}.sheet .ast span{font-size:21px}
 .tiles,.slot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .slot{min-height:78px;padding:9px;border:3px dashed var(--mute);border-radius:18px;align-content:center}
@@ -235,6 +235,10 @@ header #qt{background:none;padding:6px 0 6px 10px;color:var(--mute)}.cg{box-shad
 input,textarea,a.btn{border:0}header .bar{background:var(--piste)}
 a.btn{background:var(--soft);color:var(--ink)}
 button:disabled{background:var(--piste);color:var(--eteint)}.eq>button:disabled,.dec button:disabled{background:#fff;color:var(--pink)}
+.slot button,.ord button{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}.ord span.oz{order:9999}.tenue{position:relative;z-index:3;cursor:grabbing!important;box-shadow:0 6px 16px rgba(60,40,10,.3)}.ord button.tenue{background:var(--paper)}
+/* l'aide n'apparaît que lorsqu'il y a un mot à déplacer */
+button.mo,.ord button{background:var(--paper)}
+.at{visibility:hidden}:is(.slot,.ord):has(button)+.at{visibility:visible}.ord{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -3306,6 +3310,7 @@ const pousse=()=>{try{if(!(history.state&&history.state.n))history.pushState({n:
 function show(html,play){
   const b=document.body.classList,a=$("h2");if(a)pos[a.textContent]=scrollY;
   b.toggle("play",!!play);b.toggle("quiz",/class="(opts|tiles)/.test(html));b.remove("vt");app.innerHTML=html;keys=null;tShow=performance.now();
+  requestAnimationFrame(()=>{document.querySelector("meta[name=theme-color]").content=b.contains("vt")?"#0f3a4a":"#f1e4ca"});
   const t=$("h2");scrollTo(0,revient&&t?pos[t.textContent]||0:0);revient=false;
   if(!accueil)pousse();else try{if(history.state&&history.state.n){saut++;history.back()}}catch(e){}
 }
@@ -3620,17 +3625,52 @@ function wordResult(it,z){
   on(".hp",()=>play(w));if(!S.noAudio&&(it.rev||it.m==="py"||!ok))play(w);armNext();
 }
 /* --- phrases à remettre dans l'ordre --- */
+/* ---------- les tuiles ----------
+   Toucher une tuile la pose ou la retire (chaque exercice s'en charge). Ici : la faire glisser pour changer sa place,
+   ou la sortir du cadre pour la retirer. À la souris, on peut aussi la prendre dans la réserve ; au clavier, flèches gauche et droite.
+   l : les numéros posés, dans l'ordre ; dessine() refait le cadre d'après l. */
+const AIDE_TUILES='<p class="mute c at">Fais glisser un mot pour le déplacer, touche-le pour le retirer.</p>';
+function glisse(z,reserve,num,l,dessine){
+  const tuiles=()=>[...z.querySelectorAll("button")];
+  const prend=(e,de)=>{
+    if(e.button||!e.isPrimary)return;
+    const x0=e.clientX,y0=e.clientY;let b=de,k,dx,dy;
+    const debut=()=>{
+      if(!z.contains(de)){const i=num(de);if(l.includes(i))return false;l.push(i);dessine();b=tuiles().pop();const r=b.getBoundingClientRect();dx=r.width/2;dy=r.height/2}
+      else{const r=b.getBoundingClientRect();dx=x0-r.left;dy=y0-r.top}
+      k=tuiles().indexOf(b);tuiles().forEach((c,i)=>c.style.order=2*i);b.classList.add("tenue");if(e.pointerType==="mouse")z.setPointerCapture(e.pointerId);return true};
+    const bouge=m=>{
+      if(m.pointerId!==e.pointerId)return;
+      if(k===undefined){if(Math.hypot(m.clientX-x0,m.clientY-y0)<8)return;if(!debut())return fin()}
+      const x=m.clientX,y=m.clientY,autres=tuiles().filter(c=>c!==b);
+      k=autres.filter(c=>{const r=c.getBoundingClientRect();return r.bottom<y||r.top<=y&&r.left+r.width/2<x}).length;
+      autres.forEach((c,i)=>c.style.order=2*i);b.style.order=2*k-1;
+      b.style.transform="none";const r=b.getBoundingClientRect();b.style.transform=`translate(${x-dx-r.left}px,${y-dy-r.top}px)`};
+    const fin=()=>{removeEventListener("pointermove",bouge);removeEventListener("pointerup",lache);removeEventListener("pointercancel",annule)};
+    const lache=m=>{
+      if(m.pointerId!==e.pointerId)return;fin();if(k===undefined||!z.isConnected)return;
+      const r=z.getBoundingClientRect(),[i]=l.splice(tuiles().indexOf(b),1);
+      if(m.clientY>r.top-30&&m.clientY<r.bottom+30)l.splice(k,0,i);setTimeout(()=>z.isConnected&&dessine())}; // après la fin du geste
+    const annule=m=>{if(m.pointerId!==e.pointerId)return;fin();if(k!==undefined&&z.isConnected)dessine()};
+    addEventListener("pointermove",bouge);addEventListener("pointerup",lache);addEventListener("pointercancel",annule)};
+  z.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(b)prend(e,b)});
+  /* au doigt, la réserve sert aussi à faire défiler la page : on y touche les mots */
+  reserve.forEach(b=>b.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&!b.disabled)prend(e,b)}));
+  z.addEventListener("keydown",e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key],k=tuiles().indexOf(e.target);if(!s||k<0)return;e.preventDefault();e.stopPropagation();
+    if(k+s<0||k+s>=l.length)return;const [i]=l.splice(k,1);l.splice(k+s,0,i);dessine();tuiles()[k+s].focus()});
+}
 function askPh(it){
   const p=it.p,T=p.t.filter(z=>!PONC[z]);let o=mix(T.map((_,i)=>i));
   for(let g=0;g<9&&o.map(i=>T[i]).join()===T.join();g++)o=mix(o);
   const pick=[];
-  show(`<p class="ask">Remets la phrase dans l’ordre</p><p class="fr">${p.fr}</p><div class="slot" id="sl" lang="zh-CN" role="group" aria-label="Ta phrase"></div>
+  show(`<p class="ask">Remets la phrase dans l’ordre</p><p class="fr">${p.fr}</p><div class="slot" id="sl" lang="zh-CN" role="group" aria-label="Ta phrase"></div>${AIDE_TUILES}
   <div class="tiles" lang="zh-CN">${o.map(i=>`<button type="button" data-i="${i}">${T[i]}</button>`).join("")}</div>
   <div class="foot"><button id="nx" type="button" disabled>Vérifier</button><button class="txt" id="dk" type="button">Je ne sais pas</button></div>`,true);
   
   const draw=()=>{$("#sl").innerHTML=pick.map((i,k)=>`<button type="button" data-k="${k}" aria-label="Enlever ${T[i]}">${T[i]}</button>`).join("");
     app.querySelectorAll(".tiles button").forEach(b=>b.disabled=pick.includes(+b.dataset.i));$("#nx").disabled=pick.length<T.length;
     on(".slot button",b=>{pick.splice(+b.dataset.k,1);draw()})};
+  glisse($("#sl"),[...app.querySelectorAll(".tiles button")],b=>+b.dataset.i,pick,draw);
   on(".tiles button",b=>{const z=T[+b.dataset.i];pick.push(+b.dataset.i);draw();if(!S.noAudio&&BY[z]&&BY[z].a.length)say(BY[z].a,z)});
   /* le moment peut se dire juste avant ou juste après la personne */
   const nrm=l=>(TEMPS.has(l[1])&&!TEMPS.has(l[0])?[l[1],l[0],...l.slice(2)]:l).join(" ");
@@ -3947,7 +3987,7 @@ const ligne=l=>"M"+l.map(p=>p.map(Math.round).join(" ")).join("L");
 function tracer(z,back){
   turn++;player.pause();head(true);backTo(back);
   const h=H[z],i=HL.indexOf(h),me=turn;let T=null,k=0,rate=0,film=0;
-  show(`<p class="c"><span class="fr" style="display:block">${h.fr}</span><span style="font:500 24px 'Noto Sans',sans-serif;color:var(--go)">${h.py}</span></p>
+  show(`<p class="c"><span class="fr" style="display:block">${h.fr}</span><span style="font:500 24px 'Noto Sans',sans-serif;color:var(--acc)">${h.py}</span></p>
   <p class="c cons" id="cs" role="status">…</p>
   <div class="tz pad" id="pad">${GR}<svg class="trt" id="dz" viewBox="0 0 1024 1024" aria-hidden="true"></svg><canvas aria-label="Zone pour dessiner ${h.z}"></canvas></div>
   <div class="two"><button class="alt" id="ex" type="button">Montre-moi</button><button class="alt" id="ef" type="button">Recommencer</button></div>
@@ -4210,7 +4250,7 @@ const opHTML=(it,t)=>it.im?img(t):it.lz?ligneZh(t,"oz"):it.car?`<span class="oz"
 function question(){
   const me=S,it=me.Q[me.i],ex=me.mode==="examen",P=PARTIES()[it.p],D=debut(me.s),F=ex?D+exam().s[me.s][1]:me.Q.length,der=me.i===me.Q.length-1;me.it=it;turn++;player.pause();barreEx();
   show(`<p class="mute c">Question ${me.i+1} sur ${me.Q.length}</p><p class="ask">${P[2]}</p><div class="xq">${it.son?`<button class="hp" type="button" aria-label="Écouter" ${ex?"disabled":""}>${HP}</button><p class="mute c" id="ec"></p>`:""}${it.top}</div>
-  ${it.ordre?`<div class="ord" aria-live="polite" lang="zh-CN"></div>`:""}<div class="${it.ordre?"trc":"opts"} ${it.g?"g"+it.g:""} ${it.im?"ims":""}">${it.op.map((t,i)=>`<button type="button" data-i="${i}" ${it.ordre?`class="alt mo"`:`aria-pressed="${it.a===i}"`}>${it.ordre?ligneZh(t,"oz"):opHTML(it,t)}</button>`).join("")}</div>
+  ${it.ordre?`<div class="ord" aria-live="polite" lang="zh-CN"></div>${AIDE_TUILES}`:""}<div class="${it.ordre?"trc":"opts"} ${it.g?"g"+it.g:""} ${it.im?"ims":""}">${it.op.map((t,i)=>`<button type="button" data-i="${i}" ${it.ordre?`class="alt mo"`:`aria-pressed="${it.a===i}"`}>${it.ordre?ligneZh(t,"oz"):opHTML(it,t)}</button>`).join("")}</div>
   ${ex?`<div class="foot"><div class="two">${me.s&&me.i>D?'<button class="alt" id="pq" type="button">Précédente</button>':"<span></span>"}<button id="nq" type="button">${sansRep(it)?"Passer":der?"Terminer":"Suivante"}</button></div></div>`:it.ordre?`<div class="foot"><button id="vo" type="button" disabled>Vérifier</button></div>`:""}`,true);
   const suite=()=>{me.i++;if(ex&&me.i===F)return verifFin();if(me.i>=me.Q.length)return bilan();question()};
   if(it.ordre)armeOrdre(it,()=>{const b=$("#nq"),v=$("#vo");if(b)b.textContent=sansRep(it)?"Passer":der?"Terminer":"Suivante";if(v)v.disabled=sansRep(it)}),on("#vo",()=>corrige(it,suite));
@@ -4233,7 +4273,7 @@ function question(){
 function armeOrdre(it,maj){
   it.a=it.a||[];const z=$(".ord"),bs=[...app.querySelectorAll(".mo")];
   const d=()=>{z.innerHTML=it.a.map((i,k)=>`<button type="button" class="alt" data-k="${k}" aria-label="Retirer ${it.op[i]}">${ligneZh(it.op[i],"oz")}</button>`).join("")+`<span class="oz">${it.fin}</span>`;bs.forEach((b,i)=>b.disabled=it.a.includes(i));maj();z.querySelectorAll("button").forEach(b=>b.onclick=()=>{it.a.splice(+b.dataset.k,1);d()})};
-  bs.forEach((b,i)=>b.onclick=()=>{if(!it.a.includes(i)){it.a.push(i);d()}});d()}
+  bs.forEach((b,i)=>b.onclick=()=>{if(!it.a.includes(i)){it.a.push(i);d()}});glisse(z,bs,b=>bs.indexOf(b),it.a,d);d()}
 const monChoix=it=>it.ordre?`<span lang="zh-CN">${it.a.map(i=>it.op[i]).join("")+it.fin}</span>`:opHTML(it,it.op[it.a]);
 const solution=it=>`<div class="sheet">${it.im?img(it.op[it.r]):""}${it.zh.map(s=>`<p class="ph" lang="zh-CN">${zhx(s)}</p>${phPy(phx(s))}`).join("")}<p class="fr" style="font-size:20px">${it.fr}</p>${it.ordre?"":it.lz||!it.im?`<p>Réponse : <b>${it.lz?`<span lang="zh-CN">${zhx(it.op[it.r])}</span>`:it.op[it.r]}</b></p>`:""}</div>`;
 function corrige(it,suite){

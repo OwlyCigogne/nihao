@@ -21,6 +21,8 @@ Les mots et les caractères reviennent après 1, 3, 7, 14, 30 puis 90 jours ; ch
 
 La page retient la progression dans le navigateur, sans compte.
 
+Pour passer d’un appareil à l’autre, Réglages > « Sauvegarder ma progression » enregistre ou partage un fichier (`nihao-AAAA-MM-JJ.txt`), à ouvrir au même endroit sur l’autre appareil ; un code à copier fait la même chose. Les deux progressions sont réunies (`reunir` dans `index.html`), étoiles de la maison de thé comprises : chaque mot garde l’état de sa dernière révision, et rien n’est effacé.
+
 Aux 300 mots officiels du HSK 1 s’ajoutent 23 mots utiles, rangés à part ; sept d’entre eux font partie du HSK 2 (voir `DEJA` dans `index.html`).
 
 ## Ajouter un niveau

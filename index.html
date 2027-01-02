@@ -4594,20 +4594,94 @@ function list(){
     $("#zone").innerHTML=q?r.length?r.slice(0,60).map(mot).join("")+(r.length>60?`<p class="mute c">Et ${r.length-60} autres : précise ta recherche.</p>`:""):'<p class="c">Aucun mot trouvé.</p>':range()};
   dansZone(".w",async e=>{const r=await play(BY[e.dataset.z]),w=$("#lw");if(w&&r!=="ok"){w.hidden=false;w.textContent="Pas de son disponible pour ce mot sur cet appareil.";w.scrollIntoView({block:"center"})}});
 }
+/* ---------- la sauvegarde, d'un appareil à l'autre ---------- */
+/* Une sauvegarde est la progression (st), plus « the » : les étoiles et le record de la maison de thé. */
+const THE="maison-the-v2",objet=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{},liste=x=>Array.isArray(x)?x:[];
+const lireThe=()=>{try{return objet(JSON.parse(localStorage.getItem(THE)))}catch(e){return{}}};
+const sauvegarde=()=>{const t=lireThe();return JSON.stringify({...st,the:{et:objet(t.et),rec:int(t.rec,0,1e6)}})};
+/* un fichier, ou un code copié (les anciens aussi) ; null si ce n'est pas une sauvegarde entière */
+function lireSauvegarde(t){
+  try{t=t.trim();const o=JSON.parse(t[0]==="{"?t:decodeURIComponent(escape(atob(t))));return o&&o.v===1?o:null}catch(e){return null}}
+/* Réunit deux progressions. Un mot ou un caractère garde l'état de sa dernière révision, dont la date se déduit
+   de la prochaine (d) et du palier (p) ; le reste s'additionne sans compter deux fois. Les réglages sont ceux de a.
+   Réunir deux fois la même sauvegarde ne change rien. Le résultat passe ensuite par clean(). */
+function reunir(a,b){
+  const neuf=!a.seen&&!Object.keys(a.w).length&&!a.le.length&&!Object.keys(a.hz).length,r={...a};
+  const vu=(p,d)=>isDay(d)?day(-GAP[int(p,1,6)],new Date(d+"T12:00")):"";
+  const choix=(p,d,q,e)=>{const x=vu(p,d),y=vu(q,e);return x!==y?(x>y?1:-1):Math.sign(int(p,0,6)-int(q,0,6))}; // 1 : a, -1 : b, 0 : pareil
+  const cles=(x,y)=>new Set([...Object.keys(x),...Object.keys(y)]);
+  const bw=objet(b.w),be={...objet(b.er)},bz=objet(b.hz),bd=objet(b.hd),garde={};
+  if(!b.er)for(const z in bw)if(objet(bw[z]).p===1&&bw[z].x)be["w"+z]=2; // ancienne version, comme dans clean()
+  r.w={};for(const z of cles(a.w,bw)){
+    const x=a.w[z],y=bw[z]&&isDay(bw[z].d)?bw[z]:null;if(!x&&!y)continue;
+    const c=!y?1:!x?-1:choix(x.p,x.d,y.p,y.d);garde["w"+z]=c;
+    r.w[z]={...(c<0?y:x),x:Math.max(x?x.x:0,y?int(y.x,0,9999):0)}}
+  r.hz={};r.hd={};for(const z of cles(a.hz,bz)){
+    const c=!(z in bz)?1:!(z in a.hz)?-1:choix(a.hz[z],a.hd[z],bz[z],bd[z]);
+    r.hz[z]=c<0?bz[z]:a.hz[z];r.hd[z]=c<0?bd[z]:a.hd[z]}
+  r.er={};for(const k of cles(a.er,be)){ // un mot corrigé depuis ne redevient pas une difficulté
+    const x=a.er[k]||0,y=int(be[k],0,4),c=garde[k]||0,v=c>0?x:c<0?y:Math.max(x,y);if(v)r.er[k]=v}
+  const bn=objet(b.no);r.no={...a.no};for(const z in bn){
+    const x=a.no[z]||"",y=typeof bn[z]==="string"?bn[z].trim():"";
+    if(!y||x.includes(y))continue;r.no[z]=!x||y.includes(x)?y:(x+" / "+y).length<=300?x+" / "+y:x}
+  r.days=[...a.days,...liste(b.days)];r.le=[...a.le,...liste(b.le)];
+  const bl=objet(b.lp);r.lp={};for(const i of cles(a.lp,bl))r.lp[i]=Math.max(a.lp[i]||0,int(bl[i],0,99));
+  for(const k of ["ex","xn"]){ // deux examens identiques du même jour restent deux examens
+    const n={};a[k].forEach(x=>{const c=JSON.stringify(x);n[c]=(n[c]||0)+1});
+    r[k]=[...a[k],...liste(b[k]).filter(x=>{const c=JSON.stringify(x);return!(n[c]>0&&n[c]--)})].filter(x=>Array.isArray(x)&&isDay(x[0])).sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0)}
+  r.best=Math.max(a.best,int(b.best,0,99999));r.ny=Math.max(a.ny,int(b.ny,0,5));
+  const lv=int(b.lv,0,4),pt=int(b.pt,0,7);if(lv>a.lv||lv===a.lv&&pt>a.pt){r.lv=lv;r.pt=pt}
+  const nd=liste(b.nd);if(isDay(nd[0])&&(nd[0]>a.nd[0]||nd[0]===a.nd[0]&&int(nd[1],0,999)>a.nd[1]))r.nd=nd;
+  r.nv=Math.max(a.nv,int(b.nv,1,7));r.nx=Math.max(a.nx,int(b.nx,1,7),r.nv);r.seen=a.seen||!!b.seen;
+  /* les mots choisis : ceux des deux listes ; sans choix fait d'un côté, ceux de l'autre, plus les niveaux ouverts depuis (av) */
+  const bp=Array.isArray(b.pool)?b.pool:null,seul=!b.pk&&!bp?a:!a.pk&&!a.pool?b:null;
+  r.pool=seul?(seul===a?a.pool:bp):a.pool&&bp?[...a.pool,...bp]:null;r.pk=a.pk||!!b.pk;
+  if(seul&&r.pool&&int(seul.nv,1,7)<r.nv)r.av=int(seul.nv,1,7);
+  if(neuf)for(const k of ["quiet","slow","mn","nj","epy"])if(k in b)r[k]=b[k];
+  return r}
+function reunirThe(b){
+  b=objet(b);const t=lireThe(),et={...objet(t.et)},be=objet(b.et);let n=0;
+  for(let i=0;i<8;i++){const v=int(be[i],0,3);if(v>int(et[i],0,3)){et[i]=v;n=1}}
+  const rec=Math.max(int(t.rec,0,1e6),int(b.rec,0,1e6));
+  if(n||rec>int(t.rec,0,1e6))try{localStorage.setItem(THE,JSON.stringify({...t,v:1,et,rec}))}catch(e){}}
+const compte=o=>{const m=Object.keys(objet(o.w)).length,c=Object.keys(objet(o.hz)).length,l=new Set(liste(o.le)).size;
+  return [`${m} mot${m>1?"s":""}`,`${c} caractère${c>1?"s":""}`].join(", ")+` et ${l} leçon${l>1?"s":""}`};
+function reuni(){
+  head(true);backTo(home);
+  show(`<h2>C’est réuni !</h2><p>Ta progression sur cet appareil : ${compte(st)}.</p><p>Pour que l’autre appareil soit à jour lui aussi, enregistre une sauvegarde ici et ouvre-la là-bas.</p><button id="nx" type="button">Continuer</button>`,true);
+  on("#nx",home)}
 function backup(){
   head(true);backTo(reglages);
-  const code=btoa(unescape(encodeURIComponent(JSON.stringify(st))));
-  show(`<h2>Garder ou déplacer ta progression</h2><p>Ta progression reste dans ce navigateur. Pour la retrouver sur un autre appareil, copie ce code ici et colle-le là-bas.</p>
-  <textarea id="cd" readonly aria-label="Code de ta progression">${code}</textarea><button id="cp" type="button">Copier le code</button>
-  <h3>Reprendre une progression</h3><p>Colle ici le code copié ailleurs. Il remplacera la progression de cet appareil.</p>
-  <textarea id="pt" aria-label="Code à reprendre"></textarea><button class="alt" id="rs" type="button">Remplacer ma progression</button><p class="c" id="ms" role="status"></p>`,true);
-  
-  on("#cp",async()=>{$("#cd").select();try{await navigator.clipboard.writeText(code);$("#ms").textContent="Code copié."}catch(e){$("#ms").textContent="Le code est sélectionné : copie-le avec le menu de ton appareil."}});
-  let sure=false;
-  on("#rs",e=>{let o;try{o=JSON.parse(decodeURIComponent(escape(atob($("#pt").value.trim()))))}catch(x){}
-    if(!o||o.v!==1){$("#ms").textContent="Ce code n’est pas complet. Recopie-le en entier.";return}
-    if(!sure){sure=true;e.textContent="Oui, remplacer";$("#ms").textContent=`Mots dans ce code : ${Object.keys(o.w||{}).length}. Ta progression actuelle (mots : ${Object.keys(st.w).length}) sera effacée.`;return}
-    if(Object.keys(FICHIERS).some(n=>n<=Math.max(+o.nx||1,+o.nv||1)&&!LIVRES[n]))return recharge(o);st=clean(o);save();home()});
+  const txt=sauvegarde(),code=btoa(unescape(encodeURIComponent(txt))),f=new File([txt],`nihao-${day()}.txt`,{type:"text/plain"});
+  let part=false;try{part=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+  const tel=!(part&&navigator.standalone); // sur l'écran d'accueil d'un iPhone, seul le partage sait enregistrer un fichier
+  show(`<h2>Garder ou déplacer ta progression</h2><p>Ta progression reste dans ce navigateur. Pour la retrouver sur un autre appareil, enregistre-la dans un fichier, envoie-le là-bas et ouvre-le sur cette même page.</p>
+  ${saveWarn()}<h3>1. Ici, enregistrer</h3><p class="mute">${compte(st)}, avec les étoiles de la maison de thé.</p>
+  ${tel?'<button id="en" type="button">Enregistrer le fichier</button>':""}${part?`<button ${tel?'class="alt" ':""}id="pa" type="button">${tel?"Partager le fichier":"Enregistrer ou partager le fichier"}</button>`:""}<p class="c" id="ms" role="status"></p>
+  <h3>2. Là-bas, ouvrir</h3><p>La progression du fichier s’ajoute à celle de l’appareil. Rien n’est effacé.</p>
+  <button class="alt" id="ou" type="button">Ouvrir un fichier</button><input id="fi" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+  <p class="c" id="mr" role="status"></p><button id="rs" type="button" hidden>Ajouter à ma progression</button>
+  <div class="vols"><details class="vol"><summary><span><b>Avec un code à copier</b><small>Si tu ne peux pas envoyer de fichier</small></span></summary><div class="dd" style="display:grid;gap:10px">
+  <textarea id="cd" readonly aria-label="Code de ta progression">${code}</textarea><button class="alt" id="cp" type="button">Copier le code</button><p class="c" id="mc" role="status"></p>
+  <textarea id="pt" aria-label="Code à reprendre" placeholder="Colle ici le code copié ailleurs"></textarea><button class="alt" id="li" type="button">Lire ce code</button></div></details></div>`,true);
+  const dit=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+  on("#en",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);dit("#ms",`Fichier enregistré dans tes téléchargements : ${f.name}`)});
+  on("#pa",async()=>{try{await navigator.share({files:[f]});dit("#ms","Fichier partagé.")}catch(e){if(e.name!=="AbortError")dit("#ms","Le partage n’a pas marché. Essaie avec le code à copier.")}});
+  on("#cp",async()=>{$("#cd").select();try{await navigator.clipboard.writeText(code);dit("#mc","Code copié.")}catch(e){dit("#mc","Le code est sélectionné : copie-le avec le menu de ton appareil.")}});
+  let recu=null;
+  const lu=(t,raté)=>{
+    if(!$("#rs"))return;recu=GELE?null:lireSauvegarde(t);$("#rs").hidden=!recu;
+    dit("#mr",GELE?"Un de tes niveaux ne s’est pas chargé. Recharge la page avant d’ajouter une sauvegarde.":recu?`Dans cette sauvegarde : ${compte(recu)}.`:raté);
+    (recu?$("#rs"):$("#mr")).scrollIntoView({block:"center"})};
+  on("#ou",()=>$("#fi").click());
+  $("#fi").onchange=async e=>{const x=e.target.files[0];e.target.value="";if(!x)return;let t="";try{if(x.size<5e6)t=await x.text()}catch(y){}lu(t,"Ce fichier n’est pas une sauvegarde de Nihao.")};
+  on("#li",()=>lu($("#pt").value,"Ce code n’est pas complet. Recopie-le en entier."));
+  on("#rs",()=>{
+    if(!recu)return;const r=reunir(st,recu);
+    if(Object.keys(FICHIERS).some(n=>n<=r.nx&&!LIVRES[n])){ // ses mots ne sont pas encore chargés : on recharge la page avec eux
+      try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){dit("#mr","Ce navigateur refuse de garder ta progression. Rien n’a changé.");return}
+      reunirThe(recu.the);history.replaceState(null,"","#reuni");location.reload();return}
+    reunirThe(recu.the);st=clean(r);save();reuni()});
 }
 function about(){
   head(true);backTo(reglages);
@@ -4624,6 +4698,7 @@ function about(){
   
 }
 st=clean(read());home();if(location.hash==="#jouer"){history.replaceState(null,"",location.pathname);jeux()}
+if(location.hash==="#reuni"){history.replaceState(null,"",location.pathname);if(!GELE)reuni()}
 </script>
 </body>
 </html>
